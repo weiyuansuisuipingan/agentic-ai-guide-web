@@ -99,14 +99,14 @@
       <h1>第 5 章 · PPO——近端策略优化</h1>
       <div class="doc-meta-bar"><span class="doc-meta-pill">约 31 分钟阅读</span><span class="doc-meta-pill">23 个小节</span><span class="doc-meta-pill">1 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
       
-      <h2 id="motivation-and-history">动机与历史</h2>
+      <h2 id="motivation-and-history"><span class="sec-num">5.1</span>动机与历史</h2>
 <p><strong>问题</strong>：朴素的 policy gradient 更新对步长没有任何约束。仅仅一次倒霉的 batch 就可能把 policy 推入一个生成垃圾文本的区域 $\rightarrow$ 垃圾文本获得低 reward $\rightarrow$ 下一次 gradient 让情况更糟 $\rightarrow$ 不可挽回地崩溃。</p>
 <p><strong>解决方案的演进</strong>：</p>
 <ol>
 <li><strong>TRPO</strong> <a class="cite-link" href="../../references/index.html#bib-schulman2015trust" title="Schulman, John and Levine, Sergey and Abbeel, Pieter and Jordan, Michael and Moritz, Philipp (2015). Trust Region Policy Optimization">[311]</a>（2015）：对新旧 policy 之间的 KL 散度施加约束。效果完美，但需要昂贵的二阶优化（Fisher 信息矩阵、共轭梯度）。</li>
 <li><strong>PPO</strong>（2017） <a class="cite-link" href="../../references/index.html#bib-schulman2017proximal" title="Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg (2017). Proximal Policy Optimization Algorithms">[313]</a>：用一个简单的一阶 clipped 目标实现类似的稳定性。实现复杂度低了 10$\times$，效果几乎一样，且能轻松扩展到分布式训练。</li>
 </ol>
-<h2 id="the-clipped-objective">Clipped 目标</h2>
+<h2 id="the-clipped-objective"><span class="sec-num">5.2</span>Clipped 目标</h2>
 <p>PPO 的核心创新是一个 clipped surrogate 目标：它能阻止破坏性的大幅 policy 更新，同时保持实现简单。</p>
 <div class="math-block">$$
 \boxed{L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta)\hat{A}_t,\; \text{clip}(r_t(\theta), 1{-}\epsilon, 1{+}\epsilon)\hat{A}_t\right)\right]}
@@ -118,7 +118,7 @@ $$</div>
 <li><strong>坏的 action（$\hat{A} &lt; 0$）</strong>：我们希望降低其概率。$r\hat{A}$ 会随 $r$ 减小而改善，但 clip 将收益上限锁在 $r = 1 - \epsilon$。<em>“别因为一个坏例子就遗忘得太激进。”</em></li>
 </ul>
 <p>净效应：每次更新步中 policy 的变化最多在 $\pm$20% 之内，既能防止灾难性崩溃，也能防止过度自信地走向特化。</p></div></div>
-<h2 id="full-ppo-loss">完整的 PPO Loss</h2>
+<h2 id="full-ppo-loss"><span class="sec-num">5.3</span>完整的 PPO Loss</h2>
 <div class="math-block">$$
 L = L^{\text{CLIP}} - c_1 \underbrace{(V_\theta(s_t) - V^{\text{target}}_t)^2}_{\text{value loss}} + c_2 \underbrace{H[\pi_\theta(\cdot|s_t)]}_{\text{entropy bonus}}
 $$</div>
@@ -126,20 +126,20 @@ $$</div>
 <li><strong>Value loss</strong>（$c_1 = 0.1$）：训练 critic 去预测 return；同样被 clip 以保持稳定。</li>
 <li><strong>熵奖励</strong>（$c_2 = 0.01$）：防止过早收敛到确定性 policy，对探索至关重要。</li>
 </ul>
-<h2 id="derivation-of-the-ppo-gradient-and-update-rule">PPO Gradient 与更新规则的推导</h2>
+<h2 id="derivation-of-the-ppo-gradient-and-update-rule"><span class="sec-num">5.4</span>PPO Gradient 与更新规则的推导</h2>
 <p>本节追溯从 RL 目标到 PPO 更新规则的数学路径，说明 clipped surrogate <em>为何</em>有效。</p>
-<h3 id="step-1-the-rl-objective">第 1 步：RL 目标</h3>
+<h3 id="step-1-the-rl-objective"><span class="sec-num">5.4.1</span>第 1 步：RL 目标</h3>
 <p>目标是在 policy 下最大化期望累计 reward：</p>
 <div class="math-block">$$
 J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_{t=0}^T r_t\right]
 $$</div>
-<h3 id="step-2-policy-gradient-theorem">第 2 步：Policy Gradient 定理</h3>
+<h3 id="step-2-policy-gradient-theorem"><span class="sec-num">5.4.2</span>第 2 步：Policy Gradient 定理</h3>
 <p>$J(\theta)$ 关于 policy 参数的 gradient：</p>
 <div class="math-block">$$
 \boxed{\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta}\left[\sum_{t=0}^T \nabla_\theta \log \pi_\theta(a_t|s_t) \cdot \hat{A}_t\right]}
 $$</div>
 <p>其中 $\hat{A}_t$ 是优势函数（即在 state $s_t$ 下 action $a_t$ 相对平均 action 的好坏程度）。用 advantage 替代完整 return 是为了降低方差。</p>
-<h3 id="step-3-importance-sampling-for-off-policy-data">第 3 步：离策略数据的重要性采样</h3>
+<h3 id="step-3-importance-sampling-for-off-policy-data"><span class="sec-num">5.4.3</span>第 3 步：离策略数据的重要性采样</h3>
 <p>PPO 使用 $\pi_{\theta_{\text{old}}}$ 收集数据，却更新 $\pi_\theta$。为修正这种分布失配，需应用重要性采样：</p>
 <div class="math-block">$$
 \nabla_\theta J(\theta) = \mathbb{E}_{\pi_{\theta_{\text{old}}}}\left[\frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{\text{old}}}(a_t|s_t)} \nabla_\theta \log \pi_\theta(a_t|s_t) \cdot \hat{A}_t\right]
@@ -152,7 +152,7 @@ $$</div>
 <div class="math-block">$$
 L^{\text{CPI}}(\theta) = \mathbb{E}_t\left[r_t(\theta) \cdot \hat{A}_t\right]
 $$</div>
-<h3 id="step-4-the-problem-with-unconstrained-surrogates">第 4 步：无约束 Surrogate 的问题</h3>
+<h3 id="step-4-the-problem-with-unconstrained-surrogates"><span class="sec-num">5.4.4</span>第 4 步：无约束 Surrogate 的问题</h3>
 <p>$L^{\text{CPI}}$ 是一个合法的目标，但若无约束，单次 gradient 步就可能让 $r_t(\theta)$ 远离 1.0，导致：</p>
 <ul>
 <li>重要性权重变得极端 $\rightarrow$ 方差升高</li>
@@ -160,7 +160,7 @@ $$</div>
 <li>灾难性崩溃：policy 生成垃圾，且无法恢复</li>
 </ul>
 <p><strong>TRPO 方案</strong>：约束 $D_{\text{KL}}(\pi_{\theta_{\text{old}}} \| \pi_\theta) \leq \delta$。需要二阶方法（成本高）。</p>
-<h3 id="step-5-ppos-clipped-surrogate-first-order-approximation">第 5 步：PPO 的 Clipped Surrogate（一阶近似）</h3>
+<h3 id="step-5-ppos-clipped-surrogate-first-order-approximation"><span class="sec-num">5.4.5</span>第 5 步：PPO 的 Clipped Surrogate（一阶近似）</h3>
 <p>PPO 用一个<strong> clipped 目标</strong>取代硬性 KL 约束，仅使用一阶 gradient 即可达到类似行为：</p>
 <div class="math-block">$$
 \boxed{L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\!\left(r_t(\theta)\hat{A}_t,\;\text{clip}(r_t(\theta), 1{-}\epsilon, 1{+}\epsilon)\hat{A}_t\right)\right]}
@@ -180,7 +180,7 @@ $$</div>
 <li><strong>当 $\hat{A}_t &lt; 0$ 且 $r_t &gt; 1-\epsilon$</strong>：Gradient 正常传播——policy 被鼓励降低 $\pi_\theta(a_t|s_t)$。</li>
 <li><strong>当 $\hat{A}_t &lt; 0$ 且 $r_t \leq 1-\epsilon$</strong>：Gradient 为<strong>零</strong>——policy 降低已足够，停止继续推。</li>
 </ul>
-<h3 id="step-6-the-complete-ppo-update-rule">第 6 步：完整的 PPO 更新规则</h3>
+<h3 id="step-6-the-complete-ppo-update-rule"><span class="sec-num">5.4.6</span>第 6 步：完整的 PPO 更新规则</h3>
 <p>将 clipped policy loss、value loss 与熵奖励组合起来：</p>
 <div class="math-block">$$
 \boxed{\theta_{k+1} = \theta_k + \alpha \cdot \nabla_\theta \left[L^{\text{CLIP}}(\theta) - c_1 L^{\text{VF}}(\theta) + c_2 H[\pi_\theta]\right]}
@@ -199,15 +199,15 @@ $$</div>
 <li><strong>$\min$ 算子</strong>保证我们始终在 (clipped, unclipped) 中取更保守的一项——对改进设置悲观下界。</li>
 <li><strong>结果</strong>：以概率 1 实现单调改进，且只用一阶 gradient。无需 Hessian、共轭梯度或线搜索。</li>
 </ol></div></div>
-<h2 id="rollout-buffer-and-rollouts">Rollout Buffer 与 Rollout</h2>
+<h2 id="rollout-buffer-and-rollouts"><span class="sec-num">5.5</span>Rollout Buffer 与 Rollout</h2>
 <p>在 PPO 中，数据管理依赖一个被称为 <strong>Rollout Buffer</strong> 的专用短期存储系统。与无限期地在 replay buffer 中保存经验的离策略算法（如 DQN）不同，PPO 需要一种短暂存在的结构，以满足其在策略的数学约束。</p>
-<h3 id="what-is-a-rollout">什么是 Rollout？</h3>
+<h3 id="what-is-a-rollout"><span class="sec-num">5.5.1</span>什么是 Rollout？</h3>
 <p><strong>Rollout</strong>（轨迹）是 Agent 在环境中执行当前 policy 所产生的一段交互序列：</p>
 <ul>
 <li><strong>过程</strong>：Agent 观察 state、选择 action、获得 reward，然后转移到下一个 state。重复进行固定步数，或直到 episode 结束。</li>
 <li><strong>在大语言模型/RLHF 中</strong>：一次 rollout 即从数据集中取出一条 prompt，让语言模型一个 token 接一个 token 地生成完整序列，直到遇到文本结束标记。每个 token 就是一个“step”。</li>
 </ul>
-<h3 id="the-rollout-buffer">Rollout Buffer</h3>
+<h3 id="the-rollout-buffer"><span class="sec-num">5.5.2</span>Rollout Buffer</h3>
 <p>Rollout buffer 临时存储 rollout 阶段收集到的全部数据。对每个生成的 token/step，它记录：</p>
 <div class="math-block">$$
 \boxed{\mathcal{B} = \left\{ \left(s_t,\; a_t,\; \log\pi_{\theta_{\text{old}}}(a_t|s_t),\; r_t,\; V(s_t)\right) \right\}_{t=1}^{T}}
@@ -217,7 +217,7 @@ $$</div>
 <li>$\log\pi_{\theta_{\text{old}}}(a_t|s_t)$：在生成该 action 的那一个 policy 下取该 action 的对数概率（计算 ratio 时需要）。</li>
 <li>$V(s_t)$：Value function 给出的基线预测（计算 GAE advantage 时需要）。</li>
 </ul>
-<h3 id="the-rollout-buffer-lifecycle">Rollout Buffer 的生命周期</h3>
+<h3 id="the-rollout-buffer-lifecycle"><span class="sec-num">5.5.3</span>Rollout Buffer 的生命周期</h3>
 <p>该 buffer 按严格的三阶段时钟周期运行：</p>
 <ol>
 <li><strong>收集</strong>：当前 policy 与环境交互，用新鲜轨迹填满 buffer（对一个 70B 模型，batch=128，max_tokens=512：单次 rollout 可达 65K 个 token 级 transition）。</li>
@@ -234,7 +234,7 @@ $$</div>
 <li><strong>前缀共享</strong>：当每条 prompt 生成 $N=8$ 条回答时（如 GRPO），prompt 的 KV 只算一次并被 8 条共享——无冗余 prefill。</li>
 <li><strong>集成</strong>：OpenRLHF、TRL 等框架将 vLLM 作为生成后端，把生成 worker（vLLM）与训练 worker（DeepSpeed/FSDP）分离。</li>
 </ul></div></div>
-<h2 id="ppo-for-rlhf-the-full-loop">用于 RLHF 的 PPO：完整循环</h2>
+<h2 id="ppo-for-rlhf-the-full-loop"><span class="sec-num">5.6</span>用于 RLHF 的 PPO：完整循环</h2>
 <figure class="doc-figure"><img src="../../assets/figures/fig_025_fig25.png" alt="fig_025_fig25.png"></figure>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>70B Chat 模型的具体 PPO 步骤</span></div><div class="callout-body"><p><strong>设置</strong>：128 条 prompt 一个 batch，policy 为 Llama-3-70B，最大生成 512 个 token。</p>
 <p><strong>第 1 步——生成</strong>：采样 128 条回答（temperature=0.7，top-p=0.9）。耗时占 60%。</p>
@@ -251,14 +251,14 @@ $$</div>
 <li><strong>Reward 放置</strong>：只在最后一个 token 给 reward 意味着所有先前 token 必须通过 GAE 向后回传 credit——越长的回答信号被稀释得越厉害。</li>
 </ul>
 <p><strong>缓解措施</strong>：一些系统按序列长度对 KL 做归一化，使用词级 reward shaping，或在语义边界（而非最末 token）处施加 reward。</p></div></div>
-<h2 id="detailed-mechanics-logits-and-policy-updates">细节机制：Logits 与 Policy 更新</h2>
+<h2 id="detailed-mechanics-logits-and-policy-updates"><span class="sec-num">5.7</span>细节机制：Logits 与 Policy 更新</h2>
 <figure class="doc-figure"><img src="../../assets/figures/fig_026_fig26.png" alt="PPO 端到端流程：从 prompt batch 出发，经过生成、reward 打分、KL 计算、advantage 估计，到 clipped policy 更新。反馈环显示更新后的 policy 又被用于下一次生成。"><figcaption>PPO 端到端流程：从 prompt batch 出发，经过生成、reward 打分、KL 计算、advantage 估计，到 clipped policy 更新。反馈环显示更新后的 policy 又被用于下一次生成。</figcaption></figure>
 <p>PPO 在内存中维护两份不同的参数状态，它们共享同一神经网络拓扑，但在优化过程中持有不同的权重值：</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>核心架构：两个网络</span></div><div class="callout-body"><ol>
 <li><strong>Policy 网络（$\pi_\theta$）：</strong>由权重 $\theta$ 参数化的、处于活动状态的实时网络。优化过程中通过反向传播持续更新。</li>
 <li><strong>旧 Policy 网络（$\pi_{\theta_{\text{old}}}$）：</strong>由权重 $\theta_{\text{old}}$ 参数化的冻结快照。在单个优化周期内充当静态锚，防止 policy 漂移过快。</li>
 </ol></div></div>
-<h3 id="phase-1-rollout-data-collection">阶段 1：Rollout（数据收集）</h3>
+<h3 id="phase-1-rollout-data-collection"><span class="sec-num">5.7.1</span>阶段 1：Rollout（数据收集）</h3>
 <p>在数据收集期间，Agent 与环境交互 $T$ 步。在每个时间步 $t$：</p>
 <ol>
 <li>环境给出当前 state/观测 $s_t$（对大语言模型而言：prompt + 到目前为止已生成的 token）。</li>
@@ -271,7 +271,7 @@ $$</div></li>
 <li>从 $P(a \mid s_t)$ 中采样一个 action $a_t$（下一个 token），并将 transition 元组 $\langle s_t, a_t, r_t, s_{t+1} \rangle$ 连同 $\log \pi_{\theta_{\text{old}}}(a_t \mid s_t)$ 一起存入 rollout buffer。</li>
 </ol>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何要存对数概率？</span></div><div class="callout-body"><p>在 rollout 阶段把 $\log \pi_{\theta_{\text{old}}}(a_t \mid s_t)$ 作为标量保存，可以避免在优化期间重新运行冻结的网络。每个 mini-batch 因此可省下一次完整 forward pass——对 70B 模型而言意义重大。</p></div></div>
-<h3 id="phase-2-optimization-loop-mini-batch-updates">阶段 2：优化循环（Mini-Batch 更新）</h3>
+<h3 id="phase-2-optimization-loop-mini-batch-updates"><span class="sec-num">5.7.2</span>阶段 2：优化循环（Mini-Batch 更新）</h3>
 <p>一旦 rollout buffer 填满，PPO 就在 mini-batch 上跑 $K$ 个 epoch（通常 3–10）。在每个 gradient 步中，使用所存 state $s_t$ 为两个 policy 同时生成 logits：</p>
 <p><strong>旧 Policy 评估</strong>（冻结）：</p>
 <div class="math-block">$$
@@ -283,7 +283,7 @@ $$</div>
 z_{\text{new}} = f(s_t; \theta) \quad \longrightarrow \quad \log \pi_\theta(a_t \mid s_t) = \text{LogSoftmax}(z_{\text{new}})[a_t]
 $$</div>
 <p>由于每次 mini-batch gradient 步后 $\theta$ 都会更新，$z_{\text{new}}$ 会在整个优化循环中持续变化，而 $z_{\text{old}}$ 则始终保持不变。</p>
-<h3 id="from-logits-to-probability-ratio">从 Logits 到概率比</h3>
+<h3 id="from-logits-to-probability-ratio"><span class="sec-num">5.7.3</span>从 Logits 到概率比</h3>
 <p>PPO 的核心比率衡量某个 action 在新 policy 下相对旧 policy 的概率变化：</p>
 <div class="math-block">$$
 \boxed{r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}}
@@ -309,9 +309,9 @@ $$</div>
 <li>$\min(\cdot)$ 保证我们始终取更保守的估计。</li>
 </ul>
 <p>结果：在一个信任域内实现单调改进——不会出现灾难性崩溃。</p></div></div>
-<h3 id="the-ppo-weight-lifecycle">PPO 权重生命周期</h3>
+<h3 id="the-ppo-weight-lifecycle"><span class="sec-num">5.7.4</span>PPO 权重生命周期</h3>
 <div class="table-wrap"><div class="table-caption">$\theta$ 与 $\theta_{\text{old}}$ 在 PPO 训练各阶段的演化。</div><table><thead><tr><th><strong>阶段</strong></th><th><strong>实时 $\theta$</strong></th><th><strong>旧 $\theta_{\text{old}}$</strong></th><th><strong>比率 $r_t(\theta)$</strong></th></tr></thead><tbody><tr><td>1. Rollout 起始</td><td>活动副本</td><td>同一活动副本</td><td>恒为 $1.0$（按定义）</td></tr><tr><td>2. Batch 第 1 步</td><td>计算 gradient</td><td>冻结</td><td>$1.0$（初始步）</td></tr><tr><td>3. Batch 第 $N$ 步</td><td>正在修改（$\theta \neq \theta_{\text{old}}$）</td><td>冻结</td><td>偏离 $1.0$（如 $1.06$、$0.94$）</td></tr><tr><td>4. Clipping 生效</td><td>受 $\epsilon$ 限制</td><td>冻结</td><td>被锁在边界（$1 \pm \epsilon$）</td></tr><tr><td>5. 优化结束</td><td>高度优化后</td><td>被丢弃</td><td>不适用</td></tr><tr><td>6. 下一周期</td><td>$\theta \rightarrow \theta_{\text{old}}$</td><td>接收最新的 $\theta$</td><td>重置回 $1.0$</td></tr></tbody></table></div>
-<h3 id="continuous-action-spaces-extension">连续 Action 空间扩展</h3>
+<h3 id="continuous-action-spaces-extension"><span class="sec-num">5.7.5</span>连续 Action 空间扩展</h3>
 <p>对于连续 action 空间（在大语言模型中不常见，但对机器人 RL 很重要），网络输出的是分布参数而非离散 logits：</p>
 <ul>
 <li>预测的均值向量 $\mu$</li>
@@ -322,7 +322,7 @@ $$</div>
 \boxed{\log \pi(a_t \mid s_t) = -\frac{1}{2}\left(\frac{a_t - \mu}{\sigma}\right)^{\!2} - \log(\sigma) - \frac{1}{2}\log(2\pi)}
 $$</div>
 <p>比率 $r_t(\theta) = \exp(\log \pi_\theta - \log \pi_{\theta_{\text{old}}})$ 的计算方式完全相同，并被代入同一个 clipping 目标。</p>
-<h2 id="trl-implementation">TRL 实现</h2>
+<h2 id="trl-implementation"><span class="sec-num">5.8</span>TRL 实现</h2>
 <p>HuggingFace 的 TRL 库 <a class="cite-link" href="../../references/index.html#bib-vonwerra2022trl" title="Werra, Leandro von and Belkada, Younes and Tunstall, Lewis and others (2022). TRL: Transformer Reinforcement Learning">[365]</a> 提供了面向大语言模型的所有主流 RL 方法的生产级实现。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import PPOConfig, PPOTrainer, AutoModelForCausalLMWithValueHead
 from transformers import AutoTokenizer
@@ -370,7 +370,7 @@ for batch in ppo_trainer.dataloader:
     # 3. PPO 更新（内部完成 KL、GAE、clipping）
     stats = ppo_trainer.step(query_tensors, response_tensors, rewards)
     # 监控指标：stats[&quot;ppo/mean_scores&quot;]、stats[&quot;ppo/policy/approx_kl&quot;]</code></pre></div>
-<h2 id="critical-hyperparameters">关键超参</h2>
+<h2 id="critical-hyperparameters"><span class="sec-num">5.9</span>关键超参</h2>
 <div class="table-wrap"><table><thead><tr><th><strong>参数</strong></th><th><strong>典型值</strong></th><th><strong>设错的影响</strong></th></tr></thead><tbody><tr><td><code>cliprange</code></td><td>0.2</td><td>过低：学不到东西。过高：不稳定。</td></tr><tr><td><code>init_kl_coef</code></td><td>0.01–0.1</td><td>过低：reward hacking。过高：卡在 SFT 状态。</td></tr><tr><td><code>target_kl</code></td><td>4–8</td><td>自适应控制器的目标值；越低越保守。</td></tr><tr><td><code>ppo_epochs</code></td><td>4</td><td>过多：在单 batch 上过拟合。过少：浪费生成算力。</td></tr><tr><td><code>learning_rate</code></td><td>$1{-}5 \times 10^{-6}$</td><td>过高：灾难性遗忘（Catastrophic Forgetting）。</td></tr><tr><td><code>batch_size</code></td><td>64–256</td><td>越大：梯度更平滑，但生成算力更多。</td></tr><tr><td><code>temperature</code></td><td>0.7–1.0</td><td>越低：探索越少。越高：advantage 越嘈杂。</td></tr></tbody></table></div>
       <div class="article-feedback">
         <span>本页内容有帮助吗？</span>
@@ -386,29 +386,29 @@ for batch in ppo_trainer.dataloader:
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#motivation-and-history" class="toc-item toc-h2" data-target="motivation-and-history">动机与历史</a>
-<a href="#the-clipped-objective" class="toc-item toc-h2" data-target="the-clipped-objective">Clipped 目标</a>
-<a href="#full-ppo-loss" class="toc-item toc-h2" data-target="full-ppo-loss">完整的 PPO Loss</a>
-<a href="#derivation-of-the-ppo-gradient-and-update-rule" class="toc-item toc-h2" data-target="derivation-of-the-ppo-gradient-and-update-rule">PPO Gradient 与更新规则的推导</a>
-<a href="#step-1-the-rl-objective" class="toc-item toc-h3" data-target="step-1-the-rl-objective">第 1 步：RL 目标</a>
-<a href="#step-2-policy-gradient-theorem" class="toc-item toc-h3" data-target="step-2-policy-gradient-theorem">第 2 步：Policy Gradient 定理</a>
-<a href="#step-3-importance-sampling-for-off-policy-data" class="toc-item toc-h3" data-target="step-3-importance-sampling-for-off-policy-data">第 3 步：离策略数据的重要性采样</a>
-<a href="#step-4-the-problem-with-unconstrained-surrogates" class="toc-item toc-h3" data-target="step-4-the-problem-with-unconstrained-surrogates">第 4 步：无约束 Surrogate 的问题</a>
-<a href="#step-5-ppos-clipped-surrogate-first-order-approximation" class="toc-item toc-h3" data-target="step-5-ppos-clipped-surrogate-first-order-approximation">第 5 步：PPO 的 Clipped Surrogate（一阶近似）</a>
-<a href="#step-6-the-complete-ppo-update-rule" class="toc-item toc-h3" data-target="step-6-the-complete-ppo-update-rule">第 6 步：完整的 PPO 更新规则</a>
-<a href="#rollout-buffer-and-rollouts" class="toc-item toc-h2" data-target="rollout-buffer-and-rollouts">Rollout Buffer 与 Rollout</a>
-<a href="#what-is-a-rollout" class="toc-item toc-h3" data-target="what-is-a-rollout">什么是 Rollout？</a>
-<a href="#the-rollout-buffer" class="toc-item toc-h3" data-target="the-rollout-buffer">Rollout Buffer</a>
-<a href="#the-rollout-buffer-lifecycle" class="toc-item toc-h3" data-target="the-rollout-buffer-lifecycle">Rollout Buffer 的生命周期</a>
-<a href="#ppo-for-rlhf-the-full-loop" class="toc-item toc-h2" data-target="ppo-for-rlhf-the-full-loop">用于 RLHF 的 PPO：完整循环</a>
-<a href="#detailed-mechanics-logits-and-policy-updates" class="toc-item toc-h2" data-target="detailed-mechanics-logits-and-policy-updates">细节机制：Logits 与 Policy 更新</a>
-<a href="#phase-1-rollout-data-collection" class="toc-item toc-h3" data-target="phase-1-rollout-data-collection">阶段 1：Rollout（数据收集）</a>
-<a href="#phase-2-optimization-loop-mini-batch-updates" class="toc-item toc-h3" data-target="phase-2-optimization-loop-mini-batch-updates">阶段 2：优化循环（Mini-Batch 更新）</a>
-<a href="#from-logits-to-probability-ratio" class="toc-item toc-h3" data-target="from-logits-to-probability-ratio">从 Logits 到概率比</a>
-<a href="#the-ppo-weight-lifecycle" class="toc-item toc-h3" data-target="the-ppo-weight-lifecycle">PPO 权重生命周期</a>
-<a href="#continuous-action-spaces-extension" class="toc-item toc-h3" data-target="continuous-action-spaces-extension">连续 Action 空间扩展</a>
-<a href="#trl-implementation" class="toc-item toc-h2" data-target="trl-implementation">TRL 实现</a>
-<a href="#critical-hyperparameters" class="toc-item toc-h2" data-target="critical-hyperparameters">关键超参</a></div>
+  <div id="toc-list"><a href="#motivation-and-history" class="toc-item toc-h2" data-target="motivation-and-history">5.1 动机与历史</a>
+<a href="#the-clipped-objective" class="toc-item toc-h2" data-target="the-clipped-objective">5.2 Clipped 目标</a>
+<a href="#full-ppo-loss" class="toc-item toc-h2" data-target="full-ppo-loss">5.3 完整的 PPO Loss</a>
+<a href="#derivation-of-the-ppo-gradient-and-update-rule" class="toc-item toc-h2" data-target="derivation-of-the-ppo-gradient-and-update-rule">5.4 PPO Gradient 与更新规则的推导</a>
+<a href="#step-1-the-rl-objective" class="toc-item toc-h3" data-target="step-1-the-rl-objective">5.4.1 第 1 步：RL 目标</a>
+<a href="#step-2-policy-gradient-theorem" class="toc-item toc-h3" data-target="step-2-policy-gradient-theorem">5.4.2 第 2 步：Policy Gradient 定理</a>
+<a href="#step-3-importance-sampling-for-off-policy-data" class="toc-item toc-h3" data-target="step-3-importance-sampling-for-off-policy-data">5.4.3 第 3 步：离策略数据的重要性采样</a>
+<a href="#step-4-the-problem-with-unconstrained-surrogates" class="toc-item toc-h3" data-target="step-4-the-problem-with-unconstrained-surrogates">5.4.4 第 4 步：无约束 Surrogate 的问题</a>
+<a href="#step-5-ppos-clipped-surrogate-first-order-approximation" class="toc-item toc-h3" data-target="step-5-ppos-clipped-surrogate-first-order-approximation">5.4.5 第 5 步：PPO 的 Clipped Surrogate（一阶近似）</a>
+<a href="#step-6-the-complete-ppo-update-rule" class="toc-item toc-h3" data-target="step-6-the-complete-ppo-update-rule">5.4.6 第 6 步：完整的 PPO 更新规则</a>
+<a href="#rollout-buffer-and-rollouts" class="toc-item toc-h2" data-target="rollout-buffer-and-rollouts">5.5 Rollout Buffer 与 Rollout</a>
+<a href="#what-is-a-rollout" class="toc-item toc-h3" data-target="what-is-a-rollout">5.5.1 什么是 Rollout？</a>
+<a href="#the-rollout-buffer" class="toc-item toc-h3" data-target="the-rollout-buffer">5.5.2 Rollout Buffer</a>
+<a href="#the-rollout-buffer-lifecycle" class="toc-item toc-h3" data-target="the-rollout-buffer-lifecycle">5.5.3 Rollout Buffer 的生命周期</a>
+<a href="#ppo-for-rlhf-the-full-loop" class="toc-item toc-h2" data-target="ppo-for-rlhf-the-full-loop">5.6 用于 RLHF 的 PPO：完整循环</a>
+<a href="#detailed-mechanics-logits-and-policy-updates" class="toc-item toc-h2" data-target="detailed-mechanics-logits-and-policy-updates">5.7 细节机制：Logits 与 Policy 更新</a>
+<a href="#phase-1-rollout-data-collection" class="toc-item toc-h3" data-target="phase-1-rollout-data-collection">5.7.1 阶段 1：Rollout（数据收集）</a>
+<a href="#phase-2-optimization-loop-mini-batch-updates" class="toc-item toc-h3" data-target="phase-2-optimization-loop-mini-batch-updates">5.7.2 阶段 2：优化循环（Mini-Batch 更新）</a>
+<a href="#from-logits-to-probability-ratio" class="toc-item toc-h3" data-target="from-logits-to-probability-ratio">5.7.3 从 Logits 到概率比</a>
+<a href="#the-ppo-weight-lifecycle" class="toc-item toc-h3" data-target="the-ppo-weight-lifecycle">5.7.4 PPO 权重生命周期</a>
+<a href="#continuous-action-spaces-extension" class="toc-item toc-h3" data-target="continuous-action-spaces-extension">5.7.5 连续 Action 空间扩展</a>
+<a href="#trl-implementation" class="toc-item toc-h2" data-target="trl-implementation">5.8 TRL 实现</a>
+<a href="#critical-hyperparameters" class="toc-item toc-h2" data-target="critical-hyperparameters">5.9 关键超参</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

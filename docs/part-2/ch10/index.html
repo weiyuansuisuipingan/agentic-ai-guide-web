@@ -100,7 +100,7 @@
       <div class="doc-meta-bar"><span class="doc-meta-pill">约 23 分钟阅读</span><span class="doc-meta-pill">10 个小节</span><span class="doc-meta-pill">7 段代码</span></div>
       
       <p>监督微调（Supervised Fine-Tuning, SFT）是 RLHF 流水线的基础。SFT 模型的质量决定了 RL 能达到的上限：RL 可以精炼和提升某种行为，但无法可靠地引入 SFT 模型中完全不存在的行为。本章涵盖高效 SFT 的关键技术。</p>
-<h2 id="secsequence-packing">序列打包以提升效率</h2>
+<h2 id="secsequence-packing"><span class="sec-num">10.1</span>序列打包以提升效率</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Padding 问题</span></div><div class="callout-body"><p>标准 SFT 的 Batch 会将所有序列填充（pad）到该 Batch 中最长序列的长度。对长度方差较大的数据集（例如短指令与长文档混合），这会浪费 50–80% 的计算量在 padding Token 上。序列打包（Sequence Packing）消除了这种浪费。</p></div></div>
 <p>序列打包将多个短样本拼接为长度为 <code>max_seq_length</code> 的单一序列，以 EOS Token 分隔。Attention mask 确保不同样本的 Token 之间不会相互 attend：</p>
 <ol>
@@ -134,7 +134,7 @@ trainer = SFTTrainer(
     # dataset_text_field=&quot;text&quot;,  # 或使用 formatting_func
 )
 trainer.train()</code></pre></div></div></div>
-<h2 id="secchat-templates">Chat 模板与格式化</h2>
+<h2 id="secchat-templates"><span class="sec-num">10.2</span>Chat 模板与格式化</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何 Chat 模板重要</span></div><div class="callout-body"><p>语言模型在原始文本上训练，但指令跟随模型需要区分 system prompt、用户消息与 assistant 回应。Chat 模板将这种结构编码进 Token 序列。推理时使用错误模板（或不使用模板）会导致性能显著下降。</p></div></div>
 <h4 id="chatml-format">ChatML 格式</h4>
 <p>ChatML 是使用最广泛的 chat 模板：</p>
@@ -182,7 +182,7 @@ trainer = SFTTrainer(
     train_dataset=dataset,
     formatting_func=formatting_func,
 )</code></pre></div></div></div>
-<h2 id="seccompletion-masking">仅对补全部分进行 mask</h2>
+<h2 id="seccompletion-masking"><span class="sec-num">10.3</span>仅对补全部分进行 mask</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何要 mask prompt?</span></div><div class="callout-body"><p>在指令微调中，模型应该学习生成 assistant 的回应，而非预测用户的问题或 system prompt。在 prompt Token 上计算 Loss 会浪费 Gradient 信号，并可能导致模型“记忆”prompt 而非学会回应它们。Completion-only masking 将所有非 assistant Token 的 Loss 置零。</p></div></div>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 Completion-Only Masking</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import SFTConfig, SFTTrainer, DataCollatorForCompletionOnlyLM
 from transformers import AutoTokenizer
@@ -214,7 +214,7 @@ trainer = SFTTrainer(
 <li>对非常短的回答，mask 掉 prompt 后剩下的 Token 可能不足以提供有意义的 Gradient 信号。可考虑设置最小响应长度阈值。</li>
 <li>多轮对话（Multi-Turn）需要 mask 所有非 assistant 轮次，而不仅是第一轮。</li>
 </ul></div></div>
-<h2 id="secdata-mixing">多任务 SFT 的数据混合策略</h2>
+<h2 id="secdata-mixing"><span class="sec-num">10.4</span>多任务 SFT 的数据混合策略</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>多任务挑战</span></div><div class="callout-body"><p>同时在多任务上训练能提升泛化能力，但也会引发<em>任务干扰</em>：不同任务的 Gradient 相互冲突，降低单一任务的性能。数据混合策略用于控制各任务对训练信号的相对贡献。</p></div></div>
 <h4 id="proportional-mixing">比例混合</h4>
 <p>按各数据集的规模成比例地采样：</p>
@@ -256,9 +256,9 @@ trainer = SFTTrainer(
     args=config,
     train_dataset=mixed_dataset,
 )</code></pre></div></div></div>
-<h2 id="secsft-pitfalls">当 SFT 反而有害 —— 灾难性遗忘与对齐税</h2>
+<h2 id="secsft-pitfalls"><span class="sec-num">10.5</span>当 SFT 反而有害 —— 灾难性遗忘与对齐税</h2>
 <p>当 LLM 依次经历各训练阶段 —— 预训练 $\rightarrow$ 继续预训练 $\rightarrow$ SFT $\rightarrow$ RLHF/DPO —— 标准基准上的性能下降时常出现。驱动这些回退的是两种<strong>本质上截然不同</strong>的现象，将其混淆将导致错误的缓解策略。</p>
-<h3 id="catastrophic-forgetting-structural-erasure">灾难性遗忘（结构性擦除）</h3>
+<h3 id="catastrophic-forgetting-structural-erasure"><span class="sec-num">10.5.1</span>灾难性遗忘（结构性擦除）</h3>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>灾难性遗忘（Catastrophic Forgetting）</span></div><div class="callout-body"><p>灾难性遗忘是一种<strong>非故意的优化失败</strong>：当一个在分布 $\mathcal{D}_A$ 上优化过的网络随后在与之不相交的分布 $\mathcal{D}_B$ 上训练时，为 $\mathcal{D}_B$ 所需的权重更新<em>物理上覆盖</em>了编码 $\mathcal{D}_A$ 的参数结构：</p>
 <div class="math-block">$$
 \theta_{t+1} = \theta_t - \eta \nabla_\theta \mathcal{L}_B(\theta_t) \quad \implies \quad \mathcal{L}_A(\theta_{t+1}) \gg \mathcal{L}_A(\theta_t)
@@ -276,7 +276,7 @@ $$</div>
 F = \mathbb{E}_{x \sim \mathcal{D}_A}\!\left[\nabla_\theta \log \pi_\theta(x)\, \nabla_\theta \log \pi_\theta(x)^T\right]
 $$</div>
 <p>Fisher 特征值高的参数对任务 A 至关重要。无约束的任务 B 梯度下降完全忽略这些特征值 —— $\Delta\theta$ 沿 $\nabla\mathcal{L}_B$ 方向移动，而不管是否摧毁了 $\mathcal{L}_A$ 的高 Fisher 方向。</p>
-<h3 id="alignment-tax-behavioral-constraint">对齐税（行为约束）</h3>
+<h3 id="alignment-tax-behavioral-constraint"><span class="sec-num">10.5.2</span>对齐税（行为约束）</h3>
 <p>对齐税（Alignment Tax）是<strong>一种有意为之、可预期的权衡</strong>：模型的原始能力（无约束生成、最大化推理带宽）下降，是因为 Policy 被约束去生成安全、格式良好、与偏好对齐的输出。</p>
 <p><strong>机制</strong>：在 DPO/PPO 期间，Policy $\pi_\theta$ 通过 KL 散度被惩罚以防偏离参考 $\pi_{\text{ref}}$:</p>
 <div class="math-block">$$
@@ -290,9 +290,9 @@ $$</div>
 <li>在原始能力基准（MMLU、HumanEval）上分数下降，而在偏好基准（MT-Bench、AlpacaEval）上提升</li>
 <li>生成复杂、高熵输出（创意写作、新颖算法）的能力下降</li>
 </ul>
-<h3 id="comparative-taxonomy">对比分类</h3>
+<h3 id="comparative-taxonomy"><span class="sec-num">10.5.3</span>对比分类</h3>
 <div class="table-wrap"><div class="table-caption">灾难性遗忘 vs 对齐税 —— 完整对比。</div><table><thead><tr><th><strong>维度</strong></th><th><strong>灾难性遗忘</strong></th><th><strong>对齐税</strong></th></tr></thead><tbody><tr><td><strong>意图性</strong></td><td>非故意（优化产物）</td><td>可预期权衡（为安全/有用而有意承担）</td></tr><tr><td><strong>参数状态</strong></td><td>先验知识被物理覆盖</td><td>潜在分布被约束/截断</td></tr><tr><td><strong>信息</strong></td><td><strong>被摧毁</strong>：权重不再编码该能力</td><td><strong>被抑制</strong>：知识仍存在但更难触发</td></tr><tr><td><strong>主导阶段</strong></td><td>顺序 SFT、领域继续预训练</td><td>偏好优化（PPO、DPO、KTO、RLHF）</td></tr><tr><td><strong>主要症状</strong></td><td>基线能力完全崩溃</td><td>过度拒答、风格僵硬、原始基准分数下降</td></tr><tr><td><strong>可逆性</strong></td><td>不重新从 checkpoint 训练则不可逆</td><td>部分可逆：调整 $\beta$、system prompt 或微调</td></tr><tr><td><strong>检测</strong></td><td>预训练评估集上的困惑度飙升</td><td>困惑度稳定但能力基准上的胜率下降</td></tr><tr><td><strong>随模型规模</strong></td><td>各尺度相近</td><td>小模型支付更大的对齐税</td></tr></tbody></table></div>
-<h3 id="mitigation-strategies">缓解策略</h3>
+<h3 id="mitigation-strategies"><span class="sec-num">10.5.4</span>缓解策略</h3>
 <p><strong>针对灾难性遗忘</strong>：</p>
 <ol>
 <li><strong>数据回放（Data replay）</strong>：将 5–10% 的预训练数据混入 SFT 数据集。确保 Gradient 更新不会完全忽视预训练分布。</li>
@@ -315,7 +315,7 @@ $$</div>
 <li><strong>困惑度检查</strong>：在预训练验证集上计算困惑度。飙升 = 遗忘。稳定 = 对齐税。</li>
 <li><strong>Few-shot 恢复</strong>：若提供少量上下文示例就能恢复能力 $\rightarrow$ 对齐税。若大量示例也无法恢复 $\rightarrow$ 遗忘。</li>
 </ul></div></div>
-<h2 id="secsft-rl-connection">与 RL 的关系 —— SFT 质量决定 RL 上限</h2>
+<h2 id="secsft-rl-connection"><span class="sec-num">10.6</span>与 RL 的关系 —— SFT 质量决定 RL 上限</h2>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SFT-RL 关系</span></div><div class="callout-body"><p>SFT 模型是 RL 训练的起点。RL 可以：</p>
 <ul>
 <li><strong>放大</strong>SFT 模型中已存在但较弱的行为。</li>
@@ -403,16 +403,16 @@ estimate_pass_at_k(sft_model, tokenizer, eval_dataset)</code></pre></div></div><
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#secsequence-packing" class="toc-item toc-h2" data-target="secsequence-packing">序列打包以提升效率</a>
-<a href="#secchat-templates" class="toc-item toc-h2" data-target="secchat-templates">Chat 模板与格式化</a>
-<a href="#seccompletion-masking" class="toc-item toc-h2" data-target="seccompletion-masking">仅对补全部分进行 mask</a>
-<a href="#secdata-mixing" class="toc-item toc-h2" data-target="secdata-mixing">多任务 SFT 的数据混合策略</a>
-<a href="#secsft-pitfalls" class="toc-item toc-h2" data-target="secsft-pitfalls">当 SFT 反而有害 —— 灾难性遗忘与对齐税</a>
-<a href="#catastrophic-forgetting-structural-erasure" class="toc-item toc-h3" data-target="catastrophic-forgetting-structural-erasure">灾难性遗忘（结构性擦除）</a>
-<a href="#alignment-tax-behavioral-constraint" class="toc-item toc-h3" data-target="alignment-tax-behavioral-constraint">对齐税（行为约束）</a>
-<a href="#comparative-taxonomy" class="toc-item toc-h3" data-target="comparative-taxonomy">对比分类</a>
-<a href="#mitigation-strategies" class="toc-item toc-h3" data-target="mitigation-strategies">缓解策略</a>
-<a href="#secsft-rl-connection" class="toc-item toc-h2" data-target="secsft-rl-connection">与 RL 的关系 —— SFT 质量决定 RL 上限</a></div>
+  <div id="toc-list"><a href="#secsequence-packing" class="toc-item toc-h2" data-target="secsequence-packing">10.1 序列打包以提升效率</a>
+<a href="#secchat-templates" class="toc-item toc-h2" data-target="secchat-templates">10.2 Chat 模板与格式化</a>
+<a href="#seccompletion-masking" class="toc-item toc-h2" data-target="seccompletion-masking">10.3 仅对补全部分进行 mask</a>
+<a href="#secdata-mixing" class="toc-item toc-h2" data-target="secdata-mixing">10.4 多任务 SFT 的数据混合策略</a>
+<a href="#secsft-pitfalls" class="toc-item toc-h2" data-target="secsft-pitfalls">10.5 当 SFT 反而有害 —— 灾难性遗忘与对齐税</a>
+<a href="#catastrophic-forgetting-structural-erasure" class="toc-item toc-h3" data-target="catastrophic-forgetting-structural-erasure">10.5.1 灾难性遗忘（结构性擦除）</a>
+<a href="#alignment-tax-behavioral-constraint" class="toc-item toc-h3" data-target="alignment-tax-behavioral-constraint">10.5.2 对齐税（行为约束）</a>
+<a href="#comparative-taxonomy" class="toc-item toc-h3" data-target="comparative-taxonomy">10.5.3 对比分类</a>
+<a href="#mitigation-strategies" class="toc-item toc-h3" data-target="mitigation-strategies">10.5.4 缓解策略</a>
+<a href="#secsft-rl-connection" class="toc-item toc-h2" data-target="secsft-rl-connection">10.6 与 RL 的关系 —— SFT 质量决定 RL 上限</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

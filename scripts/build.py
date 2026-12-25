@@ -480,13 +480,18 @@ class LatexConverter:
         label_map: Dict[str, Tuple[str, str]],
         root_prefix: str,
         used_ids: set,
+        chapter_num: Optional[int] = None,
         is_quiz: bool = False,
     ):
         self.bib = bib
         self.label_map = label_map  # label -> (url, display_text)
         self.root_prefix = root_prefix
         self.used_ids = used_ids
+        self.chapter_num = chapter_num
         self.is_quiz = is_quiz
+        self.sec_num = 0
+        self.subsec_num = 0
+        self.subsubsec_num = 0
         self.headings: List[HeadingItem] = []
         self.code_count = 0
         self.fig_count = 0
@@ -860,10 +865,11 @@ class LatexConverter:
                     continue
 
             # Headings: \section, \subsection, \subsubsection, \paragraph
-            heading_match = re.match(r"\\(section|subsection|subsubsection|paragraph)\*?\{", tex[i:])
+            heading_match = re.match(r"\\(section|subsection|subsubsection|paragraph)(\*)?\{", tex[i:])
             if heading_match:
                 flush_para()
                 htype = heading_match.group(1)
+                is_starred = bool(heading_match.group(2))
                 brace_pos = i + heading_match.end() - 1
                 raw_title, next_i = extract_braced(tex, brace_pos)
                 # Check if immediately followed by \label{...}
@@ -874,6 +880,25 @@ class LatexConverter:
                     next_i += m_lbl.end()
                 title_html = self._inline(raw_title).strip()
                 plain_title = re.sub(r"<[^>]+>", "", title_html).strip()
+
+                num_str = ""
+                if not is_starred and self.chapter_num is not None and htype in ("section", "subsection", "subsubsection"):
+                    if htype == "section":
+                        self.sec_num += 1
+                        self.subsec_num = 0
+                        self.subsubsec_num = 0
+                        num_str = f"{self.chapter_num}.{self.sec_num}"
+                    elif htype == "subsection":
+                        self.subsec_num += 1
+                        self.subsubsec_num = 0
+                        num_str = f"{self.chapter_num}.{self.sec_num}.{self.subsec_num}"
+                    elif htype == "subsubsection":
+                        self.subsubsec_num += 1
+                        num_str = f"{self.chapter_num}.{self.sec_num}.{self.subsec_num}.{self.subsubsec_num}"
+
+                if num_str:
+                    title_html = f'<span class="sec-num">{num_str}</span>{title_html}'
+                    plain_title = f"{num_str} {plain_title}"
 
                 if htype == "paragraph":
                     out.append(f'<h4 class="para-heading">{title_html}</h4>')
@@ -1384,11 +1409,25 @@ def build_label_map(pages: List[PageDoc]) -> Dict[str, Tuple[str, str]]:
             ch_disp = f"第 {p.chapter_num} 章" if p.chapter_num else p.title
             lmap[m_ch_lbl.group(1)] = (p.url, ch_disp)
 
-        # Sections & subsections
-        for m in re.finditer(r"\\(section|subsection)\*?\{([^}]+)\}\s*\\label\{([^}]+)\}", p.raw_tex):
-            title = re.sub(r"\\[a-zA-Z]+\{([^}]*)\}", r"\1", m.group(2)).strip()
-            lbl = m.group(3).strip()
-            lmap[lbl] = (f"{p.url}#{slugify(lbl)}", title)
+        # Sections & subsections (with hierarchical numbering for numbered chapters)
+        s_num = 0
+        ss_num = 0
+        for m in re.finditer(r"\\(section|subsection)(\*)?\{([^}]+)\}(?:\s*\\label\{([^}]+)\})?", p.raw_tex):
+            htype = m.group(1)
+            starred = bool(m.group(2))
+            title = re.sub(r"\\[a-zA-Z]+\{([^}]*)\}", r"\1", m.group(3)).strip()
+            lbl = m.group(4).strip() if m.group(4) else None
+            num_prefix = ""
+            if not starred and p.chapter_num is not None:
+                if htype == "section":
+                    s_num += 1
+                    ss_num = 0
+                    num_prefix = f"{p.chapter_num}.{s_num} "
+                elif htype == "subsection":
+                    ss_num += 1
+                    num_prefix = f"{p.chapter_num}.{s_num}.{ss_num} "
+            if lbl:
+                lmap[lbl] = (f"{p.url}#{slugify(lbl)}", f"{num_prefix}{title}")
 
         # Figures & Tables & Equations
         for m in re.finditer(r"\\label\{([^}]+)\}", p.raw_tex):
@@ -1882,6 +1921,7 @@ def build_site() -> None:
             label_map=label_map,
             root_prefix=root_prefix,
             used_ids=used_ids,
+            chapter_num=p.chapter_num,
             is_quiz=p.is_quiz,
         )
         p.html_body = conv.convert(p.raw_tex)

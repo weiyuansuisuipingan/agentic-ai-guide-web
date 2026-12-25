@@ -100,7 +100,7 @@
       <div class="doc-meta-bar"><span class="doc-meta-pill">约 22 分钟阅读</span><span class="doc-meta-pill">7 个小节</span><span class="doc-meta-pill">4 段代码</span></div>
       
       <p>奖励模型是连接人类偏好与 RL 训练信号的桥梁。训练良好的奖励模型对成功的 RLHF 至关重要；训练不佳的奖励模型会导致奖励黑客攻击（reward hacking）和行为失准。本章涵盖奖励模型的理论基础、实用训练技术以及架构选择。</p>
-<h2 id="secbradley-terry">Bradley-Terry 模型 —— 完整推导</h2>
+<h2 id="secbradley-terry"><span class="sec-num">9.1</span>Bradley-Terry 模型 —— 完整推导</h2>
 <p>Bradley-Terry 模型 <a class="cite-link" href="../../references/index.html#bib-bradley1952rank" title="Bradley, Ralph Allan and Terry, Milton E. (1952). Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons">[30]</a> 是成对偏好学习（pairwise preference learning）的标准概率框架。给定对 prompt $q$ 的两个回答 $y_1$ 和 $y_2$，该模型假设：</p>
 <div class="math-block">$$
 P(y_1 \succ y_2 \mid q) = \sigma(r(y_1, q) - r(y_2, q))
@@ -127,7 +127,7 @@ $$</div>
 \mathcal{L}_{\text{margin}} =
     -\frac{1}{N}\sum_{k=1}^N \log \sigma\!\bigl(r_\phi(y_w^{(k)}, q^{(k)}) - r_\phi(y_l^{(k)}, q^{(k)}) - m\bigr).
 $$</div>
-<h2 id="secrm-architectures">奖励模型架构</h2>
+<h2 id="secrm-architectures"><span class="sec-num">9.2</span>奖励模型架构</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>LLM 上的分类头</span></div><div class="callout-body"><p>标准的奖励模型架构是：取一个预训练 LLM，将其语言建模头（将隐藏状态映射到词表 logits）替换为一个标量回归头（将最终隐藏状态映射到单一 Reward 值）。</p></div></div>
 <p>该架构由以下部分组成：</p>
 <ol>
@@ -160,7 +160,7 @@ trainer = RewardTrainer(
     train_dataset=dataset,  # 必须包含 chosen/rejected 列
 )
 trainer.train()</code></pre></div></div></div>
-<h2 id="secrm-tricks">奖励模型训练技巧</h2>
+<h2 id="secrm-tricks"><span class="sec-num">9.3</span>奖励模型训练技巧</h2>
 <h4 id="reward-centering">Reward 中心化</h4>
 <p>原始的奖励模型输出可能存在任意尺度和偏移。对 Reward 进行中心化（减去均值）可以稳定 RL 训练：</p>
 <div class="math-block">$$
@@ -179,7 +179,7 @@ $$</div>
 <div class="math-block">$$
 \mathcal{L}_{\text{margin}} = \max\!\bigl(0,\; m - (r_w - r_l)\bigr).
 $$</div>
-<h2 id="secprm-orm">过程奖励模型 vs 结果奖励模型</h2>
+<h2 id="secprm-orm"><span class="sec-num">9.4</span>过程奖励模型 vs 结果奖励模型</h2>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>PRM 与 ORM 对比</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>属性</strong></th><th><strong>ORM</strong></th><th><strong>PRM</strong></th></tr></thead><tbody><tr><td>Reward 信号</td><td>仅最终答案</td><td>每一步推理</td></tr><tr><td>训练数据</td><td>(prompt, answer, correct?)</td><td>(prompt, steps, step labels)</td></tr><tr><td>标注成本</td><td>低</td><td>高</td></tr><tr><td>信用分配</td><td>稀疏</td><td>稠密</td></tr><tr><td>Reward 黑客</td><td>较易被攻击</td><td>较难被攻击</td></tr><tr><td>最适合</td><td>简单任务</td><td>多步推理</td></tr><tr><td>推理成本</td><td>低</td><td>高（需对每步打分）</td></tr></tbody></table></div></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>何时使用 PRM</span></div><div class="callout-body"><p>过程奖励模型（PRM）在以下场景中最有价值：</p>
 <ul>
@@ -206,7 +206,7 @@ $$</div>
 <li><strong>LLM-as-judge</strong>：使用一个强大的 LLM 来评估每一步。</li>
 <li><strong>形式化验证</strong>：对数学/代码任务，使用验证器逐步检查。</li>
 </ol>
-<h2 id="secrule-based-rewards">RLVR 中基于规则的 Reward</h2>
+<h2 id="secrule-based-rewards"><span class="sec-num">9.5</span>RLVR 中基于规则的 Reward</h2>
 <p>可验证奖励的强化学习（Reinforcement Learning from Verifiable Rewards, RLVR）使用确定性、基于规则的 Reward 函数，而非习得的奖励模型。这能显著减少奖励黑客行为（尽管模型仍可能利用格式技巧、边界情况或测试记忆来作弊），DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 即采用此方法。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中基于规则的 Reward 函数</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import re
 
@@ -263,7 +263,7 @@ def code_execution_reward(completions, test_cases, **kwargs):
 <li><strong>超时利用</strong>：模型可能生成会超时的代码（以回避失败）。请使用严格的超时并显式惩罚超时。</li>
 <li><strong>Reward 稀疏性</strong>：二元 Reward(0/1)对复杂任务而言可能过于稀疏。考虑使用部分得分或中间 Reward。</li>
 </ul></div></div>
-<h2 id="secmulti-objective-rewards">多目标 Reward —— 组合策略</h2>
+<h2 id="secmulti-objective-rewards"><span class="sec-num">9.6</span>多目标 Reward —— 组合策略</h2>
 <p>当使用多个 Reward 信号进行训练时，组合策略会显著影响最终 Policy。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>多 Reward 组合策略</span></div><div class="callout-body"><ol>
 <li><strong>加权求和（Weighted sum）</strong>：$r = \sum_n w_n r_n$。简单但对尺度敏感。</li>
@@ -291,7 +291,7 @@ trainer = GRPOTrainer(
     args=config,
     train_dataset=dataset,
 )</code></pre></div></div></div>
-<h2 id="listwise-rank-based-rewards">基于列表排序的 Reward</h2>
+<h2 id="listwise-rank-based-rewards"><span class="sec-num">9.7</span>基于列表排序的 Reward</h2>
 <p>虽然 Bradley-Terry 模型处理的是<em>成对</em>偏好（$y_w \succ y_l$），但许多实际场景需要同时对多个回答进行排序。列表式（listwise）奖励模型从完整排序中学习，提供更丰富的训练信号，并实现更好的校准。</p>
 <h4 id="motivation-beyond-pairwise">动机：超越成对比较</h4>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何要用 listwise?</span></div><div class="callout-body"><ul>
@@ -383,13 +383,13 @@ loss.backward()</code></pre></div></div></div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#secbradley-terry" class="toc-item toc-h2" data-target="secbradley-terry">Bradley-Terry 模型 —— 完整推导</a>
-<a href="#secrm-architectures" class="toc-item toc-h2" data-target="secrm-architectures">奖励模型架构</a>
-<a href="#secrm-tricks" class="toc-item toc-h2" data-target="secrm-tricks">奖励模型训练技巧</a>
-<a href="#secprm-orm" class="toc-item toc-h2" data-target="secprm-orm">过程奖励模型 vs 结果奖励模型</a>
-<a href="#secrule-based-rewards" class="toc-item toc-h2" data-target="secrule-based-rewards">RLVR 中基于规则的 Reward</a>
-<a href="#secmulti-objective-rewards" class="toc-item toc-h2" data-target="secmulti-objective-rewards">多目标 Reward —— 组合策略</a>
-<a href="#listwise-rank-based-rewards" class="toc-item toc-h2" data-target="listwise-rank-based-rewards">基于列表排序的 Reward</a></div>
+  <div id="toc-list"><a href="#secbradley-terry" class="toc-item toc-h2" data-target="secbradley-terry">9.1 Bradley-Terry 模型 —— 完整推导</a>
+<a href="#secrm-architectures" class="toc-item toc-h2" data-target="secrm-architectures">9.2 奖励模型架构</a>
+<a href="#secrm-tricks" class="toc-item toc-h2" data-target="secrm-tricks">9.3 奖励模型训练技巧</a>
+<a href="#secprm-orm" class="toc-item toc-h2" data-target="secprm-orm">9.4 过程奖励模型 vs 结果奖励模型</a>
+<a href="#secrule-based-rewards" class="toc-item toc-h2" data-target="secrule-based-rewards">9.5 RLVR 中基于规则的 Reward</a>
+<a href="#secmulti-objective-rewards" class="toc-item toc-h2" data-target="secmulti-objective-rewards">9.6 多目标 Reward —— 组合策略</a>
+<a href="#listwise-rank-based-rewards" class="toc-item toc-h2" data-target="listwise-rank-based-rewards">9.7 基于列表排序的 Reward</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

@@ -97,10 +97,10 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 5 · 第 27 章</p>
       <h1>第 27 章 · Agentic UI 框架</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 67 分钟阅读</span><span class="doc-meta-pill">48 个小节</span><span class="doc-meta-pill">5 段代码</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 68 分钟阅读</span><span class="doc-meta-pill">48 个小节</span><span class="doc-meta-pill">5 段代码</span></div>
       
       <p>随着大语言模型从被动的文本生成器演进为能够规划、调用工具与进行多步推理的主动 Agent，人类与之交互的界面也必须同步演化。传统聊天界面——为单轮或短上下文对话而设计——无法满足 Agent 化工作流的要求：长时间运行的任务、分支决策树、并行的工具调用，以及对有效人类监督的需求。本节考察 <em>Agent 化 UI 框架</em>（agentic UI frameworks）的图景：使丰富、透明、可信赖的人机协作成为可能的设计范式、组件库与实现模式。</p>
-<h2 id="subsecui-motivation">动机：超越聊天框</h2>
+<h2 id="subsecui-motivation"><span class="sec-num">27.1</span>动机：超越聊天框</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么 Agent 需要专门的界面</span></div><div class="callout-body"><p>聊天气泡传达的是<em>结果</em>。Agent 化 UI 传达的则是<em>过程</em>——推理、调用的工具、做出的决策，以及需要人类判断介入的节点。没有这种可见性，用户无法信任、纠正 Agent，也无法从中学习。</p></div></div>
 <p>聊天界面与 Agent 化界面之间的差距，犹如自动售货机与熟练协作者之间的差距。当一个 Agent 执行 20 步研究任务、浏览网页、撰写并运行代码、综合成一份报告时，用户需要解答的问题是简单的文本响应所无法提供的：</p>
 <ul>
@@ -119,9 +119,9 @@
 <li><strong>效率</strong>：最小化认知负担；在合适的时间呈现合适的信息。</li>
 <li><strong>可恢复性</strong>：让错误的发现与撤销成本低廉。</li>
 </ol>
-<h2 id="subsecui-paradigms">Agent 的 UI 范式</h2>
+<h2 id="subsecui-paradigms"><span class="sec-num">27.2</span>Agent 的 UI 范式</h2>
 <p>没有任何单一的 UI 范式能适应所有 Agent 化用例。合适的界面取决于任务时长、所需的人类介入程度、输出类型以及用户的专业水平。其谱系从完全对话式的聊天界面，跨越到几乎无需人类交互的完全自主仪表盘。</p>
-<h3 id="chat-based-interfaces">基于聊天的界面</h3>
+<h3 id="chat-based-interfaces"><span class="sec-num">27.2.1</span>基于聊天的界面</h3>
 <p>聊天范式——消息气泡、文本输入框和滚动历史——仍然是与 LLM 交互最为熟悉的入口。其优势在于学习曲线平缓与自然语言的灵活性。在 Agent 化场景下，聊天界面通常会扩展以下能力：</p>
 <ul>
 <li><strong>流式响应</strong>：Token 在生成时即逐步出现，提供即时反馈并降低感知延迟。通过服务器推送事件（Server-Sent Events, SSE）或 WebSockets 实现。</li>
@@ -130,7 +130,7 @@
 <li><strong>消息线程化</strong>：对于多轮 Agent 任务，可折叠的子线程能容纳中间步骤，而不会让主对话变得杂乱。</li>
 </ul>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>聊天 UI 对 Agent 的局限</span></div><div class="callout-body"><p>聊天界面将本质上并行的过程串行化呈现。当一个 Agent 同时分发任务到五个工具时，线性的消息流会错误地表达实际的执行图。对于复杂的 Agent 化工作流，聊天应被更丰富的范式所扩展——甚至取代。</p></div></div>
-<h3 id="canvas-and-artifact-based-interfaces">画布与产物式界面</h3>
+<h3 id="canvas-and-artifact-based-interfaces"><span class="sec-num">27.2.2</span>画布与产物式界面</h3>
 <p>画布范式（canvas paradigm）由 Claude Artifacts1 与 ChatGPT Canvas2 推广，引入了<em>分屏</em>布局：左侧承载对话，右侧（“canvas” 或 “artifact panel”）将生成的内容——代码、文档、图表、电子表格——以可实时编辑的产物（artifact）形式呈现。</p>
 <p>关键特征：</p>
 <ul>
@@ -140,7 +140,7 @@
 <li><strong>多产物工作区</strong>：进阶实现支持多个并存的产物（例如一个代码文件、其测试套件以及一个文档页面）。</li>
 </ul>
 <p>画布范式特别适合<em>共创</em>（co-creation）任务：写作、编程、数据分析与设计——这些场景的产出是文档或产物，而非对话式的回答。</p>
-<h3 id="workflow-visualization">工作流可视化</h3>
+<h3 id="workflow-visualization"><span class="sec-num">27.2.3</span>工作流可视化</h3>
 <p>对于执行结构化计划（步骤序列或步骤图）的 Agent，工作流可视化 UI 使计划显式化并可追踪。该范式常见于：</p>
 <ul>
 <li><strong>Agent 化流水线</strong>（LangGraph、AutoGen、CrewAI）：将 Agent 的执行图渲染为有向无环图（Directed Acyclic Graph, DAG）或流程图，节点代表步骤，边代表数据流或控制流。</li>
@@ -148,7 +148,7 @@
 <li><strong>实时进度追踪</strong>：节点在执行时改变颜色或显示加载图标；完成的节点展示输出；失败的节点展示错误细节。</li>
 </ul>
 <p>LangGraph Studio3 是该范式的典范，它为 LangGraph Agent 提供基于图的调试器与可视化工具。用户可以检查每个节点的状态、回放执行过程，并注入修改后的状态以测试备选路径。</p>
-<h3 id="dashboard-and-monitoring-interfaces">仪表盘与监控界面</h3>
+<h3 id="dashboard-and-monitoring-interfaces"><span class="sec-num">27.2.4</span>仪表盘与监控界面</h3>
 <p>对于长时间运行或生产环境中的 Agent，仪表盘 UI 提供运维视角：</p>
 <ul>
 <li><strong>实时状态</strong>：哪些 Agent 正在运行、空闲或失败；当前任务与步骤。</li>
@@ -158,7 +158,7 @@
 <li><strong>历史分析</strong>：任务完成率、平均时长、错误频率随时间的变化。</li>
 </ul>
 <p>仪表盘 UI 通常基于 Grafana4、自定义 React 仪表盘或 Streamlit 等工具构建，面向<em>运维人员</em>而非最终用户。</p>
-<h3 id="collaborative-interfaces">协作型界面</h3>
+<h3 id="collaborative-interfaces"><span class="sec-num">27.2.5</span>协作型界面</h3>
 <p>协作型 UI 将 Agent 视为共享工作区（文档、代码库或设计画布）中与人类协作者并列的同侪贡献者。关键特性包括：</p>
 <ul>
 <li><strong>在线指示</strong>：Agent 以带名字的光标或头像出现在共享工作区中。</li>
@@ -167,7 +167,7 @@
 <li><strong>冲突解决</strong>：当 Agent 与人类同时编辑同一区域时，UI 会呈现冲突并辅助解决。</li>
 </ul>
 <p>该范式正在 Cursor5（带 AI 的协作式代码编辑）、Notion AI6 以及集成 Gemini 的 Google Docs7 等工具中兴起。</p>
-<h3 id="autonomous-with-checkpoints">带检查点的自主模式</h3>
+<h3 id="autonomous-with-checkpoints"><span class="sec-num">27.2.6</span>带检查点的自主模式</h3>
 <p>在自主性谱系的另一端，一些 Agent 几乎完全独立运行——浏览网页、编写代码、执行命令——仅在预定义的、需要人类批准的<em>检查点</em>（checkpoint）处现身。该范式被用于：</p>
 <ul>
 <li><strong>计算机使用 Agent</strong>（Anthropic Computer Use8、OpenAI Operator9）：Agent 控制浏览器或桌面；UI 显示实时屏幕画面，并在不可逆操作前暂停等待批准。</li>
@@ -175,9 +175,9 @@
 <li><strong>定时 Agent</strong>：按计划运行并异步报告结果的 Agent，通过基于通知的 UI 来审阅输出并批准后续操作。</li>
 </ul>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>实践中的检查点 UI</span></div><div class="callout-body"><p>被指派“清理我的邮件收件箱”的 Agent 可能会自主分类并归档 500 封邮件，然后暂停并给出摘要：“我发现 23 封邮件来自您 6 个月未打开的邮件列表。是否需要全部、部分或都不退订？”用户审阅列表、做出选择，Agent 继续执行。这种模式——以人类决策点穿插的自主执行——在效率与可控之间取得平衡。</p></div></div>
-<h2 id="subsecui-components">Agent 的关键 UI 组件</h2>
+<h2 id="subsecui-components"><span class="sec-num">27.3</span>Agent 的关键 UI 组件</h2>
 <p>无论采取何种总体范式，Agent 化 UI 都共享一组反复出现的组件。本节梳理其中最重要的部分，并给出各自的设计指导。</p>
-<h3 id="thought-and-reasoning-display">思考与推理展示</h3>
+<h3 id="thought-and-reasoning-display"><span class="sec-num">27.3.1</span>思考与推理展示</h3>
 <p>现代 LLM——尤其是采用思维链（Chain-of-Thought，CoT）或延展思考训练的模型（例如 OpenAI o1/o3、带扩展思考的 Anthropic Claude）——在产出最终响应之前会生成大量内部推理。呈现这些推理是一把双刃剑：它提升了透明度，但冗长的内部独白也可能淹没用户。</p>
 <p>最佳实践：</p>
 <ul>
@@ -186,7 +186,7 @@
 <li><strong>结构化推理</strong>：如果模型产出结构化思考（假设、证据、结论），应以视觉层次来呈现，而非堆成大段文字墙。</li>
 <li><strong>推理与响应的区分</strong>：在视觉上清晰区分内部推理（可能包含错误或失败尝试）与最终响应。</li>
 </ul>
-<h3 id="tool-use-visualization">工具使用可视化</h3>
+<h3 id="tool-use-visualization"><span class="sec-num">27.3.2</span>工具使用可视化</h3>
 <p>工具调用是 Agent 与外部世界交互的主要机制。将其可视化对建立信任与进行调试至关重要。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>工具调用的解剖</span></div><div class="callout-body"><p>每次工具调用都有四个值得展示的组成部分：(1) <strong>工具名</strong>与图标；(2) <strong>输入参数</strong>（可能是较大的 JSON）；(3) <strong>输出/结果</strong>（可能很大）；(4) <strong>耗时</strong>（延迟）。UI 必须在完整性与可读性之间取得平衡。</p></div></div>
 <p>工具可视化的设计模式：</p>
@@ -197,7 +197,7 @@
 <li><strong>工具图标与品牌</strong>：常用工具（网页搜索、代码执行、文件系统、API）使用可辨识的图标，便于快速扫视。</li>
 <li><strong>错误高亮</strong>：失败的工具调用以红色显示，附带错误消息与任何重试尝试。</li>
 </ul>
-<h3 id="progress-indicators">进度指示器</h3>
+<h3 id="progress-indicators"><span class="sec-num">27.3.3</span>进度指示器</h3>
 <p>多步 Agent 任务需要丰富的进度反馈：</p>
 <ul>
 <li><strong>步骤级进度</strong>：编号的计划步骤列表，每完成一项即打钩。对于动态计划，步骤可随 Agent 调整而增删。</li>
@@ -206,9 +206,9 @@
 <li><strong>子任务嵌套</strong>：对于层级化任务，提供带可展开子任务的树状进度视图。</li>
 <li><strong>取消</strong>：清晰可见的“停止”按钮，能优雅地终止 Agent 并总结迄今为止已完成的工作。</li>
 </ul>
-<h3 id="approval-gates">审批门控</h3>
+<h3 id="approval-gates"><span class="sec-num">27.3.4</span>审批门控</h3>
 <p>审批门控（approval gates）是人机协同（Human-in-the-Loop）控制的主要机制。它必须设计得既<em>富含信息</em>（给用户足够的上下文以做出良好决策），又不会令人<em>疲劳</em>（无需对每个琐碎操作都请求批准）。</p>
-<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>审批门控中的告警疲劳</span></div><div class="callout-body"><p>如果 Agent 请求批准过于频繁，用户将不加阅读地反射式批准——使门控的目的落空。分层审批策略（参见 <a class="xref-link" href="../../part-5/ch27/index.html#subsechitl-design">人机协同 UI 设计</a> 节）是维持有效监督的关键。</p></div></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>审批门控中的告警疲劳</span></div><div class="callout-body"><p>如果 Agent 请求批准过于频繁，用户将不加阅读地反射式批准——使门控的目的落空。分层审批策略（参见 <a class="xref-link" href="../../part-5/ch27/index.html#subsechitl-design">27.7 人机协同 UI 设计</a> 节）是维持有效监督的关键。</p></div></div>
 <p>审批门控的 UI 元素：</p>
 <ul>
 <li><strong>操作摘要</strong>：用通俗语言描述 Agent 想要做什么（“向 john@example.com 发送附带报告的邮件”）。</li>
@@ -217,7 +217,7 @@
 <li><strong>上下文面板</strong>：可展开区域，展示 Agent 想执行该操作的缘由（相关推理、先前步骤）。</li>
 <li><strong>超时行为</strong>：清晰说明用户不响应时会发生什么（Agent 暂停而非继续）。</li>
 </ul>
-<h3 id="context-display">上下文展示</h3>
+<h3 id="context-display"><span class="sec-num">27.3.5</span>上下文展示</h3>
 <p>Agent 会维护影响其行为的内部状态——记忆、激活的工具、检索到的文档、对话历史。让这些状态可见有助于用户理解并预测 Agent 的行为。</p>
 <ul>
 <li><strong>记忆面板</strong>：显示 Agent 当前对用户、任务以及先前交互“记住”了什么。用户可编辑。</li>
@@ -225,7 +225,7 @@
 <li><strong>检索到的上下文</strong>：当前位于 Agent 上下文窗口中的文档或数据块，附带来源引用。</li>
 <li><strong>Token 预算指示器</strong>：上下文窗口已消耗多少，帮助用户判断何时开启新会话。</li>
 </ul>
-<h3 id="error-and-recovery-ui">错误与恢复 UI</h3>
+<h3 id="error-and-recovery-ui"><span class="sec-num">27.3.6</span>错误与恢复 UI</h3>
 <p>Agent 会失败——工具返回错误、模型出现幻觉、计划变得不可行。UI 必须优雅地处理失败：</p>
 <ul>
 <li><strong>错误卡片</strong>：内联显示失败信息，包括错误类型、消息以及 Agent 的解读。</li>
@@ -234,7 +234,7 @@
 <li><strong>部分结果</strong>：若多步任务中途失败，UI 显示已完成的步骤及其输出，保留部分价值。</li>
 <li><strong>升级路径</strong>：当 Agent 无法继续时，提供通往人工支持或手动完成的清晰路径。</li>
 </ul>
-<h3 id="confidence-indicators">置信度指示器</h3>
+<h3 id="confidence-indicators"><span class="sec-num">27.3.7</span>置信度指示器</h3>
 <p>LLM 是带有（已校准或未校准的）不确定性的概率系统。呈现置信度有助于用户判断何时该信任、何时该核实：</p>
 <ul>
 <li><strong>措辞犹豫的展示</strong>：高亮诸如“我不确定”或“你或许需要核实”之类的措辞，以引起对低置信度论断的注意。</li>
@@ -242,9 +242,9 @@
 <li><strong>显式不确定性请求</strong>：“你有多自信？”按钮促使 Agent 自评并解释其不确定性。</li>
 <li><strong>核实建议</strong>：对于高风险输出，Agent 主动建议核实步骤（“我建议独立核对这个计算”）。</li>
 </ul>
-<h2 id="subsecui-frameworks">框架与库</h2>
+<h2 id="subsecui-frameworks"><span class="sec-num">27.4</span>框架与库</h2>
 <p>日益增长的框架生态加速了 Agent 化 UI 的开发。我们按主要语言与使用场景，考察其中被最广泛采用的框架。</p>
-<h3 id="vercel-ai-sdk">Vercel AI SDK</h3>
+<h3 id="vercel-ai-sdk"><span class="sec-num">27.4.1</span>Vercel AI SDK</h3>
 <p>Vercel AI SDK <a class="cite-link" href="../../references/index.html#bib-vercel2024aisdk" title="Vercel (2024). Vercel AI SDK">[348]</a> 是一个 TypeScript/JavaScript 库，用于在 React、Next.js、Svelte 与 Vue 中构建流式 AI 界面。它是当前生产级 Web Agent UI 中应用最广泛的框架。</p>
 <p><strong>核心抽象：</strong></p>
 <ul>
@@ -253,8 +253,8 @@
 <li><code>useObject</code>：流式传输结构化 JSON 对象，使复杂输出能够渐进式渲染。</li>
 <li><code>streamText</code> / <code>streamObject</code>：通过 HTTP 流式传输 LLM 响应的服务端函数。</li>
 </ul>
-<p><strong>生成式 UI（AI SDK RSC）：</strong>Vercel AI SDK 最具特色的能力，是通过 React Server Components（RSC）支持<em>生成式 UI</em>（generative UI）。LLM 不再仅返回文本，而是可以调用工具，其结果被渲染为任意 React 组件——天气小部件、股票图表、预订表单——并直接流式注入 UI。进一步讨论参见 <a class="xref-link" href="../../part-5/ch27/index.html#subsecgenerative-ui">生成式 UI</a> 节。</p>
-<h3 id="chainlit">Chainlit</h3>
+<p><strong>生成式 UI（AI SDK RSC）：</strong>Vercel AI SDK 最具特色的能力，是通过 React Server Components（RSC）支持<em>生成式 UI</em>（generative UI）。LLM 不再仅返回文本，而是可以调用工具，其结果被渲染为任意 React 组件——天气小部件、股票图表、预订表单——并直接流式注入 UI。进一步讨论参见 <a class="xref-link" href="../../part-5/ch27/index.html#subsecgenerative-ui">27.5 生成式 UI</a> 节。</p>
+<h3 id="chainlit"><span class="sec-num">27.4.2</span>Chainlit</h3>
 <p>Chainlit <a class="cite-link" href="../../references/index.html#bib-chainlit2024" title="Chainlit (2024). Chainlit: Build Production-Ready Conversational AI Applications">[41]</a> 是一个 Python 框架，以极少的样板代码构建生产可用的 Agent UI。它在 LangChain 与 LlamaIndex 生态中尤其流行。</p>
 <p><strong>关键特性：</strong></p>
 <ul>
@@ -294,7 +294,7 @@ async def on_message(message: cl.Message):
         step.output = output
 
     await cl.Message(content=output).send()</code></pre></div>
-<h3 id="gradio">Gradio</h3>
+<h3 id="gradio"><span class="sec-num">27.4.3</span>Gradio</h3>
 <p>Gradio <a class="cite-link" href="../../references/index.html#bib-abid2019gradio" title="Abid, Abubakar and Abdalla, Ali and Abid, Ali and Khan, Dawood and Alfozan, Abdulrahman and Zou, James (2019). Gradio: Hassle-Free Sharing and Testing of ML Models in the Wild">[1]</a> 是一个 Python 库，用于快速搭建 ML demo 与 Agent 界面。其 <code>gr.ChatInterface</code> 与 <code>gr.Blocks</code> API 使得用极少代码即可快速原型化对话式 Agent。</p>
 <p><strong>在 Agent 化 UI 方面的优势：</strong></p>
 <ul>
@@ -304,7 +304,7 @@ async def on_message(message: cl.Message):
 <li><strong>流式</strong>：原生支持基于生成器（generator）的流式响应。</li>
 </ul>
 <p><strong>局限：</strong>Gradio 的布局系统不如完整 React 框架灵活，其状态管理以会话为作用域，使复杂的多 Agent 协调具有挑战性。</p>
-<h3 id="streamlit">Streamlit</h3>
+<h3 id="streamlit"><span class="sec-num">27.4.4</span>Streamlit</h3>
 <p>Streamlit <a class="cite-link" href="../../references/index.html#bib-streamlit2024" title="Streamlit Inc (2024). Streamlit: The Fastest Way to Build and Share Data Apps">[332]</a> 是一个用于数据应用的 Python 框架，被广泛用于 Agent 仪表盘与监控 UI。其响应式执行模型——每次交互整个脚本重跑——简单直观，但对复杂的 Agent 化工作流可能受限。</p>
 <p><strong>Agent 化用例：</strong></p>
 <ul>
@@ -313,7 +313,7 @@ async def on_message(message: cl.Message):
 <li><strong>流式</strong>：<code>st.write_stream</code> 渐进式渲染生成器输出。</li>
 <li><strong>Fragments</strong>：<code>@st.fragment</code> 装饰器允许局部重跑，提升实时更新仪表盘的性能。</li>
 </ul>
-<h3 id="openai-assistants-playground">OpenAI Assistants Playground</h3>
+<h3 id="openai-assistants-playground"><span class="sec-num">27.4.5</span>OpenAI Assistants Playground</h3>
 <p>OpenAI Assistants Playground 可视为 Agent 化 UI 设计的参考实现。它演示了：</p>
 <ul>
 <li>基于线程（thread）、带持久化历史的对话管理。</li>
@@ -323,7 +323,7 @@ async def on_message(message: cl.Message):
 <li>运行步骤可视化，展示模型调用与工具调用的序列。</li>
 </ul>
 <p>尽管 Playground 并非用于构建自定义 UI 的框架，但其设计模式被广泛仿效。</p>
-<h3 id="langgraph-studio">LangGraph Studio</h3>
+<h3 id="langgraph-studio"><span class="sec-num">27.4.6</span>LangGraph Studio</h3>
 <p>LangGraph Studio <a class="cite-link" href="../../references/index.html#bib-langgraph2024studio" title="LangChain Inc (2024). LangGraph Studio: The First Agent IDE">[190]</a> 是一个桌面应用，为 LangGraph Agent 提供可视化 IDE。它是目前最成熟的工具使用与工作流可视化环境。</p>
 <p><strong>特性：</strong></p>
 <ul>
@@ -333,13 +333,13 @@ async def on_message(message: cl.Message):
 <li><strong>人机协同集成</strong>：可在任意节点设置断点；执行会暂停并等待人类输入后再继续。</li>
 <li><strong>多 Agent 支持</strong>：可视化 supervisor 与子 Agent 的层级以及 Agent 间消息传递。</li>
 </ul>
-<h3 id="framework-comparison">框架对比</h3>
+<h3 id="framework-comparison"><span class="sec-num">27.4.7</span>框架对比</h3>
 <p>表 <a class="xref-link" href="../../part-5/ch27/index.html">相关表格</a> 总结了上文所讨论框架的关键特征。</p>
 <div class="table-wrap"><div class="table-caption">Agent 化 UI 框架对比。</div><table><thead><tr><th><strong>框架</strong></th><th><strong>语言</strong></th><th><strong>流式</strong></th><th><strong>工具可视化</strong></th><th><strong>多 Agent</strong></th><th><strong>生成式 UI</strong></th><th><strong>生产可用</strong></th></tr></thead><tbody><tr><td>Vercel AI SDK</td><td>TypeScript</td><td>✓</td><td>部分</td><td>部分</td><td>✓</td><td>✓</td></tr><tr><td>Chainlit</td><td>Python</td><td>✓</td><td>✓</td><td>部分</td><td>部分</td><td>✓</td></tr><tr><td>Gradio</td><td>Python</td><td>✓</td><td>$\circ$</td><td>$\times$</td><td>$\circ$</td><td>✓</td></tr><tr><td>Streamlit</td><td>Python</td><td>✓</td><td>$\circ$</td><td>$\times$</td><td>$\times$</td><td>✓</td></tr><tr><td>OAI Playground</td><td>N/A（托管）</td><td>✓</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>$\times$</td></tr><tr><td>LangGraph Studio</td><td>Python/TS</td><td>✓</td><td>✓</td><td>✓</td><td>$\times$</td><td>部分</td></tr></tbody></table></div>
-<h2 id="subsecgenerative-ui">生成式 UI</h2>
+<h2 id="subsecgenerative-ui"><span class="sec-num">27.5</span>生成式 UI</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>生成式 UI 概念</span></div><div class="callout-body"><p>传统的 LLM 界面将模型输出渲染为文本或 markdown。<em>生成式 UI</em>（generative UI）颠覆了这一模式：模型的工具调用<em>生成</em> UI 组件。模型不仅决定<em>说什么</em>，还根据内容类型与用户意图决定<em>如何呈现</em>——以图表、表单、地图或日历小部件的形式。</p></div></div>
 <p>生成式 UI 标志着 LLM 与界面关系的根本转变。开发者不再预先规定所有可能的 UI 状态，而是由模型动态选择并参数化适合当前上下文的 UI 组件。</p>
-<h3 id="react-server-components-for-dynamic-interfaces">用 React Server Components 构建动态界面</h3>
+<h3 id="react-server-components-for-dynamic-interfaces"><span class="sec-num">27.5.1</span>用 React Server Components 构建动态界面</h3>
 <p>Vercel AI SDK 的 RSC（React Server Components10）集成是生成式 UI 最成熟的实现。其架构如下：</p>
 <ol>
 <li>用户向 Next.js11 的 server action 发送消息。</li>
@@ -383,7 +383,7 @@ export async function chat(userMessage: string) {
   });
   return result.value;
 }</code></pre></div>
-<h3 id="adaptive-interfaces-based-on-content-type">基于内容类型的自适应界面</h3>
+<h3 id="adaptive-interfaces-based-on-content-type"><span class="sec-num">27.5.2</span>基于内容类型的自适应界面</h3>
 <p>生成式 UI 使界面能够根据所呈现内容的性质自适应：</p>
 <ul>
 <li><strong>表格数据</strong> $\rightarrow$ 可排序、可过滤、带导出选项的数据表。</li>
@@ -395,9 +395,9 @@ export async function chat(userMessage: string) {
 </ul>
 <p>模型在此扮演<em>UI 编排者</em>（UI orchestrator）的角色，为每条信息选择最合适的呈现方式。这降低了开发者预判所有可能输出类型并预先构建相应组件的需求。</p>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>生成式 UI 的边界</span></div><div class="callout-body"><p>应该将多少 UI 生成委托给模型？完全由模型驱动的 UI 存在不一致性、无障碍访问失败与安全漏洞的风险（例如，模型生成一个把数据提交到非预期端点的表单）。实践中，当模型从一个由预构建、可访问且安全组件组成的<em>精选库</em>中进行选择，而非生成任意 HTML 或 JSX 时，生成式 UI 的效果最佳。</p></div></div>
-<h2 id="subsecstreaming-patterns">流式与实时模式</h2>
+<h2 id="subsecstreaming-patterns"><span class="sec-num">27.6</span>流式与实时模式</h2>
 <p>流式（Stream）是 Agent 化 UI 的基础：它把体验从“等待一个结果”转变为“观察 Agent 在工作”。本节涵盖关键的流式模式及其实现考量。</p>
-<h3 id="token-streaming">Token 流</h3>
+<h3 id="token-streaming"><span class="sec-num">27.6.1</span>Token 流</h3>
 <p>Token 流在 Token 被生成时增量传输 LLM 输出，而不等待完整响应。常用的两种传输机制：</p>
 <ul>
 <li><strong>服务器推送事件（Server-Sent Events, SSE）</strong>12：从服务器到客户端的单向 HTTP 流。每个事件携带一块 Token。SSE 简单，运行于标准 HTTP/1.1 之上，并由浏览器自动重连。它是 LLM 流式 API 的主导机制（OpenAI、Anthropic、Google 都使用 SSE）。</li>
@@ -435,7 +435,7 @@ async def stream_endpoint(prompt: str):
         media_type=&quot;text/event-stream&quot;,
         headers={&quot;Cache-Control&quot;: &quot;no-cache&quot;, &quot;X-Accel-Buffering&quot;: &quot;no&quot;},
     )</code></pre></div>
-<h3 id="tool-call-streaming">工具调用流</h3>
+<h3 id="tool-call-streaming"><span class="sec-num">27.6.2</span>工具调用流</h3>
 <p>现代 LLM API 支持流式工具调用：工具名与参数被增量地流式传输，使 UI 能够在工具尚未真正被调用之前就显示“Agent 正在调用 <code>search_web</code>，查询：`climate change 2024'…”。这需要解析不完整的 JSON，可通过流式 JSON 解析器实现。</p>
 <p>工具调用流的模式：</p>
 <ul>
@@ -443,21 +443,21 @@ async def stream_endpoint(prompt: str):
 <li><strong>并行工具调用指示器</strong>：当模型同时调用多个工具时，将它们全部标记为待处理，并在结果到达时分别更新。</li>
 <li><strong>工具结果流</strong>：有些工具（例如代码执行、网页抓取）本身就能流式输出结果；应将其渐进式管道传输至 UI。</li>
 </ul>
-<h3 id="multi-agent-streaming">多 Agent 流</h3>
+<h3 id="multi-agent-streaming"><span class="sec-num">27.6.3</span>多 Agent 流</h3>
 <p>在多 Agent 系统中，可能有多个 Agent 同时产出输出。UI 必须处理并行流：</p>
 <ul>
 <li><strong>带 Agent 标签的流</strong>：每条流都标记 Agent 身份；UI 将其渲染到不同的泳道或面板中。</li>
 <li><strong>流合并</strong>：对于 supervisor-子 Agent 模式，supervisor 的流可能与子 Agent 流交错；UI 必须维护一致的顺序。</li>
 <li><strong>背压（Backpressure）</strong>：如果 UI 渲染速度跟不上流的到达速度（例如多个 Agent 同时生成），背压机制必须防止缓冲区溢出。策略包括：丢弃中间 Token（仅展示最新）、批量更新或暂停较慢的流。</li>
 </ul>
-<h3 id="optimistic-ui-updates">乐观 UI 更新</h3>
+<h3 id="optimistic-ui-updates"><span class="sec-num">27.6.4</span>乐观 UI 更新</h3>
 <p>乐观 UI 更新（optimistic UI updates）通过在服务器确认前立即将用户操作反映到 UI 上，提升感知响应性：</p>
 <ul>
 <li>当用户发送消息时，它会（乐观地）立即出现在聊天历史中，而请求仍在传输中。</li>
 <li>当审批门控被接受时，UI 立即将该操作显示为“已批准”，并开始展示 Agent 的后续步骤，甚至先于服务器处理该批准。</li>
 <li>如果服务器返回错误，乐观更新将被回滚并显示错误状态。</li>
 </ul>
-<h3 id="backpressure-handling">背压处理</h3>
+<h3 id="backpressure-handling"><span class="sec-num">27.6.5</span>背压处理</h3>
 <p>在高吞吐量的 Agent 化场景下，数据到达速率可能超出 UI 的渲染能力。管理背压的策略：</p>
 <ul>
 <li><strong>Token 批处理</strong>：将 Token 缓冲 50–100ms 后批量渲染而非逐个渲染，降低 DOM 更新频率。</li>
@@ -465,9 +465,9 @@ async def stream_endpoint(prompt: str):
 <li><strong>节流更新</strong>：对于指标与状态展示，无论入流速率如何，都以固定速率（例如 10 Hz）更新。</li>
 <li><strong>渐进式细节</strong>：在高吞吐期间显示摘要视图；完整细节按需提供。</li>
 </ul>
-<h2 id="subsechitl-design">人机协同 UI 设计</h2>
+<h2 id="subsechitl-design"><span class="sec-num">27.7</span>人机协同 UI 设计</h2>
 <p>人机协同（Human-in-the-Loop, HITL）交互是 Agent 化 UI 中最关键的设计挑战之一。目标是在维持有效人类监督的同时，避免形成抹杀自动化效率收益的瓶颈。</p>
-<h3 id="when-to-interrupt-the-agent">何时打断 Agent</h3>
+<h3 id="when-to-interrupt-the-agent"><span class="sec-num">27.7.1</span>何时打断 Agent</h3>
 <p>并非所有 Agent 操作都需要人类审查。一项有原则的打断策略应考虑：</p>
 <ul>
 <li><strong>可逆性</strong>：不可逆操作（删除文件、发送邮件、进行采购）始终需要批准。可逆操作（读取文件、网页搜索）一般不需要。</li>
@@ -476,13 +476,13 @@ async def stream_endpoint(prompt: str):
 <li><strong>成本</strong>：高成本操作（大规模 API 调用、昂贵计算）需要批准。</li>
 <li><strong>新颖性</strong>：Agent 在此上下文中此前未执行过的操作，比例行操作更需审查。</li>
 </ul>
-<h3 id="tiered-approval-workflows">分层审批工作流</h3>
+<h3 id="tiered-approval-workflows"><span class="sec-num">27.7.2</span>分层审批工作流</h3>
 <p>分层审批策略可在监督与效率之间取得平衡：</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>三层审批模型</span></div><div class="callout-body"><p><strong>Tier 1（自动批准）：</strong>低风险、可逆、例行操作。例如：网页搜索、读取文件、调用只读 API。Agent 无须打断即可执行；操作被记录以便审计。</p>
 <p><strong>Tier 2（通知）：</strong>中风险操作。UI 显示非阻塞通知（“Agent 已向您的草稿箱发送一封草稿邮件”），用户可异步审阅。在短窗口期（例如 30 秒）内允许在操作最终生效前取消。</p>
 <p><strong>Tier 3（要求批准）：</strong>高风险、不可逆或高成本操作。Agent 暂停并呈现阻塞式审批门控。用户必须显式批准、拒绝或修改，Agent 才会继续。</p></div></div>
 <p>各层之间的阈值可由用户配置（“发送邮件前总是询问”），也可从用户行为中学得（如果用户总是批准网页搜索，则将来自动批准它们）。</p>
-<h3 id="feedback-mechanisms">反馈机制</h3>
+<h3 id="feedback-mechanisms"><span class="sec-num">27.7.3</span>反馈机制</h3>
 <p>除了审批门控，Agent 化 UI 还应提供丰富的反馈机制，帮助 Agent 随时间改进：</p>
 <ul>
 <li><strong>点赞/踩</strong>：对响应的简单二元反馈，被存储并用于基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）微调或偏好学习。</li>
@@ -491,7 +491,7 @@ async def stream_endpoint(prompt: str):
 <li><strong>显式指令</strong>：“下次别这么做”、“X 之前总是询问”、“偏好方法 Y 而非 Z”——更新 Agent 行为策略的自然语言指令。</li>
 <li><strong>带理由的评分</strong>：评分附带可选的自由文本解释，提供比二元反馈更丰富的信号。</li>
 </ul>
-<h3 id="teaching-the-agent-through-ui-interaction">通过 UI 交互教会 Agent</h3>
+<h3 id="teaching-the-agent-through-ui-interaction"><span class="sec-num">27.7.4</span>通过 UI 交互教会 Agent</h3>
 <p>最成熟的 HITL UI 将每次交互视为教学机会：</p>
 <ul>
 <li><strong>示范</strong>：用户手动执行任务；Agent 观察并学习首选方法。</li>
@@ -499,9 +499,9 @@ async def stream_endpoint(prompt: str):
 <li><strong>偏好引出</strong>：周期性提示用户对比两种 Agent 行为并指出更偏好哪种。</li>
 <li><strong>行为配置文件</strong>：UI 维护一份可见的“偏好”档案，用户可审阅与编辑，使 Agent 习得的行为透明可控。</li>
 </ul>
-<h2 id="subsecui-trust">无障碍与信任</h2>
+<h2 id="subsecui-trust"><span class="sec-num">27.8</span>无障碍与信任</h2>
 <p>信任不是一项功能——它是一个系统在持续按预期行为、清晰自我解释并能从失败中优雅恢复时所涌现出的属性。Agent 化 UI 必须将信任作为一等关切来设计。</p>
-<h3 id="explaining-agent-decisions">解释 Agent 的决策</h3>
+<h3 id="explaining-agent-decisions"><span class="sec-num">27.8.1</span>解释 Agent 的决策</h3>
 <p>Agent 化 UI 中的可解释性超越了展示思维链。它要求：</p>
 <ul>
 <li><strong>决策理由</strong>：对于重要决策，Agent 不仅应解释<em>决定了什么</em>，还应解释<em>为什么</em>——考虑了哪些因素、拒绝了哪些备选、做出了哪些假设。</li>
@@ -509,14 +509,14 @@ async def stream_endpoint(prompt: str):
 <li><strong>反事实解释</strong>：“如果你说的是 X 而不是 Y，我会做 Z”——帮助用户理解 Agent 的决策边界。</li>
 <li><strong>不确定性量化</strong>：明确说明置信度，以及驱动不确定性的因素。</li>
 </ul>
-<h3 id="showing-confidence-levels">展示置信度水平</h3>
+<h3 id="showing-confidence-levels"><span class="sec-num">27.8.2</span>展示置信度水平</h3>
 <p>置信度指示器必须经过校准且有意义：</p>
 <ul>
 <li><strong>语言化置信度</strong>：对大多数用户而言，自然语言表达（“我相当有信心”、“这点我不太确定”）比数值概率更易解读。</li>
 <li><strong>视觉化置信度</strong>：颜色编码（绿/黄/红）、图标变体或字重可在不增加文字的情况下编码置信度。</li>
 <li><strong>按论断的置信度</strong>：对于含多项论断的响应，逐项的置信度指示（例如内联脚注）比单一的响应级评分更具信息量。</li>
 </ul>
-<h3 id="undo-and-rollback-capabilities">撤销与回滚能力</h3>
+<h3 id="undo-and-rollback-capabilities"><span class="sec-num">27.8.3</span>撤销与回滚能力</h3>
 <p>每一项重要的 Agent 操作在技术可行时都应可撤销：</p>
 <ul>
 <li><strong>带撤销的操作日志</strong>：所有 Agent 操作的时序日志，每个可逆操作旁附“撤销”按钮。</li>
@@ -524,7 +524,7 @@ async def stream_endpoint(prompt: str):
 <li><strong>Dry-run 模式</strong>：在执行计划之前，Agent 可模拟运行并展示预测的状态变化，允许用户在任何真实操作发生前批准或修改。</li>
 <li><strong>优雅降级</strong>：当撤销不可行时（例如邮件已发出），UI 应清楚说明，并提供最佳可行的替代方案（例如发送跟进邮件）。</li>
 </ul>
-<h3 id="audit-trails-in-the-ui">UI 中的审计轨迹</h3>
+<h3 id="audit-trails-in-the-ui"><span class="sec-num">27.8.4</span>UI 中的审计轨迹</h3>
 <p>对于企业与受监管的使用场景，审计轨迹（audit trails）必不可少：</p>
 <ul>
 <li><strong>不可变操作日志</strong>：每一次 Agent 操作、工具调用与人类批准都附带时间戳、用户身份与完整参数被记录。</li>
@@ -532,7 +532,7 @@ async def stream_endpoint(prompt: str):
 <li><strong>Diff 视图</strong>：对于文档或代码修改，审计轨迹包含前后对比 diff。</li>
 <li><strong>会话回放</strong>：可逐步回放整个 Agent 会话，用于调试或合规审查。</li>
 </ul>
-<h3 id="managing-user-expectations">管理用户期望</h3>
+<h3 id="managing-user-expectations"><span class="sec-num">27.8.5</span>管理用户期望</h3>
 <p>失准的期望是用户不信任的主要来源。Agent 化 UI 应主动管理期望：</p>
 <ul>
 <li><strong>能力披露</strong>：清晰、易获取的文档，说明 Agent 能做什么、不能做什么。</li>
@@ -541,9 +541,9 @@ async def stream_endpoint(prompt: str):
 <li><strong>一致的人格</strong>：一致的 Agent 身份与沟通风格能建立熟悉感与可预测性。</li>
 </ul>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>通过透明度建立信任：案例研究</span></div><div class="callout-body"><p>设想一个被指派预订航班的 Agent。低信任 UI 呈现：“我已为您预订航班。确认号：AA1234。”高信任 UI 则呈现：(1) 所使用搜索参数的摘要；(2) 考虑过的备选及选中该航班的原因；(3) 所执行的具体操作（对预订系统的 API 调用）；(4) 含预订链接的确认详情；(5) 在接下来 24 小时内有效的撤销选项；(6) 关于 Agent 无法做之事的说明（例如“我无法修改此预订；您需要直接致电航空公司”）。第二种 UI 占用更多屏幕空间，但建立了用户对 Agent 行为正确性的信心，并给予他们核实与（必要时）恢复所需的信息。</p></div></div>
-<h2 id="subsecui-implementation">实现示例：全栈 Agent 化 UI</h2>
+<h2 id="subsecui-implementation"><span class="sec-num">27.9</span>实现示例：全栈 Agent 化 UI</h2>
 <p>现在给出一个具体的实现示例，将流式、工具可视化与审批门控组合于一个 Python/React 技术栈中。Backend 使用 FastAPI 配合 LangGraph；Frontend 使用 React，借鉴 Vercel AI SDK 的模式并适配自定义 Backend。</p>
-<h3 id="backend-fastapi-langgraph-with-streaming-and-approval-gates">Backend：FastAPI + LangGraph 实现流式与审批门控</h3>
+<h3 id="backend-fastapi-langgraph-with-streaming-and-approval-gates"><span class="sec-num">27.9.1</span>Backend：FastAPI + LangGraph 实现流式与审批门控</h3>
 <div class="code-block"><div class="code-header"><span class="code-caption">带流式与审批门控的 FastAPI 后端</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># backend/main.py
 import asyncio
 import json
@@ -716,7 +716,7 @@ async def handle_approval(req: ApprovalRequest):
     }
     approval_store[req.approval_id].set()
     return {&quot;status&quot;: &quot;ok&quot;}</code></pre></div>
-<h3 id="frontend-react-with-streaming-and-tool-visualization">Frontend：React 实现流式与工具可视化</h3>
+<h3 id="frontend-react-with-streaming-and-tool-visualization"><span class="sec-num">27.9.2</span>Frontend：React 实现流式与工具可视化</h3>
 <div class="code-block"><div class="code-header"><span class="code-caption">带流式工具可视化与审批门控的 React 前端</span><div class="code-actions"><span class="code-lang">bash</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-bash">// frontend/AgentChat.tsx
 import { useState, useEffect, useRef } from &#x27;react&#x27;;
 
@@ -911,7 +911,7 @@ export function AgentChat() {
 <li><strong>审批门控</strong>：<code>ApprovalGate</code> 阻断流并等待人工输入，Agent 才会继续执行不可逆操作。</li>
 <li><strong>异步审批</strong>：Backend 使用 <code>asyncio.Event</code> 在等待 Frontend 的批准 POST 请求期间暂停流，从而干净地解耦审批 UI 与流式逻辑。</li>
 </ul></div></div>
-<h2 id="subsecui-summary">小结</h2>
+<h2 id="subsecui-summary"><span class="sec-num">27.10</span>小结</h2>
 <p>Agent 化 UI 框架代表了人机交互的新前沿，要求我们从第一性原理出发重新思考界面设计。本节的关键洞见包括：</p>
 <ol>
 <li><strong>范式选择至关重要</strong>：合适的 UI 范式（聊天、画布、工作流、仪表盘、协作、自主）取决于任务结构、所需的人类介入与输出类型。大多数生产系统会组合多种范式。</li>
@@ -937,54 +937,54 @@ export function AgentChat() {
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#subsecui-motivation" class="toc-item toc-h2" data-target="subsecui-motivation">动机：超越聊天框</a>
-<a href="#subsecui-paradigms" class="toc-item toc-h2" data-target="subsecui-paradigms">Agent 的 UI 范式</a>
-<a href="#chat-based-interfaces" class="toc-item toc-h3" data-target="chat-based-interfaces">基于聊天的界面</a>
-<a href="#canvas-and-artifact-based-interfaces" class="toc-item toc-h3" data-target="canvas-and-artifact-based-interfaces">画布与产物式界面</a>
-<a href="#workflow-visualization" class="toc-item toc-h3" data-target="workflow-visualization">工作流可视化</a>
-<a href="#dashboard-and-monitoring-interfaces" class="toc-item toc-h3" data-target="dashboard-and-monitoring-interfaces">仪表盘与监控界面</a>
-<a href="#collaborative-interfaces" class="toc-item toc-h3" data-target="collaborative-interfaces">协作型界面</a>
-<a href="#autonomous-with-checkpoints" class="toc-item toc-h3" data-target="autonomous-with-checkpoints">带检查点的自主模式</a>
-<a href="#subsecui-components" class="toc-item toc-h2" data-target="subsecui-components">Agent 的关键 UI 组件</a>
-<a href="#thought-and-reasoning-display" class="toc-item toc-h3" data-target="thought-and-reasoning-display">思考与推理展示</a>
-<a href="#tool-use-visualization" class="toc-item toc-h3" data-target="tool-use-visualization">工具使用可视化</a>
-<a href="#progress-indicators" class="toc-item toc-h3" data-target="progress-indicators">进度指示器</a>
-<a href="#approval-gates" class="toc-item toc-h3" data-target="approval-gates">审批门控</a>
-<a href="#context-display" class="toc-item toc-h3" data-target="context-display">上下文展示</a>
-<a href="#error-and-recovery-ui" class="toc-item toc-h3" data-target="error-and-recovery-ui">错误与恢复 UI</a>
-<a href="#confidence-indicators" class="toc-item toc-h3" data-target="confidence-indicators">置信度指示器</a>
-<a href="#subsecui-frameworks" class="toc-item toc-h2" data-target="subsecui-frameworks">框架与库</a>
-<a href="#vercel-ai-sdk" class="toc-item toc-h3" data-target="vercel-ai-sdk">Vercel AI SDK</a>
-<a href="#chainlit" class="toc-item toc-h3" data-target="chainlit">Chainlit</a>
-<a href="#gradio" class="toc-item toc-h3" data-target="gradio">Gradio</a>
-<a href="#streamlit" class="toc-item toc-h3" data-target="streamlit">Streamlit</a>
-<a href="#openai-assistants-playground" class="toc-item toc-h3" data-target="openai-assistants-playground">OpenAI Assistants Playground</a>
-<a href="#langgraph-studio" class="toc-item toc-h3" data-target="langgraph-studio">LangGraph Studio</a>
-<a href="#framework-comparison" class="toc-item toc-h3" data-target="framework-comparison">框架对比</a>
-<a href="#subsecgenerative-ui" class="toc-item toc-h2" data-target="subsecgenerative-ui">生成式 UI</a>
-<a href="#react-server-components-for-dynamic-interfaces" class="toc-item toc-h3" data-target="react-server-components-for-dynamic-interfaces">用 React Server Components 构建动态界面</a>
-<a href="#adaptive-interfaces-based-on-content-type" class="toc-item toc-h3" data-target="adaptive-interfaces-based-on-content-type">基于内容类型的自适应界面</a>
-<a href="#subsecstreaming-patterns" class="toc-item toc-h2" data-target="subsecstreaming-patterns">流式与实时模式</a>
-<a href="#token-streaming" class="toc-item toc-h3" data-target="token-streaming">Token 流</a>
-<a href="#tool-call-streaming" class="toc-item toc-h3" data-target="tool-call-streaming">工具调用流</a>
-<a href="#multi-agent-streaming" class="toc-item toc-h3" data-target="multi-agent-streaming">多 Agent 流</a>
-<a href="#optimistic-ui-updates" class="toc-item toc-h3" data-target="optimistic-ui-updates">乐观 UI 更新</a>
-<a href="#backpressure-handling" class="toc-item toc-h3" data-target="backpressure-handling">背压处理</a>
-<a href="#subsechitl-design" class="toc-item toc-h2" data-target="subsechitl-design">人机协同 UI 设计</a>
-<a href="#when-to-interrupt-the-agent" class="toc-item toc-h3" data-target="when-to-interrupt-the-agent">何时打断 Agent</a>
-<a href="#tiered-approval-workflows" class="toc-item toc-h3" data-target="tiered-approval-workflows">分层审批工作流</a>
-<a href="#feedback-mechanisms" class="toc-item toc-h3" data-target="feedback-mechanisms">反馈机制</a>
-<a href="#teaching-the-agent-through-ui-interaction" class="toc-item toc-h3" data-target="teaching-the-agent-through-ui-interaction">通过 UI 交互教会 Agent</a>
-<a href="#subsecui-trust" class="toc-item toc-h2" data-target="subsecui-trust">无障碍与信任</a>
-<a href="#explaining-agent-decisions" class="toc-item toc-h3" data-target="explaining-agent-decisions">解释 Agent 的决策</a>
-<a href="#showing-confidence-levels" class="toc-item toc-h3" data-target="showing-confidence-levels">展示置信度水平</a>
-<a href="#undo-and-rollback-capabilities" class="toc-item toc-h3" data-target="undo-and-rollback-capabilities">撤销与回滚能力</a>
-<a href="#audit-trails-in-the-ui" class="toc-item toc-h3" data-target="audit-trails-in-the-ui">UI 中的审计轨迹</a>
-<a href="#managing-user-expectations" class="toc-item toc-h3" data-target="managing-user-expectations">管理用户期望</a>
-<a href="#subsecui-implementation" class="toc-item toc-h2" data-target="subsecui-implementation">实现示例：全栈 Agent 化 UI</a>
-<a href="#backend-fastapi-langgraph-with-streaming-and-approval-gates" class="toc-item toc-h3" data-target="backend-fastapi-langgraph-with-streaming-and-approval-gates">Backend：FastAPI + LangGraph 实现流式与审批门控</a>
-<a href="#frontend-react-with-streaming-and-tool-visualization" class="toc-item toc-h3" data-target="frontend-react-with-streaming-and-tool-visualization">Frontend：React 实现流式与工具可视化</a>
-<a href="#subsecui-summary" class="toc-item toc-h2" data-target="subsecui-summary">小结</a></div>
+  <div id="toc-list"><a href="#subsecui-motivation" class="toc-item toc-h2" data-target="subsecui-motivation">27.1 动机：超越聊天框</a>
+<a href="#subsecui-paradigms" class="toc-item toc-h2" data-target="subsecui-paradigms">27.2 Agent 的 UI 范式</a>
+<a href="#chat-based-interfaces" class="toc-item toc-h3" data-target="chat-based-interfaces">27.2.1 基于聊天的界面</a>
+<a href="#canvas-and-artifact-based-interfaces" class="toc-item toc-h3" data-target="canvas-and-artifact-based-interfaces">27.2.2 画布与产物式界面</a>
+<a href="#workflow-visualization" class="toc-item toc-h3" data-target="workflow-visualization">27.2.3 工作流可视化</a>
+<a href="#dashboard-and-monitoring-interfaces" class="toc-item toc-h3" data-target="dashboard-and-monitoring-interfaces">27.2.4 仪表盘与监控界面</a>
+<a href="#collaborative-interfaces" class="toc-item toc-h3" data-target="collaborative-interfaces">27.2.5 协作型界面</a>
+<a href="#autonomous-with-checkpoints" class="toc-item toc-h3" data-target="autonomous-with-checkpoints">27.2.6 带检查点的自主模式</a>
+<a href="#subsecui-components" class="toc-item toc-h2" data-target="subsecui-components">27.3 Agent 的关键 UI 组件</a>
+<a href="#thought-and-reasoning-display" class="toc-item toc-h3" data-target="thought-and-reasoning-display">27.3.1 思考与推理展示</a>
+<a href="#tool-use-visualization" class="toc-item toc-h3" data-target="tool-use-visualization">27.3.2 工具使用可视化</a>
+<a href="#progress-indicators" class="toc-item toc-h3" data-target="progress-indicators">27.3.3 进度指示器</a>
+<a href="#approval-gates" class="toc-item toc-h3" data-target="approval-gates">27.3.4 审批门控</a>
+<a href="#context-display" class="toc-item toc-h3" data-target="context-display">27.3.5 上下文展示</a>
+<a href="#error-and-recovery-ui" class="toc-item toc-h3" data-target="error-and-recovery-ui">27.3.6 错误与恢复 UI</a>
+<a href="#confidence-indicators" class="toc-item toc-h3" data-target="confidence-indicators">27.3.7 置信度指示器</a>
+<a href="#subsecui-frameworks" class="toc-item toc-h2" data-target="subsecui-frameworks">27.4 框架与库</a>
+<a href="#vercel-ai-sdk" class="toc-item toc-h3" data-target="vercel-ai-sdk">27.4.1 Vercel AI SDK</a>
+<a href="#chainlit" class="toc-item toc-h3" data-target="chainlit">27.4.2 Chainlit</a>
+<a href="#gradio" class="toc-item toc-h3" data-target="gradio">27.4.3 Gradio</a>
+<a href="#streamlit" class="toc-item toc-h3" data-target="streamlit">27.4.4 Streamlit</a>
+<a href="#openai-assistants-playground" class="toc-item toc-h3" data-target="openai-assistants-playground">27.4.5 OpenAI Assistants Playground</a>
+<a href="#langgraph-studio" class="toc-item toc-h3" data-target="langgraph-studio">27.4.6 LangGraph Studio</a>
+<a href="#framework-comparison" class="toc-item toc-h3" data-target="framework-comparison">27.4.7 框架对比</a>
+<a href="#subsecgenerative-ui" class="toc-item toc-h2" data-target="subsecgenerative-ui">27.5 生成式 UI</a>
+<a href="#react-server-components-for-dynamic-interfaces" class="toc-item toc-h3" data-target="react-server-components-for-dynamic-interfaces">27.5.1 用 React Server Components 构建动态界面</a>
+<a href="#adaptive-interfaces-based-on-content-type" class="toc-item toc-h3" data-target="adaptive-interfaces-based-on-content-type">27.5.2 基于内容类型的自适应界面</a>
+<a href="#subsecstreaming-patterns" class="toc-item toc-h2" data-target="subsecstreaming-patterns">27.6 流式与实时模式</a>
+<a href="#token-streaming" class="toc-item toc-h3" data-target="token-streaming">27.6.1 Token 流</a>
+<a href="#tool-call-streaming" class="toc-item toc-h3" data-target="tool-call-streaming">27.6.2 工具调用流</a>
+<a href="#multi-agent-streaming" class="toc-item toc-h3" data-target="multi-agent-streaming">27.6.3 多 Agent 流</a>
+<a href="#optimistic-ui-updates" class="toc-item toc-h3" data-target="optimistic-ui-updates">27.6.4 乐观 UI 更新</a>
+<a href="#backpressure-handling" class="toc-item toc-h3" data-target="backpressure-handling">27.6.5 背压处理</a>
+<a href="#subsechitl-design" class="toc-item toc-h2" data-target="subsechitl-design">27.7 人机协同 UI 设计</a>
+<a href="#when-to-interrupt-the-agent" class="toc-item toc-h3" data-target="when-to-interrupt-the-agent">27.7.1 何时打断 Agent</a>
+<a href="#tiered-approval-workflows" class="toc-item toc-h3" data-target="tiered-approval-workflows">27.7.2 分层审批工作流</a>
+<a href="#feedback-mechanisms" class="toc-item toc-h3" data-target="feedback-mechanisms">27.7.3 反馈机制</a>
+<a href="#teaching-the-agent-through-ui-interaction" class="toc-item toc-h3" data-target="teaching-the-agent-through-ui-interaction">27.7.4 通过 UI 交互教会 Agent</a>
+<a href="#subsecui-trust" class="toc-item toc-h2" data-target="subsecui-trust">27.8 无障碍与信任</a>
+<a href="#explaining-agent-decisions" class="toc-item toc-h3" data-target="explaining-agent-decisions">27.8.1 解释 Agent 的决策</a>
+<a href="#showing-confidence-levels" class="toc-item toc-h3" data-target="showing-confidence-levels">27.8.2 展示置信度水平</a>
+<a href="#undo-and-rollback-capabilities" class="toc-item toc-h3" data-target="undo-and-rollback-capabilities">27.8.3 撤销与回滚能力</a>
+<a href="#audit-trails-in-the-ui" class="toc-item toc-h3" data-target="audit-trails-in-the-ui">27.8.4 UI 中的审计轨迹</a>
+<a href="#managing-user-expectations" class="toc-item toc-h3" data-target="managing-user-expectations">27.8.5 管理用户期望</a>
+<a href="#subsecui-implementation" class="toc-item toc-h2" data-target="subsecui-implementation">27.9 实现示例：全栈 Agent 化 UI</a>
+<a href="#backend-fastapi-langgraph-with-streaming-and-approval-gates" class="toc-item toc-h3" data-target="backend-fastapi-langgraph-with-streaming-and-approval-gates">27.9.1 Backend：FastAPI + LangGraph 实现流式与审批门控</a>
+<a href="#frontend-react-with-streaming-and-tool-visualization" class="toc-item toc-h3" data-target="frontend-react-with-streaming-and-tool-visualization">27.9.2 Frontend：React 实现流式与工具可视化</a>
+<a href="#subsecui-summary" class="toc-item toc-h2" data-target="subsecui-summary">27.10 小结</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

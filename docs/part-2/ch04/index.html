@@ -101,7 +101,7 @@
       
       <p>监督微调（Supervised Fine-Tuning, SFT）教模型模仿示例，但模仿存在天花板：模型永远无法超越其训练数据的质量。强化学习突破了这一壁垒。通过生成新文本、接收 reward 反馈，并朝着获得更高 reward 的行为更新，经过 RL 训练的模型能够<em>发现</em>任何人类示范者都未曾写出的策略——产出更有帮助、更准确、且更契合人类偏好的输出 <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a>。</p>
 <p>这是每一款前沿模型背后的机制：GPT-4 <a class="cite-link" href="../../references/index.html#bib-openai2023gpt4" title="OpenAI (2023). GPT-4 Technical Report">[265]</a>、Claude、Llama-3 <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a> 和 DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 都在 SFT 之后施加 RL，作为把一个能力强但缺乏导向的模型转化为对齐助手的关键一步。</p>
-<h2 id="two-paradigms-rl-llms">大语言模型 RL 的两大范式</h2>
+<h2 id="two-paradigms-rl-llms"><span class="sec-num">4.1</span>大语言模型 RL 的两大范式</h2>
 <p>面向语言模型的 RL 方法可大致划分为两类范式，分别适用于不同的目标：</p>
 <h4 class="para-heading">范式一：通过人类偏好实现对齐（RLHF/DPO）。</h4>
 <p>将 RL 应用于大语言模型最初的动机是<strong>对齐</strong>——让模型变得有帮助、无害且诚实。<strong>基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）</strong> <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a><a class="cite-link" href="../../references/index.html#bib-ziegler2019fine" title="Ziegler, Daniel M. and Stiennon, Nisan and Wu, Jeffrey and others (2019). Fine-Tuning Language Models from Human Preferences">[426]</a><a class="cite-link" href="../../references/index.html#bib-christiano2017deep" title="Christiano, Paul F. and Leike, Jan and Brown, Tom B. and Martic, Miljan and Legg, Shane and Amodei, Dario (2017). Deep Reinforcement Learning from Human Preferences">[56]</a> 利用人类两两比较的判断（“哪个回答更好？”）来训练 reward 模型，然后优化 policy 以最大化这一学到的 reward。<strong>DPO</strong> <a class="cite-link" href="../../references/index.html#bib-rafailov2023direct" title="Rafailov, Rafael and Sharma, Archit and Mitchell, Eric and Manning, Christopher D. and Ermon, Stefano and Finn, Chelsea (2023). Direct Preference Optimization: Your Language Model Is Secretly a Reward Model">[296]</a> 通过彻底取消 reward 模型来简化这一过程，将偏好直接转化为有监督 loss。两种方法都能产出能够遵循指令且尊重安全约束的对齐助手。</p>
@@ -115,7 +115,7 @@
 <li>用于将模型朝更高 reward 方向更新的 <strong>policy gradient 优化</strong>（PPO 或 GRPO）</li>
 </ul>
 <p>本部分的各章将逐一展开每个组件的细节。</p></div></div>
-<h2 id="text-generation-as-mdp">将文本生成建模为 MDP</h2>
+<h2 id="text-generation-as-mdp"><span class="sec-num">4.2</span>将文本生成建模为 MDP</h2>
 <p>让 RL 得以应用于语言模型的关键洞察，是将自回归生成重述为一个 Markov 决策过程（MDP）：</p>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>“LLM 即 Agent”的类比</span></div><div class="callout-body"><p>把大语言模型想象成一个 <strong>Agent</strong>，正在一个 token 接一个 token 地撰写回答。在每一步，它查看到目前为止写下的全部内容（<em>state</em>）、选择下一个词（<em>action</em>），页面随之增长一个 token（<em>transition</em>）。当回答完成时，一位评判者对其打分（<em>reward</em>）。目标是：学到一种持续获得高分的写作策略（<em>policy</em>）。</p></div></div>
 <p>形式化地，文本生成的 MDP 定义如下：</p>
@@ -128,7 +128,7 @@
 <li><strong>折扣因子</strong> $\gamma = 1.0$：Episode 是有限的（即一条回答），因此无需折扣。</li>
 </ul>
 <p>这种映射之所以强大，是因为大语言模型<em>本身就已经是</em>一个 policy——其 Softmax 输出为每一个 state 定义了 $\pi_\theta(a_t|s_t)$。我们无需另行构建一个 policy 网络；只需调整权重 $\theta$，让模型为能获得更高 reward 的 token 序列赋予更高概率。</p>
-<h2 id="the-rlhf-pipeline">RLHF 流水线</h2>
+<h2 id="the-rlhf-pipeline"><span class="sec-num">4.3</span>RLHF 流水线</h2>
 <p>经典的 RLHF 流水线 <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a> 包含四个阶段：</p>
 <ol>
 <li><strong>监督微调（SFT）</strong>：在高质量示例上训练 base 模型，得到一个能够遵循指令的 policy $\pi_{\text{SFT}}$。</li>
@@ -146,7 +146,7 @@
 <li><strong>无需 value function</strong>：GRPO 完全去掉了 critic 网络，转而采用 reward 的组相对归一化。</li>
 </ul>
 <p>这些差异解释了为何在大语言模型上 PPO 与 GRPO 占据主导，而非 DQN 式方法。</p></div></div>
-<h2 id="what-this-part-covers">本部分路线图</h2>
+<h2 id="what-this-part-covers"><span class="sec-num">4.4</span>本部分路线图</h2>
 <p>后续章节将构建出完整的“面向大语言模型的 RL”工具箱：</p>
 <ol>
 <li><strong>PPO</strong>（第 5 章）——clipped surrogate 目标、用于优势估计的 GAE、critic 网络，以及完整的 RLHF 训练循环。它是 GPT-4 与 Claude 背后的主力。</li>
@@ -171,10 +171,10 @@
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#two-paradigms-rl-llms" class="toc-item toc-h2" data-target="two-paradigms-rl-llms">大语言模型 RL 的两大范式</a>
-<a href="#text-generation-as-mdp" class="toc-item toc-h2" data-target="text-generation-as-mdp">将文本生成建模为 MDP</a>
-<a href="#the-rlhf-pipeline" class="toc-item toc-h2" data-target="the-rlhf-pipeline">RLHF 流水线</a>
-<a href="#what-this-part-covers" class="toc-item toc-h2" data-target="what-this-part-covers">本部分路线图</a></div>
+  <div id="toc-list"><a href="#two-paradigms-rl-llms" class="toc-item toc-h2" data-target="two-paradigms-rl-llms">4.1 大语言模型 RL 的两大范式</a>
+<a href="#text-generation-as-mdp" class="toc-item toc-h2" data-target="text-generation-as-mdp">4.2 将文本生成建模为 MDP</a>
+<a href="#the-rlhf-pipeline" class="toc-item toc-h2" data-target="the-rlhf-pipeline">4.3 RLHF 流水线</a>
+<a href="#what-this-part-covers" class="toc-item toc-h2" data-target="what-this-part-covers">4.4 本部分路线图</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

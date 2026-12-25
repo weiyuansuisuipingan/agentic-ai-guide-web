@@ -97,12 +97,12 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 3 · 第 13 章</p>
       <h1>第 13 章 · 面向大型推理模型的强化学习</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 75 分钟阅读</span><span class="doc-meta-pill">53 个小节</span><span class="doc-meta-pill">2 段代码</span><span class="doc-meta-pill">6 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 76 分钟阅读</span><span class="doc-meta-pill">53 个小节</span><span class="doc-meta-pill">2 段代码</span><span class="doc-meta-pill">6 张图示</span></div>
       
       <p>大型推理模型的出现是现代 AI 最重要的进展之一。与优化下一个 Token 预测的标准语言模型训练不同，面向推理的强化学习教会模型在<em>回答之前先思考</em>——在推理时分配额外算力以探索、验证并精炼中间步骤。本节系统地介绍支撑这一范式的方法、架构与扩展律。</p>
-<h2 id="subsecreasoning_motivation">动机与背景</h2>
-<h3 id="why-reasoning-requires-different-rl-approaches">为什么推理需要不同的强化学习方法</h3>
-<p>标准的基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）（见第<a class="xref-link" href="../../part-2/ch04/index.html#the-rlhf-pipeline">RLHF 流水线</a>节）针对一段完整回答优化一个标量奖励。对于需要多步推理的任务——数学、形式化验证、竞赛编程、科学推导——这种表述在以下几个方面不够充分：</p>
+<h2 id="subsecreasoning_motivation"><span class="sec-num">13.1</span>动机与背景</h2>
+<h3 id="why-reasoning-requires-different-rl-approaches"><span class="sec-num">13.1.1</span>为什么推理需要不同的强化学习方法</h3>
+<p>标准的基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）（见第<a class="xref-link" href="../../part-2/ch04/index.html#the-rlhf-pipeline">4.3 RLHF 流水线</a>节）针对一段完整回答优化一个标量奖励。对于需要多步推理的任务——数学、形式化验证、竞赛编程、科学推导——这种表述在以下几个方面不够充分：</p>
 <ul>
 <li><strong>稀疏奖励</strong>：一道数学题可能需要 20 个中间步骤；单一的结果奖励无法为导致错误的中间步骤提供梯度信号。</li>
 <li><strong>长时序</strong>：推理链可能跨越数百到数千个 Token，造成严重的信用分配问题。</li>
@@ -110,7 +110,7 @@
 <li><strong>可验证性</strong>：与主观的文本质量不同，数学与逻辑的正确性是可客观验证的，从而无需人工标注即可自动计算奖励。</li>
 </ul>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>关键洞见：推理即搜索问题</span></div><div class="callout-body"><p>多步推理可以被刻画为在部分解构成的树上进行的<strong>搜索问题</strong>。树中每个节点是一个推理状态（思维链的前缀），每条边是一个推理步骤（一个 Token 或一个句子），叶子节点是最终答案。面向推理的强化学习教会模型高效地在这棵树中导航——探索有前途的分支、从死胡同回溯，并把算力分配到最重要的地方。</p></div></div>
-<h3 id="chain-of-thought-emergent-behavior-vs-trained-capability">思维链：涌现行为 vs. 训练得到的能力</h3>
+<h3 id="chain-of-thought-emergent-behavior-vs-trained-capability"><span class="sec-num">13.1.2</span>思维链：涌现行为 vs. 训练得到的能力</h3>
 <p>思维链（Chain-of-Thought，CoT）推理最初是在足够大的语言模型中被观察到的一种<em>涌现</em>能力 <a class="cite-link" href="../../references/index.html#bib-wei2022chain" title="Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and others (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models">[363]</a>：当用逐步示例进行 Prompt 时，大型模型（通常 $\geq$ 100B 参数）会自发地产生中间推理步骤，并由此提升准确率。这引出了一个基本问题：CoT 是规模带来的涌现性质，还是可以被显式训练？</p>
 <p>正如 DeepSeek-R1 及相关工作所表明的，答案是<strong>两者皆是</strong>——但有若干重要的微妙之处：</p>
 <ul>
@@ -118,7 +118,7 @@
 <li>通过 RL <strong>训练得到的 CoT</strong> 让模型<em>内在地</em>把生成推理链作为生成过程的一部分，与提示风格无关。这些链条更长、更具探索性，并表现出质上不同的行为（自我纠正、回溯、验证）。</li>
 </ul>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>“顿悟时刻”现象（DeepSeek-AI et al. 2025）</span></div><div class="callout-body"><p>在对推理模型进行 RL 训练时，DeepSeek 的研究者观察到一个引人注目的涌现行为：训练到某一阶段，模型开始在推理链中途自发地<em>重新审视</em>自己最初的思路，使用诸如“Wait, let me reconsider…”或“Actually, I think I made an error…”这样的措辞。这种自我纠正行为——<em>并未</em>被显式训练——纯粹由“最大化最终答案准确率”的 RL 目标涌现而出。它表明 RL 能够发现对求解难题工具性有用的元认知策略。</p></div></div>
-<h3 id="test-time-compute-scaling-laws">测试时计算的扩展律</h3>
+<h3 id="test-time-compute-scaling-laws"><span class="sec-num">13.1.3</span>测试时计算的扩展律</h3>
 <p>推动推理模型研究的一个核心经验发现是：<strong>测试时算力与性能之间存在可预测的扩展关系</strong>。记 $C_{\text{train}}$ 为训练算力（FLOPs），$C_{\text{test}}$ 为推理算力（生成的 Token 数）。关键观察是：</p>
 <div class="math-block">$$
 \text{Accuracy}(C_{\text{train}}, C_{\text{test}}) \approx f\!\left(\alpha \log C_{\text{train}} + \beta \log C_{\text{test}}\right)
@@ -126,10 +126,10 @@ $$</div>
 <p>其中 $f$ 是某个单调函数，$\alpha, \beta &gt; 0$ 为常数。这意味着：使用更多推理算力的较小模型可以匹敌使用较少推理算力的较大模型——这是算力与性能权衡的根本性转变。</p>
 <figure class="doc-figure" id="figtest_time_scaling"><img src="../../assets/figures/fig_044_test_time_scaling.png" alt="测试时算力扩展曲线示意图。在各种模型规模下，性能随推理 Token 数对数线性提升；较小模型在更多算力下可以逼近较大模型在更少算力下的表现。"><figcaption>测试时算力扩展曲线示意图。在各种模型规模下，性能随推理 Token 数对数线性提升；较小模型在更多算力下可以逼近较大模型在更少算力下的表现。</figcaption></figure>
 <p>其实践含义深远：<strong>推理模型用推理算力换取训练算力</strong>。不必总是部署尽可能大的模型，而是可以部署一个具备推理能力的较小模型，并在难题上分配更多 Token 用于“思考”。</p>
-<h2 id="sectest_time_methods">测试时扩展方法</h2>
+<h2 id="sectest_time_methods"><span class="sec-num">13.2</span>测试时扩展方法</h2>
 <p>上述扩展律表明，在推理阶段投入更多算力可以显著提升推理性能。本节系统介绍将测试时扩展（Test-Time Scaling）落地的各类<strong>方法</strong>——从简单的思维链到复杂的树与图搜索算法。这些方法构成了一个用推理成本换取准确率的连续谱，理解其结构对于设计现代推理系统至关重要。</p>
 <figure class="doc-figure" id="figtest_time_spectrum"><img src="../../assets/figures/fig_045_test_time_spectrum.png" alt="测试时扩展方法的连续谱。每种方法都以额外的推理算力换取更高的推理准确率。各方法在概念上层层递进：CoT 引入显式推理，Self-Consistency 加入采样，ToT 引入结构化搜索，GoT 加入合并操作，而 MCTS 加入学习到的价值引导。"><figcaption>测试时扩展方法的连续谱。每种方法都以额外的推理算力换取更高的推理准确率。各方法在概念上层层递进：CoT 引入显式推理，Self-Consistency 加入采样，ToT 引入结构化搜索，GoT 加入合并操作，而 MCTS 加入学习到的价值引导。</figcaption></figure>
-<h3 id="subseccot_method">思维链（CoT）</h3>
+<h3 id="subseccot_method"><span class="sec-num">13.2.1</span>思维链（CoT）</h3>
 <p>思维链 Prompt <a class="cite-link" href="../../references/index.html#bib-wei2022chain" title="Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and others (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models">[363]</a> 是所有测试时扩展方法的基础。模型不再直接输出答案，而是生成中间推理步骤，将复杂问题分解为可处理的子问题。</p>
 <h4 class="para-heading">零样本 CoT。</h4>
 <p>Kojima 等 <a class="cite-link" href="../../references/index.html#bib-kojima2022large" title="Kojima, Takeshi and Gu, Shixiang Shane and Reid, Machel and Matsuo, Yutaka and Iwasawa, Yusuke (2022). Large Language Models Are Zero-Shot Reasoners">[179]</a> 证明，仅在 Prompt 末尾追加“Let's think step by step”就能在没有任何示例的情况下激发推理行为。这一简单触发器可以激活足够大模型（$\geq$ 100B 参数）中的潜在推理能力。</p>
@@ -147,7 +147,7 @@ $$</div>
 <p>其中 $z^* = (z_1, z_2, \ldots, z_T)$ 是贪心推理链。对所有可能链条求和是不可计算的；标准 CoT 仅采用单一样本（贪心或温度采样）。</p>
 <h4 class="para-heading">局限性。</h4>
 <p>单链 CoT 是脆弱的：一旦早期推理步骤出错，后续所有步骤都会建立在错误基础上，且没有任何恢复机制。</p>
-<h3 id="self-consistency-majority-voting">自洽性（多数投票）</h3>
+<h3 id="self-consistency-majority-voting"><span class="sec-num">13.2.2</span>自洽性（多数投票）</h3>
 <p>自洽性（Self-Consistency） <a class="cite-link" href="../../references/index.html#bib-wang2023selfconsistency" title="Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc and others (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models">[359]</a> 通过采样<strong>多条独立的推理链</strong>并对最终答案取多数投票，来缓解 CoT 单链脆弱的问题：</p>
 <div class="math-block">$$
 \hat{y} = \arg\max_{y} \sum_{i=1}^{N} \mathbf{1}[y_i = y], \quad \text{where } (z_i, y_i) \sim p(\cdot | x), \; T &gt; 0
@@ -161,7 +161,7 @@ $$</div>
 <li>等价于<strong>使用结果奖励的 Best-of-N</strong>（多数投票充当隐式的 ORM）</li>
 </ul>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>多数投票为何有效</span></div><div class="callout-body"><p>若模型生成正确推理链的概率为 $p &gt; 0.5$，则由大数定律可知：当 $N \to \infty$ 时，对 $N$ 个独立样本做多数投票的准确率趋近 100%。即便 $p = 0.3$（模型通常是错的），只要正确答案集中在某一个值上、而错误答案彼此分散，多数投票仍能恢复出正确答案。这是测试时扩展的统计基础。</p></div></div>
-<h3 id="subsectot_method">思维树（ToT）</h3>
+<h3 id="subsectot_method"><span class="sec-num">13.2.3</span>思维树（ToT）</h3>
 <p>思维树（Tree-of-Thoughts，ToT） <a class="cite-link" href="../../references/index.html#bib-yao2024tree" title="Yao, Shunyu and Yu, Dian and Zhao, Jeffrey and others (2024). Tree of Thoughts: Deliberate Problem Solving with Large Language Models">[395]</a> 将 CoT 从<strong>线性链</strong>推广为<strong>树形结构</strong>，使模型能够探索多条推理路径、评估中间状态，并从前景不佳的分支回溯。这为推理过程引入了刻意的规划。</p>
 <h4 class="para-heading">核心抽象。</h4>
 <p>推理问题被分解为对一棵树的搜索，其中：</p>
@@ -230,7 +230,7 @@ $$</div>
 <p>对于 24 点游戏：$b=3, k=2, d=3 \implies 36$ 次 LLM 调用，而标准 CoT 仅需 1 次。</p>
 <h4 class="para-heading">结果。</h4>
 <p>在 24 点游戏（一个具挑战性的算术推理任务）上，ToT 达到 74% 的成功率，而 CoT 仅 4%——在相同基础模型（GPT-4）之上，结构化搜索带来了巨大的提升。</p>
-<h3 id="subsecgot_method">思维图（GoT）</h3>
+<h3 id="subsecgot_method"><span class="sec-num">13.2.4</span>思维图（GoT）</h3>
 <p>思维图（Graph-of-Thoughts，GoT） <a class="cite-link" href="../../references/index.html#bib-besta2024graph" title="Besta, Maciej and Blach, Nils and Kubicek, Ales and others (2024). Graph of Thoughts: Solving Elaborate Problems with Large Language Models">[24]</a> 将 ToT 从树推广到<strong>有向无环图（DAG）</strong>，引入了一项关键能力：<strong>合并</strong>来自不同分支的部分解。这让模型可以把多条推理路径中的洞见综合到一个精炼的解答中。</p>
 <h4 class="para-heading">关键操作。</h4>
 <p>GoT 在 ToT 之上引入了三种操作：</p>
@@ -259,7 +259,7 @@ $$</div>
 </ul>
 <h4 class="para-heading">结果。</h4>
 <p>在排序任务（一项需要合并的任务）上，GoT 在质量相当时相比 ToT 节省 62% 成本。在集合求交与关键词计数任务上，由于合并操作支持更高效的分解，GoT 在相同质量下减少了 30–40% 的 LLM 调用。</p>
-<h3 id="subsecbon_method">结合奖励模型的 Best-of-N</h3>
+<h3 id="subsecbon_method"><span class="sec-num">13.2.5</span>结合奖励模型的 Best-of-N</h3>
 <p>Best-of-N 采样（Rejection Sampling）（BoN） <a class="cite-link" href="../../references/index.html#bib-nakano2021webgpt" title="Nakano, Reiichiro and Hilton, Jacob and Balaji, Suchir and others (2021). WebGPT: Browser-Assisted Question-Answering with Human Feedback">[254]</a><a class="cite-link" href="../../references/index.html#bib-stiennon2020learning" title="Stiennon, Nisan and Ouyang, Long and Wu, Jeffrey and others (2020). Learning to Summarize from Human Feedback">[331]</a> 是最简单的扩展方法，它利用一个<strong>学习得到的奖励模型</strong>在候选中进行选择：</p>
 <div class="math-block">$$
 y^* = \arg\max_{y \in \{y_1, \ldots, y_N\}} R_\phi(x, y), \quad y_i \sim \pi_\theta(\cdot | x)
@@ -280,7 +280,7 @@ $$</div>
 <li>$p = 0.1, N = 50$：成功率 = $99.5\%$</li>
 </ul>
 <p>在实践中，不完美的奖励模型会限制有效的 $N$——超过 $N \approx 64$–$256$ 后，奖励模型的误差开始主导，准确率趋于停滞甚至下降（<strong>奖励黑客</strong>）。</p></div></div>
-<h3 id="monte-carlo-tree-search-mcts-for-reasoning">面向推理的蒙特卡洛树搜索（MCTS）</h3>
+<h3 id="monte-carlo-tree-search-mcts-for-reasoning"><span class="sec-num">13.2.6</span>面向推理的蒙特卡洛树搜索（MCTS）</h3>
 <p>蒙特卡洛树搜索（MCTS） <a class="cite-link" href="../../references/index.html#bib-kocsis2006bandit" title="Kocsis, Levente and Szepesvári, Csaba (2006). Bandit Based Monte-Carlo Planning">[177]</a><a class="cite-link" href="../../references/index.html#bib-silver2016mastering" title="Silver, David and Huang, Aja and Maddison, Chris J. and others (2016). Mastering the Game of Go with Deep Neural Networks and Tree Search">[324]</a> 将 ToT 的结构化探索与<strong>学习到的价值估计</strong>及<strong>访问计数统计</strong>结合起来，从而最优地分配推理算力。MCTS 最初为博弈而设计（AlphaGo <a class="cite-link" href="../../references/index.html#bib-silver2016mastering" title="Silver, David and Huang, Aja and Maddison, Chris J. and others (2016). Mastering the Game of Go with Deep Neural Networks and Tree Search">[324]</a>），后被 AlphaProof <a class="cite-link" href="../../references/index.html#bib-alphaproof2024" title="Google DeepMind (2024). AlphaProof and AlphaGeometry 2: Solving Olympiad Geometry Without Human Demonstrations">[108]</a>、rStar <a class="cite-link" href="../../references/index.html#bib-qi2024mutual" title="Qi, Zhenting and Wan, Mingyuan and Cao, Jialin and Lin, Min (2024). Mutual Reasoning Makes Smaller LLMs Stronger Problem-Solvers">[288]</a> 等系统改造用于 LLM 推理。</p>
 <h4 class="para-heading">算法（针对 LLM 推理改造）。</h4>
 <p>每次 MCTS 迭代包含四个阶段：</p>
@@ -317,13 +317,13 @@ $$</div>
 <p><strong>20 次迭代之后</strong>：树已探索 8 条不同的推理路径。访问次数最多的路径被选为最终证明：$z_1 \to z_4 \to z_6 \to z_8$（基于奇偶性论证的经典反证法）。</p></div></div>
 <h4 class="para-heading">对比：ToT vs. MCTS。</h4>
 <div class="table-wrap"><div class="table-caption">面向推理的 Tree-of-Thoughts 与 Monte Carlo Tree Search 对比。</div><table><thead><tr><th><strong>维度</strong></th><th><strong>ToT</strong></th><th><strong>MCTS</strong></th></tr></thead><tbody><tr><td>价值估计</td><td>LLM Prompt（“sure/maybe/impossible”）</td><td>学习得到的价值网络 + Rollout 统计</td></tr><tr><td>探索方式</td><td>固定束宽；不回访</td><td>UCB 自适应地把预算分配给有前途的节点</td></tr><tr><td>算力分配</td><td>各深度层均匀</td><td>聚焦：在更难的子问题上做更多模拟</td></tr><tr><td>训练集成</td><td>无训练；纯 Prompt</td><td>可将 MCTS 策略蒸馏回基础模型 <a class="cite-link" href="../../references/index.html#bib-silver2016mastering" title="Silver, David and Huang, Aja and Maddison, Chris J. and others (2016). Mastering the Game of Go with Deep Neural Networks and Tree Search">[324]</a></td></tr><tr><td>最适用于</td><td>分支简单的问题（24 点）</td><td>需要深度探索的复杂问题（证明、代码）</td></tr></tbody></table></div>
-<h3 id="subsecbeam_reasoning">推理步级的束搜索</h3>
+<h3 id="subsecbeam_reasoning"><span class="sec-num">13.2.7</span>推理步级的束搜索</h3>
 <p>束搜索——在 NMT 与文本生成中长期作为标准方法——也可以在<em>推理步</em>层面而非 Token 层面应用。我们不再跟踪前 $k$ 个 Token 序列，而是跟踪前 $k$ 个<strong>推理前缀</strong>：</p>
 <div class="math-block">$$
 \mathcal{B}_d = \text{top-}k\left\{ (s_1, \ldots, s_d) : \sum_{i=1}^d \log \pi_\theta(s_i | s_{&lt;i}) + \lambda \cdot V_\phi(s_1, \ldots, s_d) \right\}
 $$</div>
 <p>其中评分将 LLM 的对数概率（流畅性）与价值模型估计（正确性）相结合。这本质上是用学习到的价值函数取代提示式价值函数的 ToT-BFS。</p>
-<h3 id="iterative-refinement-and-self-correction">迭代精炼与自我纠正</h3>
+<h3 id="iterative-refinement-and-self-correction"><span class="sec-num">13.2.8</span>迭代精炼与自我纠正</h3>
 <p>与探索<em>广度</em>（多条并行链）不同，迭代精炼把算力投入到<em>深度</em>——反复改进同一个解答：</p>
 <div class="math-block">$$
 y^{(t+1)} = \text{LLM}\!\left(\text{``Improve this solution:&#x27;&#x27;}, y^{(t)}, \text{``Errors found:&#x27;&#x27;}, e^{(t)}\right)
@@ -335,7 +335,7 @@ $$</div>
 <li><strong>评判模型</strong>：由一个独立模型识别错误</li>
 </ul>
 <p>代表性方法：<strong>Self-Refine</strong> <a class="cite-link" href="../../references/index.html#bib-madaan2023selfrefine" title="Madaan, Aman and Tandon, Niket and Gupta, Prakhar and others (2023). Self-Refine: Iterative Refinement with Self-Feedback">[235]</a>（迭代自我反馈）、<strong>Reflexion</strong> <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a>（通过存入记忆的反思实现的语言化 RL）以及 <strong>LATS</strong> <a class="cite-link" href="../../references/index.html#bib-zhou2024lats" title="Zhou, Andy and Yan, Kai and Shlapentokh-Rothman, Michal and Wang, Haohan and Wang, Yu-Xiong (2024). Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models">[422]</a>（树搜索 + 基于反思的剪枝）。</p>
-<h3 id="method-comparison-and-selection-guide">方法对比与选型指南</h3>
+<h3 id="method-comparison-and-selection-guide"><span class="sec-num">13.2.9</span>方法对比与选型指南</h3>
 <div class="table-wrap"><div class="table-caption">测试时扩展方法的综合比较。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>结构</strong></th><th><strong>LLM 调用</strong></th><th><strong>可并行</strong></th><th><strong>需要 RM？</strong></th><th><strong>最适用于</strong></th></tr></thead><tbody><tr><td>CoT <a class="cite-link" href="../../references/index.html#bib-wei2022chain" title="Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and others (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models">[363]</a></td><td>链</td><td>1</td><td>N/A</td><td>否</td><td>简单—中等难度问题</td></tr><tr><td>Self-Consistency <a class="cite-link" href="../../references/index.html#bib-wang2023selfconsistency" title="Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc and others (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models">[359]</a></td><td>并行链</td><td>$N$</td><td>✓ 完全</td><td>否（多数投票）</td><td>答案离散的数学题</td></tr><tr><td>Best-of-N + ORM</td><td>并行链</td><td>$N$ + 1</td><td>✓ 完全</td><td>是（ORM）</td><td>有良好 RM 的通用任务</td></tr><tr><td>Best-of-N + PRM</td><td>并行链</td><td>$N$ + $N{\cdot}K$</td><td>✓ 完全</td><td>是（PRM）</td><td>复杂多步推理</td></tr><tr><td>ToT <a class="cite-link" href="../../references/index.html#bib-yao2024tree" title="Yao, Shunyu and Yu, Dian and Zhao, Jeffrey and others (2024). Tree of Thoughts: Deliberate Problem Solving with Large Language Models">[395]</a></td><td>树（BFS/DFS）</td><td>$O(kbd)$</td><td>部分</td><td>LLM 作判官</td><td>结构化搜索问题</td></tr><tr><td>GoT <a class="cite-link" href="../../references/index.html#bib-besta2024graph" title="Besta, Maciej and Blach, Nils and Kubicek, Ales and others (2024). Graph of Thoughts: Solving Elaborate Problems with Large Language Models">[24]</a></td><td>DAG</td><td>$O(kbd)$</td><td>部分</td><td>LLM 作判官</td><td>可分解的问题</td></tr><tr><td>MCTS <a class="cite-link" href="../../references/index.html#bib-kocsis2006bandit" title="Kocsis, Levente and Szepesvári, Csaba (2006). Bandit Based Monte-Carlo Planning">[177]</a></td><td>树 + 价值</td><td>$O(N_{\text{sim}} \cdot d)$</td><td>部分</td><td>是（价值网络）</td><td>困难证明、编程</td></tr><tr><td>Self-Refine <a class="cite-link" href="../../references/index.html#bib-madaan2023selfrefine" title="Madaan, Aman and Tandon, Niket and Gupta, Prakhar and others (2023). Self-Refine: Iterative Refinement with Self-Feedback">[235]</a></td><td>线性（迭代）</td><td>$2T$</td><td>否</td><td>自我评判</td><td>开放式生成</td></tr><tr><td>LATS <a class="cite-link" href="../../references/index.html#bib-zhou2024lats" title="Zhou, Andy and Yan, Kai and Shlapentokh-Rothman, Michal and Wang, Haohan and Wang, Yu-Xiong (2024). Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models">[422]</a></td><td>树 + 反思</td><td>$O(N \cdot d)$</td><td>部分</td><td>LLM 作判官</td><td>Agent 任务</td></tr></tbody></table></div>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时选用哪种方法</span></div><div class="callout-body"><ul>
 <li><strong>预算 $&lt;$ 5$\times$ 基础成本</strong>：使用 CoT 或 Self-Consistency。性价比最高。</li>
@@ -346,9 +346,9 @@ $$</div>
 <li><strong>可分解的问题</strong>：当问题具有天然子问题时（排序、多文档综合、带模块的代码），GoT 表现出色。</li>
 </ul></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>推理模型中的隐式测试时扩展</span></div><div class="callout-body"><p>现代推理模型（DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a>、OpenAI o1/o3 <a class="cite-link" href="../../references/index.html#bib-openai2024o1" title="OpenAI (2024). Learning to Reason with LLMs">[266]</a><a class="cite-link" href="../../references/index.html#bib-openai2025o3" title="OpenAI (2025). OpenAI o3 and o4-mini System Card">[269]</a>）通过生成长思维链来执行<strong>隐式测试时扩展</strong>。它们的“思考”Token 起到了类似 MCTS Rollout 的作用：模型探索多种思路、回溯（“Wait, let me reconsider...”）、验证中间步骤，并在更难的子问题上分配更多 Token。R1/o1 训练的关键洞见是：GRPO/RL 让模型在<em>一次生成内</em>就执行这种隐式搜索，从而无需外部编排（ToT Prompt、MCTS 基础设施）。模型自身即成为搜索算法。</p></div></div>
-<h2 id="subsecdeepseek_r1">DeepSeek-R1</h2>
+<h2 id="subsecdeepseek_r1"><span class="sec-num">13.3</span>DeepSeek-R1</h2>
 <p>DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 是首个在主要基准上达到或超越 OpenAI o1 的完全开源大型推理模型。其训练流程在技术上完全透明，已成为基于 RL 的推理的事实参考实现。</p>
-<h3 id="two-stage-training-pipeline">两阶段训练流程</h3>
+<h3 id="two-stage-training-pipeline"><span class="sec-num">13.3.1</span>两阶段训练流程</h3>
 <h4 class="para-heading">阶段 1：冷启动监督微调</h4>
 <p>基础模型（DeepSeek-V3）首先在一个经过精心整理的小规模长思维链示例数据集上做微调。这个“冷启动”阶段服务于两个目的：</p>
 <ol>
@@ -357,7 +357,7 @@ $$</div>
 </ol>
 <p>冷启动数据集仅包含 $\sim$ 数千条样本，刻意保持较小规模，以避免过度约束 RL 后续将发现的推理风格。</p>
 <h4 class="para-heading">阶段 2：基于 GRPO 的强化学习</h4>
-<p>冷启动 SFT 之后，模型进入使用组相对策略优化（Group Relative Policy Optimization, GRPO）的大规模 RL 阶段。R1 中使用的完整 GRPO 目标见第 <a class="xref-link" href="../../part-3/ch13/index.html#subsubsecgrpo_r1_math">R1 中的 GRPO 公式</a> 节。</p>
+<p>冷启动 SFT 之后，模型进入使用组相对策略优化（Group Relative Policy Optimization, GRPO）的大规模 RL 阶段。R1 中使用的完整 GRPO 目标见第 <a class="xref-link" href="../../part-3/ch13/index.html#subsubsecgrpo_r1_math">13.3.3 R1 中的 GRPO 公式</a> 节。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>R1 训练流程总结</span></div><div class="callout-body"><ol>
 <li><strong>基础模型</strong>：DeepSeek-V3（671B MoE，37B 激活参数）</li>
 <li><strong>冷启动 SFT</strong>：$\sim$ 数千条长 CoT 样本，格式：<code>&lt;think&gt;...&lt;/think&gt;&lt;answer&gt;...&lt;/answer&gt;</code></li>
@@ -366,7 +366,7 @@ $$</div>
 <li><strong>在 RL 输出上做 SFT</strong>：在高质量的 RL 生成链上微调</li>
 <li><strong>最终 RL</strong>：用于对齐与有用性的第二轮 RL</li>
 </ol></div></div>
-<h3 id="reward-design-accuracy-and-format-rewards">奖励设计：准确率奖励与格式奖励</h3>
+<h3 id="reward-design-accuracy-and-format-rewards"><span class="sec-num">13.3.2</span>奖励设计：准确率奖励与格式奖励</h3>
 <p>R1 的一个关键设计选择是<strong>不使用过程奖励模型（PRM）</strong>。取而代之，R1 使用两种简单且可自动计算的奖励：</p>
 <h4 class="para-heading">准确率奖励</h4>
 <p>对答案可验证的数学问题：</p>
@@ -388,8 +388,8 @@ $$</div>
 r(y, y^*) = r_{\text{acc}}(y, y^*) + \lambda_{\text{fmt}} \cdot r_{\text{fmt}}(y)
 $$</div>
 <p>在原始实现中 $\lambda_{\text{fmt}} = 0.1$（足够小以不至于主导优化，足够大以防止格式崩塌）。</p>
-<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>没有过程奖励模型</span></div><div class="callout-body"><p>R1 一个引人注目且令人意外的发现是：<strong>不需要过程奖励模型（PRM）</strong>。尽管推理链很长，仅靠结果奖励就足以让 RL 发现高质量的推理策略。作者推测，数学/代码奖励的可验证性提供了足够的信号，而 PRM 自身又会引入新的失效模式（步级别的奖励黑客）。这与 OpenAI 所采取的方法形成对比（见第 <a class="xref-link" href="../../part-3/ch13/index.html#subsecopenai_o1">OpenAI o1/o3 系列</a> 节）。</p></div></div>
-<h3 id="subsubsecgrpo_r1_math">R1 中的 GRPO 公式</h3>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>没有过程奖励模型</span></div><div class="callout-body"><p>R1 一个引人注目且令人意外的发现是：<strong>不需要过程奖励模型（PRM）</strong>。尽管推理链很长，仅靠结果奖励就足以让 RL 发现高质量的推理策略。作者推测，数学/代码奖励的可验证性提供了足够的信号，而 PRM 自身又会引入新的失效模式（步级别的奖励黑客）。这与 OpenAI 所采取的方法形成对比（见第 <a class="xref-link" href="../../part-3/ch13/index.html#subsecopenai_o1">13.4 OpenAI o1/o3 系列</a> 节）。</p></div></div>
+<h3 id="subsubsecgrpo_r1_math"><span class="sec-num">13.3.3</span>R1 中的 GRPO 公式</h3>
 <p>GRPO <a class="cite-link" href="../../references/index.html#bib-shao2024deepseekmath" title="Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models">[317]</a> 是一种策略梯度方法，它通过对一<em>组</em>采样回答估计优势，从而避免训练独立的价值网络。对于一个问题 $q$，GRPO 从当前 Policy $\pi_\theta$ 采样 $G$ 个回答 $\{y_1, y_2, \ldots, y_G\}$，并相对组均值计算优势。</p>
 <h4 class="para-heading">分组采样与优势归一化</h4>
 <p>给定问题 $q$，采样 $G$ 个输出：</p>
@@ -433,7 +433,7 @@ $$</div>
 <li>$G=8$：经验上在方差缩减与计算成本之间取得平衡。</li>
 </ul>
 <p>分组采样还提供了天然的<strong>课程学习信号</strong>：随着训练推进，模型的平均奖励 $\mu_r$ 上升，方差 $\sigma_r$ 下降。所有 $G$ 个回答全对（或全错）的问题贡献零梯度，从而自然地将学习聚焦于模型能力前沿的问题上。</p></div></div>
-<h3 id="distillation-the-r1-distill-series">蒸馏：R1-Distill 系列</h3>
+<h3 id="distillation-the-r1-distill-series"><span class="sec-num">13.3.4</span>蒸馏：R1-Distill 系列</h3>
 <p>R1 的一项重要实践贡献在于证明：<strong>推理能力可以通过在 R1 生成链上进行监督微调蒸馏到小得多的模型中</strong>。R1-Distill 系列（1.5B、7B、8B、14B、32B、70B 参数）的训练方式为：</p>
 <ol>
 <li>使用 R1（671B）为一个大规模问题集生成长 CoT 解答</li>
@@ -447,9 +447,9 @@ $$</div>
 <li>小模型的瓶颈是<em>探索</em>，而非<em>表示</em></li>
 </ul></div></div>
 <p>蒸馏路径引出了一个关于推理本质的重要问题：小模型究竟是真的在“推理”，还是只是在对推理链的表面形式进行模式匹配？经验上，蒸馏模型对新颖问题类型表现出一定的泛化能力，提示其确实在某种程度上内化了推理策略，而非纯粹的记忆。</p>
-<h2 id="subsecopenai_o1">OpenAI o1/o3 系列</h2>
+<h2 id="subsecopenai_o1"><span class="sec-num">13.4</span>OpenAI o1/o3 系列</h2>
 <p>OpenAI 的 o1 <a class="cite-link" href="../../references/index.html#bib-openai2024o1" title="OpenAI (2024). Learning to Reason with LLMs">[266]</a>（2024 年 9 月发布）以及后续的 o3/o4-mini <a class="cite-link" href="../../references/index.html#bib-openai2025o3" title="OpenAI (2025). OpenAI o3 and o4-mini System Card">[269]</a> 模型代表了推理模型开发的商业前沿。尽管完整的技术细节仍属专有，但已公开的系统卡（system card）、技术报告和实证观察为理解其方法论提供了充足的线索。</p>
-<h3 id="chain-of-thought-rl-with-hidden-reasoning-tokens">带隐藏推理 Token 的思维链 RL</h3>
+<h3 id="chain-of-thought-rl-with-hidden-reasoning-tokens"><span class="sec-num">13.4.1</span>带隐藏推理 Token 的思维链 RL</h3>
 <p>o1 最具标志性的架构选择是使用<strong>隐藏推理 Token（hidden reasoning tokens）</strong>：模型生成一段不向用户展示的内部思维链（称为“推理轨迹（reasoning trace）”或“思考 Token（thinking tokens）”）。最终只返回答案本身。这一设计具有若干意涵：</p>
 <ul>
 <li><strong>无格式约束</strong>：隐藏推理可以使用任意格式，包括草稿纸式记法、伪代码，甚至非英文推理。</li>
@@ -457,7 +457,7 @@ $$</div>
 <li><strong>专有保护</strong>：推理过程不被暴露，防止直接模仿。</li>
 </ul>
 <p>训练流程被描述为“使用 RL 训练模型进行推理”，其 RL 目标作用于完整的（隐藏推理 + 最终答案）序列，奖励仅基于最终答案的质量。</p>
-<h3 id="process-reward-models-vs-outcome-reward-models">过程奖励模型与结果奖励模型</h3>
+<h3 id="process-reward-models-vs-outcome-reward-models"><span class="sec-num">13.4.2</span>过程奖励模型与结果奖励模型</h3>
 <p>OpenAI 的方法据信在结果奖励之外还使用了<strong>过程奖励模型（Process Reward Model, PRM）</strong> <a class="cite-link" href="../../references/index.html#bib-lightman2023lets" title="Lightman, Hunter and Kosaraju, Vineet and Burda, Yura and others (2023). Let’s Verify Step by Step">[208]</a>，这与 DeepSeek-R1 仅采用结果奖励的方式形成对比。这一推断基于 OpenAI 已发表的 PRM 研究（PRM800K 数据集，"Let's Verify Step by Step"）以及 o1 系统卡中对推理链 RL 训练的描述，尽管 o1/o3 的精确训练配方并未公开披露。</p>
 <h4 class="para-heading">结果奖励模型（ORM）</h4>
 <p>结果奖励模型（Outcome Reward Model, ORM）对完整回复 $(q, y)$ 打分：</p>
@@ -477,34 +477,34 @@ $$</div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>PRM 与 ORM：信用分配的权衡</span></div><div class="callout-body"><p><strong>ORM</strong> 提供干净、明确的奖励，但存在严重的信用分配问题：在一条 50 步推理链早期的单个错误步骤，所获得的零奖励与完全随机的回复并无区别。</p>
 <p><strong>PRM</strong> 提供稠密奖励以直接处理信用分配，但也引入了新的挑战：</p>
 <ul>
-<li><strong>训练数据</strong>：步骤级标签需要人工标注或自动化生成（Math-Shepherd，见 <a class="xref-link" href="../../part-3/ch13/index.html#subsubsecprm_methods">过程奖励模型</a> 节）。</li>
+<li><strong>训练数据</strong>：步骤级标签需要人工标注或自动化生成（Math-Shepherd，见 <a class="xref-link" href="../../part-3/ch13/index.html#subsubsecprm_methods">13.6.2 过程奖励模型</a> 节）。</li>
 <li><strong>奖励作弊</strong>：模型可能学会产生在 PRM 眼中<em>看起来</em>正确、但实际上并不正确的步骤。</li>
 <li><strong>分布漂移</strong>：在某一推理链分布上训练的 PRM 可能无法泛化到 RL 产生的新颖推理链。</li>
 </ul>
 <p>经验证据表明，PRM 对<em>搜索</em>（在候选解中选择）是有益的，但对<em>训练</em>的收益则不那么明确。</p></div></div>
-<h3 id="inference-time-compute-scaling">推理时计算扩展</h3>
+<h3 id="inference-time-compute-scaling"><span class="sec-num">13.4.3</span>推理时计算扩展</h3>
 <p>o1 技术报告展示了一条清晰的扩展律：在困难推理任务上，<strong>更多的思考 Token 单调地提升性能</strong>。这通过一个控制隐藏推理 Token 数量上限的“思考预算（thinking budget）”参数得以实现。</p>
 <p>设 $T$ 为思考 Token 预算。经验上观察到的扩展律近似为：</p>
 <div class="math-block">$$
 \text{Pass@1}(T) \approx a - b \cdot T^{-c}
 $$</div>
 <p>其中 $a, b, c &gt; 0$ 为常数，$a$ 表示渐近准确率上限，$c$ 刻画提升速率。在 AIME 2024 上，配备完整思考预算的 o1 达到约 83% 的准确率，而未使用扩展思考的 GPT-4o 仅约 13%。</p>
-<h3 id="training-compute-vs-test-time-compute">训练计算量与测试时计算量</h3>
+<h3 id="training-compute-vs-test-time-compute"><span class="sec-num">13.4.4</span>训练计算量与测试时计算量</h3>
 <p>o1/o3 系列带来的一个根本性洞见是<strong>计算等价原理（compute equivalence principle）</strong>：训练计算量 $C_{\text{train}}$ 与测试时计算量 $C_{\text{test}}$ 之间存在一条权衡曲线，曲线上的各点能够达到相近的性能：</p>
 <div class="math-block">$$
 \text{Performance}(C_{\text{train}}, C_{\text{test}}) = g\!\left(\alpha C_{\text{train}}^{p} + \beta C_{\text{test}}^{q}\right)
 $$</div>
 <p>经验上，对于推理任务 $p \approx q$，这意味着训练计算量与测试时计算量大致可互相替代。这对部署有深远影响：一个更小、更便宜但拥有扩展思考能力的模型，可以在困难问题上匹敌更大的模型，代价是更高的延迟。</p>
-<h3 id="o3-and-o4-mini-architecture-insights">o3 与 o4-mini 的架构洞察</h3>
+<h3 id="o3-and-o4-mini-architecture-insights"><span class="sec-num">13.4.5</span>o3 与 o4-mini 的架构洞察</h3>
 <p>尽管 o3 和 o4-mini 的细节大多仍属专有，但已经浮现出一些观察：</p>
 <ul>
 <li><strong>o3</strong>：思考预算显著大于 o1；在 ARC-AGI 上达到接近人类的表现（高算力下 87.5%）。据信在推理时使用了更复杂的搜索策略。</li>
 <li><strong>o4-mini</strong>：证明了经过 RL 训练推理能力的<em>更小</em>模型同样极具竞争力。在 AIME 2025 上配合扩展思考达到 93%，表明在数学任务上模型规模的重要性不及推理能力。</li>
 <li><strong>工具调用（Tool Calling）</strong>：o3/o4-mini 将工具调用（代码执行、网络搜索）集成到推理过程中，使模型能够以程序化方式验证中间步骤。</li>
 </ul>
-<h2 id="subsecqwq_qwen">QwQ 与 Qwen 推理模型</h2>
+<h2 id="subsecqwq_qwen"><span class="sec-num">13.5</span>QwQ 与 Qwen 推理模型</h2>
 <p>阿里巴巴 Qwen 团队开发了一系列推理模型（QwQ-32B <a class="cite-link" href="../../references/index.html#bib-qwen2024qwq" title="Qwen Team (2024). QwQ: Reflect Deeply on the Boundaries of the Unknown">[292]</a>、Qwen3 <a class="cite-link" href="../../references/index.html#bib-qwen2025qwen3" title="Qwen Team (2025). Qwen3 Technical Report">[293]</a>），与 DeepSeek-R1 一同代表了开源前沿。其方法在若干关键方面有所不同。</p>
-<h3 id="multi-stage-rl-pipeline">多阶段 RL 流水线</h3>
+<h3 id="multi-stage-rl-pipeline"><span class="sec-num">13.5.1</span>多阶段 RL 流水线</h3>
 <p>Qwen 的推理流水线采用了更精细的多阶段方法：</p>
 <ol>
 <li><strong>基础预训练</strong>：具备强大数学与编码能力的 Qwen2.5 基础模型</li>
@@ -513,7 +513,7 @@ $$</div>
 <li><strong>RL 第一阶段</strong>：在数学和代码上使用可验证奖励的组相对策略优化（Group Relative Policy Optimization, GRPO）</li>
 <li><strong>RL 第二阶段</strong>：更广泛的 RL，包括指令遵循与安全</li>
 </ol>
-<h3 id="rejection-sampling-rl-combination">拒绝采样与 RL 的结合</h3>
+<h3 id="rejection-sampling-rl-combination"><span class="sec-num">13.5.2</span>拒绝采样与 RL 的结合</h3>
 <p>Qwen 方法的一项关键创新是<strong>拒绝采样与 RL 的迭代结合</strong>：</p>
 <ol>
 <li><strong>初始化</strong>：以 SFT 模型作为 Policy $\pi_0$。</li>
@@ -523,7 +523,7 @@ $$</div>
 <li><strong>重复</strong>步骤 2–4 共 $K$ 次迭代，得到最终 Policy $\pi_K$。</li>
 </ol>
 <p>拒绝采样步骤提供高质量的正样本来锚定 Policy，而 RL 则在当前分布之外进行探索。这种组合比纯 RL 更稳定，又比纯 SFT 更有能力。</p>
-<h3 id="tool-integrated-reasoning">工具集成推理</h3>
+<h3 id="tool-integrated-reasoning"><span class="sec-num">13.5.3</span>工具集成推理</h3>
 <p>QwQ-32B 与 Qwen3 模型支持<strong>工具集成推理（tool-integrated reasoning）</strong>：模型可以在其推理链中调用外部工具（Python 解释器、搜索引擎、计算器）。这通过特殊 Token 实现：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">QwQ 中的工具集成推理格式</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">&lt;think&gt;
 Let me solve this step by step.
@@ -542,8 +542,8 @@ These are (5 +/- sqrt(5))/2, which are the golden ratio and its conjugate...
 &lt;/think&gt;
 &lt;answer&gt;The eigenvalues are (5 +/- sqrt(5))/2&lt;/answer&gt;</code></pre></div>
 <p>RL 训练奖励基于最终答案计算，但模型会学会策略性地使用工具，因为工具调用能提升得到正确答案的概率。</p>
-<h2 id="subsecreasoning_methods">关键方法及其数学基础</h2>
-<h3 id="subsubsecmcts_reasoning">用于推理的蒙特卡洛树搜索</h3>
+<h2 id="subsecreasoning_methods"><span class="sec-num">13.6</span>关键方法及其数学基础</h2>
+<h3 id="subsubsecmcts_reasoning"><span class="sec-num">13.6.1</span>用于推理的蒙特卡洛树搜索</h3>
 <p>蒙特卡洛树搜索（Monte Carlo Tree Search, MCTS）为将推理视作树搜索提供了一个有原则的框架。在 AlphaProof <a class="cite-link" href="../../references/index.html#bib-alphaproof2024" title="Google DeepMind (2024). AlphaProof and AlphaGeometry 2: Solving Olympiad Geometry Without Human Demonstrations">[108]</a> 等相关系统中，MCTS 作用于推理步骤而非棋类走子。</p>
 <h4 class="para-heading">状态与动作空间</h4>
 <ul>
@@ -577,7 +577,7 @@ $$</div>
 \mathcal{L}_{\text{MCTS}}(\theta) = -\sum_{k} \sum_{a} \pi_{\text{MCTS}}(a \mid s_k) \log \pi_\theta(a \mid s_k)
 $$</div>
 <p>其中 $\pi_{\text{MCTS}}(a \mid s_k) \propto N(s_k, a)^{1/\tau}$ 是 MCTS Policy（带温度 $\tau$ 的访问计数分布）。</p>
-<h3 id="subsubsecprm_methods">过程奖励模型</h3>
+<h3 id="subsubsecprm_methods"><span class="sec-num">13.6.2</span>过程奖励模型</h3>
 <h4 class="para-heading">Math-Shepherd：自动化 PRM 训练</h4>
 <p>Math-Shepherd <a class="cite-link" href="../../references/index.html#bib-wang2024mathshepherd" title="Wang, Peiyi and Li, Lei and Shao, Zhihong and others (2024). Math-Shepherd: Verify and Reinforce LLMs Step-by-Step Without Human Annotations">[356]</a> 提出了一种无需人工步骤级标注、自动训练 PRM 的方法。其核心洞见是使用<strong>基于结果的估计（outcome-based estimation）</strong>：如果存在从 $s_k$ 出发的某一补全能够到达正确答案，则将步骤 $s_k$ 标注为正确。</p>
 <p>形式化地，对于部分解 $(s_1, \ldots, s_k)$：</p>
@@ -598,7 +598,7 @@ $$</div>
 y^* = \arg\max_{y \in \{y_1, \ldots, y_N\}} R_{\text{PRM}}(q, y)
 $$</div>
 <p>这比（使用 ORM 的）多数投票更有效，因为 PRM 能够区分通过不同质量推理路径达到相同答案的解。</p>
-<h3 id="outcome-reward-models-and-majority-voting">结果奖励模型与多数投票</h3>
+<h3 id="outcome-reward-models-and-majority-voting"><span class="sec-num">13.6.3</span>结果奖励模型与多数投票</h3>
 <h4 class="para-heading">多数投票（自洽性，Self-Consistency）</h4>
 <p>测试时扩展（Test-Time Scaling）最简单的形式是多数投票 <a class="cite-link" href="../../references/index.html#bib-wang2023selfconsistency" title="Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc and others (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models">[359]</a>：生成 $N$ 个解并返回最常见的答案：</p>
 <div class="math-block">$$
@@ -613,7 +613,7 @@ $$</div>
 <div class="math-block">$$
 y^* = \arg\max_{a} \sum_{i=1}^{N} R_{\text{ORM}}(q, y_i) \cdot \mathbf{1}[y_i = a]
 $$</div>
-<h3 id="self-play-for-reasoning">用于推理的自博弈</h3>
+<h3 id="self-play-for-reasoning"><span class="sec-num">13.6.4</span>用于推理的自博弈</h3>
 <p>自博弈（self-play）方法让模型同时扮演<em>生成器</em>和<em>验证器</em>两种角色，从而生成训练数据。</p>
 <h4 class="para-heading">STaR：自学推理者（Self-Taught Reasoner）</h4>
 <p>STaR <a class="cite-link" href="../../references/index.html#bib-zelikman2022star" title="Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D. (2022). STaR: Bootstrapping Reasoning with Reasoning">[406]</a> 通过迭代方式自举推理能力：</p>
@@ -630,7 +630,7 @@ $$</div>
 \mathcal{L}_{\text{self-play}}(\theta) = \mathbb{E}_{q \sim \pi_\theta^{\text{gen}}} \mathbb{E}_{y \sim \pi_\theta^{\text{solve}}(\cdot|q)} \left[ r(y, y^*) \right]
 $$</div>
 <p>其中 $\pi_\theta^{\text{gen}}$ 生成问题，$\pi_\theta^{\text{solve}}$ 解答它们。生成器因产生具有挑战性但可解的问题而获得奖励。</p>
-<h3 id="subsubsecrlvr">可验证奖励的强化学习（RLVR）</h3>
+<h3 id="subsubsecrlvr"><span class="sec-num">13.6.5</span>可验证奖励的强化学习（RLVR）</h3>
 <p>可验证奖励的强化学习（Reinforcement Learning from Verifiable Rewards, RLVR） <a class="cite-link" href="../../references/index.html#bib-lambert2024tulu3" title="Lambert, Nathan and Morrison, Jacob and Pyatkin, Valentina and others (2024). Tülu 3: Pushing Frontiers in Open Language Model Post-Training">[189]</a> 是一个使用<strong>真值验证（ground-truth verification）</strong>作为奖励信号的框架，适用于任何可以自动检查正确性的领域。</p>
 <h4 class="para-heading">可验证领域</h4>
 <ul>
@@ -651,7 +651,7 @@ $$</div>
 <li><strong>利用薄弱测试</strong>：通过所有提供的测试，但在边界情形下失败</li>
 </ul>
 <p>缓解措施包括：使用大规模、多样化的测试套件；引入对抗性测试用例；使用基于执行的奖励来惩罚硬编码（例如，检查解是否在 $O(n \log n)$ 时间内运行）。</p></div></div>
-<h3 id="journey-learning">旅程学习（Journey Learning）</h3>
+<h3 id="journey-learning"><span class="sec-num">13.6.6</span>旅程学习（Journey Learning）</h3>
 <p>旅程学习（Journey Learning） <a class="cite-link" href="../../references/index.html#bib-qin2024o1journey" title="Qin, Yiwei and Li, Xuefeng and Zou, Haoyang and others (2024). O1 Replication Journey: A Strategic Progress Report">[289]</a> 主张在<strong>完整推理轨迹</strong>上训练，包括失败的尝试和纠正，而不仅仅是成功的最终解。</p>
 <h4 class="para-heading">动机</h4>
 <p>标准的拒绝采样会丢弃失败尝试。但失败尝试包含有价值的信息：</p>
@@ -671,7 +671,7 @@ $$</div>
 <li>错误之后的纠正步骤（$w_t &gt; 1$）</li>
 <li>失败分支中的步骤（$w_t &lt; 1$，但 $&gt; 0$）</li>
 </ul>
-<h3 id="quiet-star-reasoning-at-every-token">Quiet-STaR：在每个 Token 上推理</h3>
+<h3 id="quiet-star-reasoning-at-every-token"><span class="sec-num">13.6.7</span>Quiet-STaR：在每个 Token 上推理</h3>
 <p>Quiet-STaR <a class="cite-link" href="../../references/index.html#bib-zelikman2024quietstar" title="Zelikman, Eric and Harik, Georges and Shao, Yijia and Jayasiri, Varuna and Haber, Nick and Goodman, Noah D. (2024). Quiet-STaR: Language Models Can Teach Themselves to Think Before Speaking">[405]</a> 将推理范式扩展到<strong>每一个 Token 位置</strong>：模型不仅在最终答案之前生成一条推理链，而是在每个 Token 位置都生成一段“思考（thought）”。</p>
 <h4 class="para-heading">形式化</h4>
 <p>对于每个 Token 位置 $t$，模型在预测下一个 Token $x_{t+1}$ 之前先生成一段隐藏思考 $z_t$：</p>
@@ -689,9 +689,9 @@ $$</div>
 $$</div>
 <p>其中 $b_t$ 为基线（例如无思考预测 $\log \pi_\theta(x_{t+1} \mid x_{\leq t})$）。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>Quiet-STaR 的计算代价</span></div><div class="callout-body"><p>Quiet-STaR 将推理成本提升为 $L_z + 1$ 倍（$L_z$ 为思考长度），且作用于<em>每一个</em> Token 位置。对于长度为 $T$ 的序列，若思考长度 $L_z = 8$，计算量增加 $9\times$。这使得 Quiet-STaR 在长序列上若无重大工程优化（如对思考的投机解码、缓存等）便不可行。</p></div></div>
-<h2 id="subsecreasoning_scaling">推理的扩展律</h2>
+<h2 id="subsecreasoning_scaling"><span class="sec-num">13.7</span>推理的扩展律</h2>
 <p>近期工作 <a class="cite-link" href="../../references/index.html#bib-snell2024scaling" title="Snell, Charlie and Lee, Jaehoon and Xu, Kelvin and Kumar, Aviral (2024). Scaling LLM Test-Time Compute Optimally Can Be More Effective Than Scaling Model Parameters">[328]</a><a class="cite-link" href="../../references/index.html#bib-wu2024empirical" title="Wu, Zhenyu and Hu, Qinghua and Zhang, Yin and Gao, Yiming and Chen, Jiangtao (2024). An Empirical Analysis of Compute-Optimal Inference for Problem-Solving with Language Models">[376]</a> 已经证实测试时计算量与推理性能之间存在可预测的扩展关系，将经典扩展律 <a class="cite-link" href="../../references/index.html#bib-kaplan2020scaling" title="Kaplan, Jared and McCandlish, Sam and Henighan, Tom and others (2020). Scaling Laws for Neural Language Models">[169]</a> 延伸到了推理阶段。</p>
-<h3 id="training-compute-vs-test-time-compute-tradeoff">训练计算量与测试时计算量的权衡</h3>
+<h3 id="training-compute-vs-test-time-compute-tradeoff"><span class="sec-num">13.7.1</span>训练计算量与测试时计算量的权衡</h3>
 <p>推理模型的根本性扩展问题是：<strong>给定固定的总计算预算 $C_{\text{total}} = C_{\text{train}} + N \cdot C_{\text{test}}$（其中 $N$ 为查询数量），应如何分配计算？</strong></p>
 <p>设 $\mathcal{A}(C_{\text{train}}, C_{\text{test}})$ 表示用 $C_{\text{train}}$ FLOPs 训练、每个查询给定 $C_{\text{test}}$ 推理 FLOPs 的模型准确率。经验上：</p>
 <div class="math-block">$$
@@ -706,7 +706,7 @@ $$</div>
 \frac{C_{\text{train}}^*}{C_{\text{total}}} = \frac{\alpha}{\alpha + \beta}
 $$</div>
 <p>对于特定预算结构 $C_{\text{total}} = C_{\text{train}} + N \cdot C_{\text{test}}$，在乘性准确率模型下该占比与 $N$ 无关。然而在实际中 $\alpha$ 和 $\beta$ 是问题相关的：对于高流量部署（大 $N$），即便基础模型的微小提升也会占主导，倾向于训练投入；对于低流量、高价值的查询（小 $N$），测试时计算则更具成本效益。</p>
-<h3 id="when-to-invest-in-longer-chains-vs-better-base-models">何时投资于更长推理链 vs. 更好的基础模型</h3>
+<h3 id="when-to-invest-in-longer-chains-vs-better-base-models"><span class="sec-num">13.7.2</span>何时投资于更长推理链 vs. 更好的基础模型</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>推理链长度与模型容量</span></div><div class="callout-body"><p>对于容量为 $C$ 的模型在难度为 $D$ 的问题上，最优推理链长度 $L^*$ 满足：</p>
 <div class="math-block">$$
 L^* \propto \frac{D}{C^{\gamma}}
@@ -723,7 +723,7 @@ $$</div>
 <li>偏离主解路径的干扰</li>
 <li>对错误中间结论的过度自信</li>
 </ul>
-<h3 id="optimal-token-budget-allocation">最优 Token 预算分配</h3>
+<h3 id="optimal-token-budget-allocation"><span class="sec-num">13.7.3</span>最优 Token 预算分配</h3>
 <p>对于给定 Token 预算 $B$ 的模型，“思考” Token $T_{\text{think}}$ 与“作答” Token $T_{\text{answer}}$ 之间的分配应满足：</p>
 <div class="math-block">$$
 T_{\text{think}}^* = \arg\max_{T} \mathcal{A}(T, B - T)
@@ -735,9 +735,9 @@ $$</div>
 <li><strong>极困难问题</strong>：$T_{\text{think}}^* / B \approx 0.95$（95% 思考，极简作答）</li>
 </ul>
 <p>这促成了<strong>自适应思考预算（adaptive thinking budgets）</strong>：为更难的问题分配更多 Token，难度可由模型在初次解题尝试中的不确定度来估计。</p>
-<h2 id="subsecreasoning_comparison">推理模型比较</h2>
+<h2 id="subsecreasoning_comparison"><span class="sec-num">13.8</span>推理模型比较</h2>
 <div class="table-wrap"><div class="table-caption">推理模型训练方法对比。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>PRM</strong></th><th><strong>ORM</strong></th><th><strong>MCTS</strong></th><th><strong>蒸馏</strong></th><th><strong>工具</strong></th><th><strong>开源</strong></th></tr></thead><tbody><tr><td>OpenAI o1/o3</td><td>✓</td><td>✓</td><td>未知</td><td>–</td><td>✓</td><td>$\times$</td></tr><tr><td>DeepSeek-R1</td><td>$\times$</td><td>✓</td><td>$\times$</td><td>✓</td><td>$\times$</td><td>✓</td></tr><tr><td>QwQ / Qwen3</td><td>部分</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>✓</td><td>✓</td></tr><tr><td>AlphaProof</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>✓</td><td>$\times$</td></tr><tr><td>Math-Shepherd</td><td>✓</td><td>✓</td><td>$\times$</td><td>–</td><td>$\times$</td><td>✓</td></tr><tr><td>STaR / Quiet-STaR</td><td>$\times$</td><td>✓</td><td>$\times$</td><td>–</td><td>$\times$</td><td>✓</td></tr></tbody></table></div>
-<h2 id="secinference-time-scaling">推理时算力扩展定律</h2>
+<h2 id="secinference-time-scaling"><span class="sec-num">13.9</span>推理时算力扩展定律</h2>
 <p>训练时扩展定律（Chinchilla <a class="cite-link" href="../../references/index.html#bib-hoffmann2022chinchilla" title="Hoffmann, Jordan and Borgeaud, Sebastian and Mensch, Arthur and others (2022). Training Compute-Optimal Large Language Models">[133]</a>）已被充分理解：模型性能随算力、数据与参数可预测地提升。<strong>推理时算力扩展</strong>则是新的前沿——这个实证发现表明，在<em>测试时</em>投入更多计算（更长的推理链、更多的搜索、迭代式精化）可以解决更大的 base 模型也解决不了的问题。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>核心发现：把测试时算力当作一条扩展轴</span></div><div class="callout-body"><p><strong>Snell 等人（2024）</strong> <a class="cite-link" href="../../references/index.html#bib-snell2024scaling" title="Snell, Charlie and Lee, Jaehoon and Xu, Kelvin and Kumar, Aviral (2024). Scaling LLM Test-Time Compute Optimally Can Be More Effective Than Scaling Model Parameters">[328]</a> 证明：对于困难的推理任务，测试时算力可以比扩展模型参数更有效：</p>
 <ul>
@@ -746,7 +746,7 @@ $$</div>
 <li>一个推理算力多 $k\times$ 的小模型可以匹敌训练参数多 $k\times$ 的大模型——而且对罕见的困难查询，服务成本更低。</li>
 </ul>
 <p>实证里程碑：<strong>o3</strong> 通过扩展推理时搜索，在 ARC-AGI（一个专门设计来抵抗模式匹配的基准）上取得 <strong>45.1%</strong>，远远超出仅靠模型规模所能达到的水平。</p></div></div>
-<h3 id="subsecoverthinking">过度思考问题</h3>
+<h3 id="subsecoverthinking"><span class="sec-num">13.9.1</span>过度思考问题</h3>
 <p>推理时扩展引入了一个关键的失败模式：<strong>过度思考（overthinking）</strong>。被训练生成长思维链的推理模型即使在答案显而易见时也会继续生成 token，浪费算力，有时还会因引入虚假的推理步骤而降低准确率。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>过度思考：何时更多 token 反而有害</span></div><div class="callout-body"><p>在简单问题上，推理模型的准确率随 token 预算呈现出一条典型的<strong>U 形曲线</strong>：</p>
 <ol>
@@ -755,7 +755,7 @@ $$</div>
 <li>过长的链：模型对正确答案反复自我怀疑、引入错误，准确率<em>下降</em>。</li>
 </ol>
 <p>这意味着固定的“想得越久越好”策略是次优的。模型需要学会<strong>何时停止思考</strong>。</p></div></div>
-<h3 id="subsecefficient-reasoning">高效推理技术</h3>
+<h3 id="subsecefficient-reasoning"><span class="sec-num">13.9.2</span>高效推理技术</h3>
 <p>有几种方法应对推理时扩展中的算力—质量权衡：</p>
 <ul>
 <li><strong>思维草图（Sketch-of-Thought）</strong>：在完整推理链之前先生成压缩的推理草图。通过在推理轨迹中把规划与执行分离，实现<strong>84% 的 token 削减</strong>，准确率损失极小。</li>
@@ -763,7 +763,7 @@ $$</div>
 <li><strong>更短的链反而提升准确率</strong>：在某些任务上，强制更短的推理链能把准确率提升 <strong>34.5%</strong>——模型被迫更加直接，避开过度思考的螺旋。</li>
 <li><strong>自适应深度</strong>：OpenAI 的 <code>reasoning_effort</code> 参数（low/medium/high）根据估计难度把查询路由到不同的 token 预算，为算力—质量权衡提供了实用 API。</li>
 </ul>
-<h3 id="subsecinference-mdp-connection">与 RL 的联系：把推理算力视为 MDP 的时域</h3>
+<h3 id="subsecinference-mdp-connection"><span class="sec-num">13.9.3</span>与 RL 的联系：把推理算力视为 MDP 的时域</h3>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>MDP 框架中的推理时算力</span></div><div class="callout-body"><p>推理时算力扩展在本书通篇使用的 RL 框架中有一个自然的解释：</p>
 <ul>
 <li>每个推理 token 都是<strong>MDP 中的一步</strong>。</li>
@@ -772,14 +772,14 @@ $$</div>
 <li>高效推理 = 在 MDP 内学习<strong>最优停止策略</strong>。</li>
 </ul>
 <p>这一框架表明，推理时扩展定律并非仅仅是经验上的奇闻——它们反映了 RL 优化景观的根本性质。在推理任务上用 RL 训练的模型，隐式地同时在学习<em>想什么</em>与<em>想多久</em>。</p></div></div>
-<h3 id="seclatent-reasoning">潜空间推理：思维链就是计算本身吗？</h3>
+<h3 id="seclatent-reasoning"><span class="sec-num">13.9.4</span>潜空间推理：思维链就是计算本身吗？</h3>
 <p>越来越多的证据挑战“思维链<em>就是</em>推理本身”这一假设：</p>
 <ul>
 <li><strong>超越思维链的推理（Reasoning Beyond Chain-of-Thought）</strong> <a class="cite-link" href="../../references/index.html#bib-reasoning_latent2025" title="Jiang, Yibo and others (2025). Reasoning Beyond Chain-of-Thought: A Latent Computational View">[443]</a>：这项工作用稀疏自编码器（Sparse Autoencoder）探针检查内部表征，识别出在相应 token 生成<em>之前</em>就被激活的推理专用特征——暗示模型在写下思维链之前就已经“知道答案”。</li>
 <li><strong>思考以回忆（Thinking to Recall）</strong> <a class="cite-link" href="../../references/index.html#bib-thinking_recall2026" title="Google Research (2026). Thinking to Recall: How Reasoning Unlocks Parametric Knowledge in LLMs">[444]</a>（Google，COLM 2026）：证明生成推理轨迹能够解锁那些直接提示几乎无法触及的参数化知识——但轨迹本身可能只是<em>脚手架</em>，而非计算本身。</li>
 </ul>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>把思维链视为通信协议</span></div><div class="callout-body"><p>新兴的观点是：思维链可能是模型内部推理回路与输出层之间的<em>通信协议</em>——一种“路由”经过包含答案的潜状态的方式——而非算法本身。这具有实际含义：(1) 验证推理质量不能只靠检查思维链，因为模型可能带着一条具有误导性或事后生成的轨迹而正确推理；(2) 未来的架构可能完全在潜空间中完成推理，只输出结论。</p></div></div>
-<h2 id="secon-policy-self-distillation">面向推理的同策略自蒸馏</h2>
+<h2 id="secon-policy-self-distillation"><span class="sec-num">13.10</span>面向推理的同策略自蒸馏</h2>
 <p>本章的方法——GRPO、过程奖励、MCTS——共享一个根本局限：<strong>稀疏反馈</strong>。无论序列多长，强化学习每回合只提供固定比特数的信息。一条 2000 token、最终得出错误答案的思维链只收到一个标量惩罚；模型学不到<em>哪些 token</em> 导致了失败。同策略自蒸馏（On-Policy Self-Distillation, OPSD） <a class="cite-link" href="../../references/index.html#bib-zhao2026opsd" title="Zhao, Siyan and Xie, Zhihui and Liu, Mengchen and Huang, Jing and Pang, Guan and Chen, Feiyu and Grover, Aditya (2026). Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models">[457]</a> 通过提供<strong>密集的 token 级监督</strong>、同时保留让 RL 有效的 on-policy 性质来解决这一问题。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>同策略自蒸馏：核心思想</span></div><div class="callout-body"><p>同一个 LLM 同时扮演两个角色：</p>
 <ul>
@@ -787,7 +787,7 @@ $$</div>
 <li><strong>学生（Student）</strong>：模型只以原始问题为输入，生成自己的 rollout。</li>
 </ul>
 <p>训练最小化教师与学生分布之间的逐 token 散度，并在<em>学生自己的轨迹</em>上评估。不需要额外、更大的教师模型。</p></div></div>
-<h3 id="subsecopsd-objective">训练目标</h3>
+<h3 id="subsecopsd-objective"><span class="sec-num">13.10.1</span>训练目标</h3>
 <p>令 $\pi_\theta$ 表示学生策略（只给定问题的模型），$\pi_\theta^+$ 表示教师策略（以特权上下文如已验证答案为条件的同一个模型）。对于从学生中采样的轨迹 $x = (x_1, \ldots, x_T)$，OPSD 损失最小化逐 token 的反向 KL 散度：</p>
 <div class="math-block">$$
 \mathcal{L}_{\text{OPSD}}(\theta) = \mathbb{E}_{x \sim \pi_\theta}\left[\sum_{t=1}^{T} \text{KL}\!\left(\pi_\theta(\cdot \mid x_{&lt;t}) \;\|\; \pi_\theta^+(\cdot \mid x_{&lt;t})\right)\right]
@@ -797,18 +797,18 @@ $$</div>
 \mathcal{L}_{\text{OPSD}}(\theta) \approx \mathbb{E}_{x \sim \pi_\theta}\left[\sum_{t=1}^{T} \log \pi_\theta(x_t \mid x_{&lt;t}) - \log \pi_\theta^+(x_t \mid x_{&lt;t})\right]
 $$</div>
 <p>教师的对数概率只需一次前向传播（无梯度计算），使得该方法比运行独立的奖励模型或执行带延迟奖励的完整 RL rollout 便宜得多。</p>
-<h3 id="subsecopsd-dense">为什么密集监督很重要</h3>
+<h3 id="subsecopsd-dense"><span class="sec-num">13.10.2</span>为什么密集监督很重要</h3>
 <p>信息论上的论证很有说服力：RL 每回合只教 $O(1)$ 比特（标量奖励），而 token 级蒸馏每回合教 $O(T)$ 比特。这直接转化为训练效率：</p>
 <ul>
 <li><strong>Qwen3 结果</strong>：Qwen3 技术报告称，同策略蒸馏以 RL 流水线<strong>十分之一的 GPU 时长</strong>（1,800 vs.\ 17,920 GPU 小时）在 AIME'24 上达到 74.4%，同时超过了 RL 的 67.6%。</li>
 <li><strong>步数效率</strong>：实证对比显示，OPSD 用比 GRPO 少 7–10$\times$ 的梯度步数就能达到同等的推理性能；考虑到所需上下文长度更短、批大小更小，对应 50–100$\times$ 的算力节省。</li>
 <li><strong>数据复用</strong>：与在重复提示上训练时会记住最终答案的 RL 不同，OPSD 通过反向 KL 学习逼近教师的完整分布，从而可以在小提示集上进行有效的多轮训练。</li>
 </ul>
-<h3 id="subsecopsd-failures">失败模式与缓解措施</h3>
+<h3 id="subsecopsd-failures"><span class="sec-num">13.10.3</span>失败模式与缓解措施</h3>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>特权导致的风格漂移</span></div><div class="callout-body"><p>当教师以已验证解答为条件时，它倾向于产出更短、更直接的输出——因为它已经“知道”答案。由此产生的师生分布差距集中在<em>风格 token</em>（简洁、直接）上，而非<em>承载任务的 token</em>（正确的推理步骤）。这导致学生的回答变短，准确率却没有提升。</p></div></div>
 <p>RLCSD <a class="cite-link" href="../../references/index.html#bib-pan2026rlcsd" title="Pan, Leyi and Tao, Shuchang and Zhai, Yunpeng and Zhang, Lingzhe and Liu, Zhaoyang and Ding, Bolin and Liu, Aiwei and Wen, Lijie (2026). RLCSD: Reinforcement Learning with Contrastive On-Policy Self-Distillation">[458]</a> 通过<strong>对比式</strong>公式化解决这一病态：它在正确提示与错误提示两种条件下分别计算师生差距，然后相减，以消除任何提示都会诱导出的风格分量。残差信号集中在任务相关 token 上。</p>
 <p>EGRSD <a class="cite-link" href="../../references/index.html#bib-ke2026egrsd" title="Ke, Junlong and Wen, Zichen and Li, Weijia and He, Conghui and Zhang, Linfeng (2026). Respecting Self-Uncertainty in On-Policy Self-Distillation for Efficient LLM Reasoning">[459]</a> 采用互补的方法：它引入一个<strong>熵引导的置信门控</strong>，对教师预测分布高熵（不确定）的 token 位置降低权重，把梯度集中在教师自信而学生偏离的位置。</p>
-<h3 id="subsecopsd-pipeline">与 RL 的联系及训练流水线</h3>
+<h3 id="subsecopsd-pipeline"><span class="sec-num">13.10.4</span>与 RL 的联系及训练流水线</h3>
 <p>OPSD 在后训练流水线中占据一个特定的生态位：</p>
 <figure class="doc-figure" id="figopsd-pipeline"><div class="tikz-svg-wrap"><svg viewBox="0 0 760 135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT、OPSD 与 RL 桥接流水线">
   <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/></marker></defs>
@@ -834,7 +834,7 @@ $$</div>
 <li><strong>用 RL</strong>：当需要突破教师的能力天花板时；当要探索任何教师分布中都不存在的新颖推理策略时；当可验证奖励很廉价时（代码执行、数学验证）。</li>
 <li><strong>两者都用</strong>：先用 OPSD 低成本地达到教师水平，再用 RL 突破它。</li>
 </ul></div></div>
-<h2 id="subsecreasoning_summary">总结与开放问题</h2>
+<h2 id="subsecreasoning_summary"><span class="sec-num">13.11</span>总结与开放问题</h2>
 <p>RL 用于推理模型的领域进展极为迅速。已经浮现出若干关键经验：</p>
 <ol>
 <li><strong>可验证奖励已经足够</strong>：对于具备真值验证的领域（数学、代码），仅靠结果奖励就足以让 RL 发现复杂的推理策略，无需过程奖励模型。</li>
@@ -869,59 +869,59 @@ $$</div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#subsecreasoning_motivation" class="toc-item toc-h2" data-target="subsecreasoning_motivation">动机与背景</a>
-<a href="#why-reasoning-requires-different-rl-approaches" class="toc-item toc-h3" data-target="why-reasoning-requires-different-rl-approaches">为什么推理需要不同的强化学习方法</a>
-<a href="#chain-of-thought-emergent-behavior-vs-trained-capability" class="toc-item toc-h3" data-target="chain-of-thought-emergent-behavior-vs-trained-capability">思维链：涌现行为 vs. 训练得到的能力</a>
-<a href="#test-time-compute-scaling-laws" class="toc-item toc-h3" data-target="test-time-compute-scaling-laws">测试时计算的扩展律</a>
-<a href="#sectest_time_methods" class="toc-item toc-h2" data-target="sectest_time_methods">测试时扩展方法</a>
-<a href="#subseccot_method" class="toc-item toc-h3" data-target="subseccot_method">思维链（CoT）</a>
-<a href="#self-consistency-majority-voting" class="toc-item toc-h3" data-target="self-consistency-majority-voting">自洽性（多数投票）</a>
-<a href="#subsectot_method" class="toc-item toc-h3" data-target="subsectot_method">思维树（ToT）</a>
-<a href="#subsecgot_method" class="toc-item toc-h3" data-target="subsecgot_method">思维图（GoT）</a>
-<a href="#subsecbon_method" class="toc-item toc-h3" data-target="subsecbon_method">结合奖励模型的 Best-of-N</a>
-<a href="#monte-carlo-tree-search-mcts-for-reasoning" class="toc-item toc-h3" data-target="monte-carlo-tree-search-mcts-for-reasoning">面向推理的蒙特卡洛树搜索（MCTS）</a>
-<a href="#subsecbeam_reasoning" class="toc-item toc-h3" data-target="subsecbeam_reasoning">推理步级的束搜索</a>
-<a href="#iterative-refinement-and-self-correction" class="toc-item toc-h3" data-target="iterative-refinement-and-self-correction">迭代精炼与自我纠正</a>
-<a href="#method-comparison-and-selection-guide" class="toc-item toc-h3" data-target="method-comparison-and-selection-guide">方法对比与选型指南</a>
-<a href="#subsecdeepseek_r1" class="toc-item toc-h2" data-target="subsecdeepseek_r1">DeepSeek-R1</a>
-<a href="#two-stage-training-pipeline" class="toc-item toc-h3" data-target="two-stage-training-pipeline">两阶段训练流程</a>
-<a href="#reward-design-accuracy-and-format-rewards" class="toc-item toc-h3" data-target="reward-design-accuracy-and-format-rewards">奖励设计：准确率奖励与格式奖励</a>
-<a href="#subsubsecgrpo_r1_math" class="toc-item toc-h3" data-target="subsubsecgrpo_r1_math">R1 中的 GRPO 公式</a>
-<a href="#distillation-the-r1-distill-series" class="toc-item toc-h3" data-target="distillation-the-r1-distill-series">蒸馏：R1-Distill 系列</a>
-<a href="#subsecopenai_o1" class="toc-item toc-h2" data-target="subsecopenai_o1">OpenAI o1/o3 系列</a>
-<a href="#chain-of-thought-rl-with-hidden-reasoning-tokens" class="toc-item toc-h3" data-target="chain-of-thought-rl-with-hidden-reasoning-tokens">带隐藏推理 Token 的思维链 RL</a>
-<a href="#process-reward-models-vs-outcome-reward-models" class="toc-item toc-h3" data-target="process-reward-models-vs-outcome-reward-models">过程奖励模型与结果奖励模型</a>
-<a href="#inference-time-compute-scaling" class="toc-item toc-h3" data-target="inference-time-compute-scaling">推理时计算扩展</a>
-<a href="#training-compute-vs-test-time-compute" class="toc-item toc-h3" data-target="training-compute-vs-test-time-compute">训练计算量与测试时计算量</a>
-<a href="#o3-and-o4-mini-architecture-insights" class="toc-item toc-h3" data-target="o3-and-o4-mini-architecture-insights">o3 与 o4-mini 的架构洞察</a>
-<a href="#subsecqwq_qwen" class="toc-item toc-h2" data-target="subsecqwq_qwen">QwQ 与 Qwen 推理模型</a>
-<a href="#multi-stage-rl-pipeline" class="toc-item toc-h3" data-target="multi-stage-rl-pipeline">多阶段 RL 流水线</a>
-<a href="#rejection-sampling-rl-combination" class="toc-item toc-h3" data-target="rejection-sampling-rl-combination">拒绝采样与 RL 的结合</a>
-<a href="#tool-integrated-reasoning" class="toc-item toc-h3" data-target="tool-integrated-reasoning">工具集成推理</a>
-<a href="#subsecreasoning_methods" class="toc-item toc-h2" data-target="subsecreasoning_methods">关键方法及其数学基础</a>
-<a href="#subsubsecmcts_reasoning" class="toc-item toc-h3" data-target="subsubsecmcts_reasoning">用于推理的蒙特卡洛树搜索</a>
-<a href="#subsubsecprm_methods" class="toc-item toc-h3" data-target="subsubsecprm_methods">过程奖励模型</a>
-<a href="#outcome-reward-models-and-majority-voting" class="toc-item toc-h3" data-target="outcome-reward-models-and-majority-voting">结果奖励模型与多数投票</a>
-<a href="#self-play-for-reasoning" class="toc-item toc-h3" data-target="self-play-for-reasoning">用于推理的自博弈</a>
-<a href="#subsubsecrlvr" class="toc-item toc-h3" data-target="subsubsecrlvr">可验证奖励的强化学习（RLVR）</a>
-<a href="#journey-learning" class="toc-item toc-h3" data-target="journey-learning">旅程学习（Journey Learning）</a>
-<a href="#quiet-star-reasoning-at-every-token" class="toc-item toc-h3" data-target="quiet-star-reasoning-at-every-token">Quiet-STaR：在每个 Token 上推理</a>
-<a href="#subsecreasoning_scaling" class="toc-item toc-h2" data-target="subsecreasoning_scaling">推理的扩展律</a>
-<a href="#training-compute-vs-test-time-compute-tradeoff" class="toc-item toc-h3" data-target="training-compute-vs-test-time-compute-tradeoff">训练计算量与测试时计算量的权衡</a>
-<a href="#when-to-invest-in-longer-chains-vs-better-base-models" class="toc-item toc-h3" data-target="when-to-invest-in-longer-chains-vs-better-base-models">何时投资于更长推理链 vs. 更好的基础模型</a>
-<a href="#optimal-token-budget-allocation" class="toc-item toc-h3" data-target="optimal-token-budget-allocation">最优 Token 预算分配</a>
-<a href="#subsecreasoning_comparison" class="toc-item toc-h2" data-target="subsecreasoning_comparison">推理模型比较</a>
-<a href="#secinference-time-scaling" class="toc-item toc-h2" data-target="secinference-time-scaling">推理时算力扩展定律</a>
-<a href="#subsecoverthinking" class="toc-item toc-h3" data-target="subsecoverthinking">过度思考问题</a>
-<a href="#subsecefficient-reasoning" class="toc-item toc-h3" data-target="subsecefficient-reasoning">高效推理技术</a>
-<a href="#subsecinference-mdp-connection" class="toc-item toc-h3" data-target="subsecinference-mdp-connection">与 RL 的联系：把推理算力视为 MDP 的时域</a>
-<a href="#seclatent-reasoning" class="toc-item toc-h3" data-target="seclatent-reasoning">潜空间推理：思维链就是计算本身吗？</a>
-<a href="#secon-policy-self-distillation" class="toc-item toc-h2" data-target="secon-policy-self-distillation">面向推理的同策略自蒸馏</a>
-<a href="#subsecopsd-objective" class="toc-item toc-h3" data-target="subsecopsd-objective">训练目标</a>
-<a href="#subsecopsd-dense" class="toc-item toc-h3" data-target="subsecopsd-dense">为什么密集监督很重要</a>
-<a href="#subsecopsd-failures" class="toc-item toc-h3" data-target="subsecopsd-failures">失败模式与缓解措施</a>
-<a href="#subsecopsd-pipeline" class="toc-item toc-h3" data-target="subsecopsd-pipeline">与 RL 的联系及训练流水线</a>
-<a href="#subsecreasoning_summary" class="toc-item toc-h2" data-target="subsecreasoning_summary">总结与开放问题</a></div>
+  <div id="toc-list"><a href="#subsecreasoning_motivation" class="toc-item toc-h2" data-target="subsecreasoning_motivation">13.1 动机与背景</a>
+<a href="#why-reasoning-requires-different-rl-approaches" class="toc-item toc-h3" data-target="why-reasoning-requires-different-rl-approaches">13.1.1 为什么推理需要不同的强化学习方法</a>
+<a href="#chain-of-thought-emergent-behavior-vs-trained-capability" class="toc-item toc-h3" data-target="chain-of-thought-emergent-behavior-vs-trained-capability">13.1.2 思维链：涌现行为 vs. 训练得到的能力</a>
+<a href="#test-time-compute-scaling-laws" class="toc-item toc-h3" data-target="test-time-compute-scaling-laws">13.1.3 测试时计算的扩展律</a>
+<a href="#sectest_time_methods" class="toc-item toc-h2" data-target="sectest_time_methods">13.2 测试时扩展方法</a>
+<a href="#subseccot_method" class="toc-item toc-h3" data-target="subseccot_method">13.2.1 思维链（CoT）</a>
+<a href="#self-consistency-majority-voting" class="toc-item toc-h3" data-target="self-consistency-majority-voting">13.2.2 自洽性（多数投票）</a>
+<a href="#subsectot_method" class="toc-item toc-h3" data-target="subsectot_method">13.2.3 思维树（ToT）</a>
+<a href="#subsecgot_method" class="toc-item toc-h3" data-target="subsecgot_method">13.2.4 思维图（GoT）</a>
+<a href="#subsecbon_method" class="toc-item toc-h3" data-target="subsecbon_method">13.2.5 结合奖励模型的 Best-of-N</a>
+<a href="#monte-carlo-tree-search-mcts-for-reasoning" class="toc-item toc-h3" data-target="monte-carlo-tree-search-mcts-for-reasoning">13.2.6 面向推理的蒙特卡洛树搜索（MCTS）</a>
+<a href="#subsecbeam_reasoning" class="toc-item toc-h3" data-target="subsecbeam_reasoning">13.2.7 推理步级的束搜索</a>
+<a href="#iterative-refinement-and-self-correction" class="toc-item toc-h3" data-target="iterative-refinement-and-self-correction">13.2.8 迭代精炼与自我纠正</a>
+<a href="#method-comparison-and-selection-guide" class="toc-item toc-h3" data-target="method-comparison-and-selection-guide">13.2.9 方法对比与选型指南</a>
+<a href="#subsecdeepseek_r1" class="toc-item toc-h2" data-target="subsecdeepseek_r1">13.3 DeepSeek-R1</a>
+<a href="#two-stage-training-pipeline" class="toc-item toc-h3" data-target="two-stage-training-pipeline">13.3.1 两阶段训练流程</a>
+<a href="#reward-design-accuracy-and-format-rewards" class="toc-item toc-h3" data-target="reward-design-accuracy-and-format-rewards">13.3.2 奖励设计：准确率奖励与格式奖励</a>
+<a href="#subsubsecgrpo_r1_math" class="toc-item toc-h3" data-target="subsubsecgrpo_r1_math">13.3.3 R1 中的 GRPO 公式</a>
+<a href="#distillation-the-r1-distill-series" class="toc-item toc-h3" data-target="distillation-the-r1-distill-series">13.3.4 蒸馏：R1-Distill 系列</a>
+<a href="#subsecopenai_o1" class="toc-item toc-h2" data-target="subsecopenai_o1">13.4 OpenAI o1/o3 系列</a>
+<a href="#chain-of-thought-rl-with-hidden-reasoning-tokens" class="toc-item toc-h3" data-target="chain-of-thought-rl-with-hidden-reasoning-tokens">13.4.1 带隐藏推理 Token 的思维链 RL</a>
+<a href="#process-reward-models-vs-outcome-reward-models" class="toc-item toc-h3" data-target="process-reward-models-vs-outcome-reward-models">13.4.2 过程奖励模型与结果奖励模型</a>
+<a href="#inference-time-compute-scaling" class="toc-item toc-h3" data-target="inference-time-compute-scaling">13.4.3 推理时计算扩展</a>
+<a href="#training-compute-vs-test-time-compute" class="toc-item toc-h3" data-target="training-compute-vs-test-time-compute">13.4.4 训练计算量与测试时计算量</a>
+<a href="#o3-and-o4-mini-architecture-insights" class="toc-item toc-h3" data-target="o3-and-o4-mini-architecture-insights">13.4.5 o3 与 o4-mini 的架构洞察</a>
+<a href="#subsecqwq_qwen" class="toc-item toc-h2" data-target="subsecqwq_qwen">13.5 QwQ 与 Qwen 推理模型</a>
+<a href="#multi-stage-rl-pipeline" class="toc-item toc-h3" data-target="multi-stage-rl-pipeline">13.5.1 多阶段 RL 流水线</a>
+<a href="#rejection-sampling-rl-combination" class="toc-item toc-h3" data-target="rejection-sampling-rl-combination">13.5.2 拒绝采样与 RL 的结合</a>
+<a href="#tool-integrated-reasoning" class="toc-item toc-h3" data-target="tool-integrated-reasoning">13.5.3 工具集成推理</a>
+<a href="#subsecreasoning_methods" class="toc-item toc-h2" data-target="subsecreasoning_methods">13.6 关键方法及其数学基础</a>
+<a href="#subsubsecmcts_reasoning" class="toc-item toc-h3" data-target="subsubsecmcts_reasoning">13.6.1 用于推理的蒙特卡洛树搜索</a>
+<a href="#subsubsecprm_methods" class="toc-item toc-h3" data-target="subsubsecprm_methods">13.6.2 过程奖励模型</a>
+<a href="#outcome-reward-models-and-majority-voting" class="toc-item toc-h3" data-target="outcome-reward-models-and-majority-voting">13.6.3 结果奖励模型与多数投票</a>
+<a href="#self-play-for-reasoning" class="toc-item toc-h3" data-target="self-play-for-reasoning">13.6.4 用于推理的自博弈</a>
+<a href="#subsubsecrlvr" class="toc-item toc-h3" data-target="subsubsecrlvr">13.6.5 可验证奖励的强化学习（RLVR）</a>
+<a href="#journey-learning" class="toc-item toc-h3" data-target="journey-learning">13.6.6 旅程学习（Journey Learning）</a>
+<a href="#quiet-star-reasoning-at-every-token" class="toc-item toc-h3" data-target="quiet-star-reasoning-at-every-token">13.6.7 Quiet-STaR：在每个 Token 上推理</a>
+<a href="#subsecreasoning_scaling" class="toc-item toc-h2" data-target="subsecreasoning_scaling">13.7 推理的扩展律</a>
+<a href="#training-compute-vs-test-time-compute-tradeoff" class="toc-item toc-h3" data-target="training-compute-vs-test-time-compute-tradeoff">13.7.1 训练计算量与测试时计算量的权衡</a>
+<a href="#when-to-invest-in-longer-chains-vs-better-base-models" class="toc-item toc-h3" data-target="when-to-invest-in-longer-chains-vs-better-base-models">13.7.2 何时投资于更长推理链 vs. 更好的基础模型</a>
+<a href="#optimal-token-budget-allocation" class="toc-item toc-h3" data-target="optimal-token-budget-allocation">13.7.3 最优 Token 预算分配</a>
+<a href="#subsecreasoning_comparison" class="toc-item toc-h2" data-target="subsecreasoning_comparison">13.8 推理模型比较</a>
+<a href="#secinference-time-scaling" class="toc-item toc-h2" data-target="secinference-time-scaling">13.9 推理时算力扩展定律</a>
+<a href="#subsecoverthinking" class="toc-item toc-h3" data-target="subsecoverthinking">13.9.1 过度思考问题</a>
+<a href="#subsecefficient-reasoning" class="toc-item toc-h3" data-target="subsecefficient-reasoning">13.9.2 高效推理技术</a>
+<a href="#subsecinference-mdp-connection" class="toc-item toc-h3" data-target="subsecinference-mdp-connection">13.9.3 与 RL 的联系：把推理算力视为 MDP 的时域</a>
+<a href="#seclatent-reasoning" class="toc-item toc-h3" data-target="seclatent-reasoning">13.9.4 潜空间推理：思维链就是计算本身吗？</a>
+<a href="#secon-policy-self-distillation" class="toc-item toc-h2" data-target="secon-policy-self-distillation">13.10 面向推理的同策略自蒸馏</a>
+<a href="#subsecopsd-objective" class="toc-item toc-h3" data-target="subsecopsd-objective">13.10.1 训练目标</a>
+<a href="#subsecopsd-dense" class="toc-item toc-h3" data-target="subsecopsd-dense">13.10.2 为什么密集监督很重要</a>
+<a href="#subsecopsd-failures" class="toc-item toc-h3" data-target="subsecopsd-failures">13.10.3 失败模式与缓解措施</a>
+<a href="#subsecopsd-pipeline" class="toc-item toc-h3" data-target="subsecopsd-pipeline">13.10.4 与 RL 的联系及训练流水线</a>
+<a href="#subsecreasoning_summary" class="toc-item toc-h2" data-target="subsecreasoning_summary">13.11 总结与开放问题</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

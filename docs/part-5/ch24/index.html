@@ -97,10 +97,10 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 5 · 第 24 章</p>
       <h1>第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 70 分钟阅读</span><span class="doc-meta-pill">42 个小节</span><span class="doc-meta-pill">13 段代码</span><span class="doc-meta-pill">1 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 71 分钟阅读</span><span class="doc-meta-pill">42 个小节</span><span class="doc-meta-pill">13 段代码</span><span class="doc-meta-pill">1 张图示</span></div>
       
       <p>随着大语言模型从孤立的助手演化为由专业化 Agent 组成的协作网络，<em>Agent 之间如何对话</em>这一问题已变得与单个 Agent 内部如何推理同等重要。本章将介绍那些使多 Agent 系统能够协调、委派并共同解决任何单一 Agent 都无法独立处理的问题的协议、模式与工程实践。</p>
-<h2 id="seca2amotivation">动机：为何 Agent 必须相互通信</h2>
+<h2 id="seca2amotivation"><span class="sec-num">24.1</span>动机：为何 Agent 必须相互通信</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>专业化的必然性</span></div><div class="callout-body"><p>单一的通才型 Agent 面临一个根本性矛盾：知识的广度与能力的深度。真实世界的任务——例如法律文档审阅、多步科学研究、企业级软件开发——同时需要两者。Agent 间通信通过让一个<em>由专业化 Agent 组成的网络</em>进行协作来化解这一矛盾：每个 Agent 贡献自己的长处，同时把短板委派出去。</p></div></div>
 <p>推动结构化 Agent 间通信需求的力量主要有以下几股：</p>
 <h4 class="para-heading">认知负载与上下文限制。</h4>
@@ -120,9 +120,9 @@
 <li><strong>安全性</strong>：Agent 之间必须相互认证，并强制执行授权边界。</li>
 <li><strong>可观测性</strong>：每一次消息交换都必须可追踪，以便调试和审计。</li>
 </ol></div></div>
-<h2 id="seca2agoogle">Google A2A 协议</h2>
+<h2 id="seca2agoogle"><span class="sec-num">24.2</span>Google A2A 协议</h2>
 <p>2025 年 4 月，Google（在 50 余家技术合作伙伴的共同贡献下）发布了 <strong>智能体到智能体（A2A）协议</strong> <a class="cite-link" href="../../references/index.html#bib-google-a2a-2025" title="Google (2025). Agent2Agent (A2A) Protocol">[107]</a>，这是一份用于 AI Agent 之间互操作通信的开放规范。该协议随后被捐赠给 <strong>Linux Foundation</strong>，截至 2026 年支持机构已超过 150 家。A2A 围绕一组核心原则进行设计，使其区别于早期的临时方案。</p>
-<h3 id="design-philosophy-dup2">设计理念</h3>
+<h3 id="design-philosophy-dup2"><span class="sec-num">24.2.1</span>设计理念</h3>
 <p>A2A 规范明确提出了五条指导原则（根据官方规范 <a class="cite-link" href="../../references/index.html#bib-google-a2a-2025" title="Google (2025). Agent2Agent (A2A) Protocol">[107]</a> §1.2 改编）：</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>A2A 设计原则</span></div><div class="callout-body"><p>不透明执行（Opaque execution）</p>
 <p>调用方 Agent 永远不会探查远程 Agent 的内部——它们只通过声明的接口进行交互。目标究竟是 GPT-4、Gemini 还是基于规则的系统，对协议而言无关紧要，从而真正实现异构 Agent 生态。</p>
@@ -134,7 +134,7 @@
 <p>A2A 不发明新的传输层，而是复用 HTTP/HTTPS 配合 JSON-RPC 2.0 消息、用于流式传输的服务器发送事件（Server-Sent Events, SSE），以及作为备选绑定的 gRPC——这些都是每个基础设施团队已经在运行的技术。</p>
 <p>异步优先的任务模型（Async-first task model）</p>
 <p>长时间运行的操作是常态而非例外。推送通知与轮询都是一等机制，因此调用方无需保持连接长达数小时。</p></div></div>
-<h3 id="agent-cards">Agent Card</h3>
+<h3 id="agent-cards"><span class="sec-num">24.2.2</span>Agent Card</h3>
 <p>A2A 可发现性的基础是 <strong>Agent Card</strong>——一份托管在固定端点（<code>/.well-known/agent.json</code>）上的机器可读 JSON 清单。它声明该 Agent 能做什么、如何认证、把任务发送到何处——类似于 OpenAPI 规范，但面向的是自主 Agent 而非 REST 端点。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>Agent Card 结构</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 托管于 https://agent.example.com/.well-known/agent.json 的 Agent Card
 agent_card = {
@@ -183,7 +183,7 @@ agent_card = {
     &quot;defaultOutputModes&quot;: [&quot;text&quot;]
 }</code></pre></div></div></div>
 <p>Agent Card 支持<em>基于能力的路由</em>：编排型 Agent 可以从注册中心获取卡片，将子任务在语义上匹配到最合适的 Agent，并据此分派——整个过程无需任何硬编码的路由逻辑。</p>
-<h3 id="task-lifecycle">任务生命周期</h3>
+<h3 id="task-lifecycle"><span class="sec-num">24.2.3</span>任务生命周期</h3>
 <p>A2A 把所有工作都建模为 <strong>Task</strong>。一个任务会沿着一个明确定义的状态机推进：</p>
 <p><code>submitted</code></p>
 <p>客户端已发出任务；服务器已确认接收。</p>
@@ -199,7 +199,7 @@ agent_card = {
 <p>Agent 拒绝了该任务（例如超出其能力范围或未获授权）。该状态于 A2A v1.0 加入。</p>
 <p><code>canceled</code></p>
 <p>任务被中止，可能由客户端或服务器发起。</p>
-<h3 id="streaming-via-server-sent-events">基于 Server-Sent Events 的流式传输</h3>
+<h3 id="streaming-via-server-sent-events"><span class="sec-num">24.2.4</span>基于 Server-Sent Events 的流式传输</h3>
 <p>对于会产生增量输出的任务（例如正在撰写的长报告、正在生成的代码文件），A2A 使用 <strong>服务器发送事件（Server-Sent Events, SSE）</strong>。客户端打开一个持久 HTTP 连接，接收 JSON 事件流：</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>SSE 事件流示例</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 每个 SSE 事件携带一个 TaskStatusUpdateEvent 或 TaskArtifactUpdateEvent
 # 下面是“撰写一份研究报告”任务的事件流示例：
@@ -241,7 +241,7 @@ data: {
   &quot;status&quot;: {&quot;state&quot;: &quot;completed&quot;},
   &quot;final&quot;: true
 }</code></pre></div></div></div>
-<h3 id="push-notifications-for-long-running-tasks">长时间运行任务的推送通知</h3>
+<h3 id="push-notifications-for-long-running-tasks"><span class="sec-num">24.2.5</span>长时间运行任务的推送通知</h3>
 <p>当任务可能持续数分钟乃至数小时，保持一个常开的 SSE 连接并不现实。A2A 支持<strong>推送通知</strong>：客户端注册一个 webhook URL，服务器会随着任务的推进通过 POST 发送状态更新。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 客户端在提交任务时注册推送通知端点
 task_request = {
@@ -261,9 +261,9 @@ task_request = {
 }
 # 当任务在不同状态之间转换时，
 # 服务器会将 TaskStatusUpdateEvent 对象 POST 到该 webhook URL。</code></pre></div>
-<h3 id="message-format">消息格式</h3>
-<p>A2A 消息由一个 <strong>role</strong>（<code>user</code> 或 <code>agent</code>）加上一组带类型的 <strong>parts</strong>（文本、文件或结构化数据）组成。完整的消息模式、多模态示例以及上下文传递指南详见第 <a class="xref-link" href="../../part-5/ch24/index.html#seca2amessages">消息格式与 Schema</a> 节。</p>
-<h3 id="authentication-and-authorization">认证与授权</h3>
+<h3 id="message-format"><span class="sec-num">24.2.6</span>消息格式</h3>
+<p>A2A 消息由一个 <strong>role</strong>（<code>user</code> 或 <code>agent</code>）加上一组带类型的 <strong>parts</strong>（文本、文件或结构化数据）组成。完整的消息模式、多模态示例以及上下文传递指南详见第 <a class="xref-link" href="../../part-5/ch24/index.html#seca2amessages">24.5 消息格式与 Schema</a> 节。</p>
+<h3 id="authentication-and-authorization"><span class="sec-num">24.2.7</span>认证与授权</h3>
 <p>A2A 支持多种认证方案，这些方案在 Agent Card 中声明，并按每次请求执行：</p>
 <ul>
 <li><strong>Bearer Token（JWT/OAuth 2.0）</strong>：企业部署的标准方案；令牌携带的 scope 限定了调用方 Agent 可以请求的内容。</li>
@@ -272,14 +272,14 @@ task_request = {
 <li><strong>OpenID Connect</strong>：联合身份机制，使跨组织的 Agent 通信成为可能。</li>
 </ul>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>强制执行授权 scope</span></div><div class="callout-body"><p>接收任务的 Agent 不仅要验证<em>谁</em>在调用（认证），还要验证<em>它被允许请求什么</em>（授权）。一个 <code>ReportingAgent</code> 可能接受任何已认证 Agent 的只读数据查询，但将写操作限定给持有特定 OAuth scope 的 Agent。未能强制执行这一点会在多 Agent 系统中制造权限提升漏洞。</p></div></div>
-<h2 id="seca2apatterns">通信模式</h2>
+<h2 id="seca2apatterns"><span class="sec-num">24.3</span>通信模式</h2>
 <p>多 Agent 系统会根据任务的性质、延迟要求以及参与 Agent 的数量，采用多种不同的通信模式。</p>
-<h3 id="request-response">请求-响应（Request-Response）</h3>
+<h3 id="request-response"><span class="sec-num">24.3.1</span>请求-响应（Request-Response）</h3>
 <p>最简单的模式：Agent A 把任务发给 Agent B，并等待完整的响应。适用于结果需要在继续之前获得的、简短且定义明确的子任务。</p>
-<h3 id="streaming">流式传输（Streaming）</h3>
+<h3 id="streaming"><span class="sec-num">24.3.2</span>流式传输（Streaming）</h3>
 <p>Agent A 打开一个 SSE 连接；Agent B 在产生部分结果时以流的形式发送出来。非常适合长文本生成（报告、代码）、实时协作或渐进式 UI 更新。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>流式传输模式的应用场景</span></div><div class="callout-body"><p>编排器请求 <code>WritingAgent</code> 起草一份 10 页的技术文档。编排器无需等待 2 分钟以获得完整文档，而是在每一节写完时即流式接收，从而让 <code>ReviewAgent</code> 在后续章节仍在生成时就开始审阅前面的章节——这种流水线将总延迟降低了 40–60%。</p></div></div>
-<h3 id="multi-turn-interaction">多轮交互（Multi-Turn）</h3>
+<h3 id="multi-turn-interaction"><span class="sec-num">24.3.3</span>多轮交互（Multi-Turn）</h3>
 <p>某些任务需要迭代式精化。Agent 进入 <code>input-required</code> 状态，编排器提供澄清信息，然后任务恢复执行。这与人类协作流程相似：起草 $\to$ 反馈 $\to$ 修改。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 多轮：编排器处理 input-required 状态
 async def run_multiturn_task(client, initial_message):
@@ -306,25 +306,25 @@ async def run_multiturn_task(client, initial_message):
             task = await client.get_task(task.id)
 
     return task</code></pre></div>
-<h3 id="broadcast">广播（Broadcast）</h3>
+<h3 id="broadcast"><span class="sec-num">24.3.4</span>广播（Broadcast）</h3>
 <p>编排器将同一条消息同时发送给多个 Agent——适用于发布通告、分发共享上下文，或触发并行独立的工作流。</p>
-<h3 id="publish-subscribe-pub-sub">发布-订阅（Publish-Subscribe, Pub-Sub）</h3>
+<h3 id="publish-subscribe-pub-sub"><span class="sec-num">24.3.5</span>发布-订阅（Publish-Subscribe, Pub-Sub）</h3>
 <p>Agent 订阅事件通道（例如 <code>new-document-uploaded</code>、<code>model-retrained</code>）。当事件触发时，所有订阅的 Agent 都会收到通知。这种方式解耦了生产者与消费者，并支持响应式、事件驱动的架构。</p>
-<h3 id="negotiation">协商（Negotiation）</h3>
+<h3 id="negotiation"><span class="sec-num">24.3.6</span>协商（Negotiation）</h3>
 <p>两个 Agent 互相交换提案与反提案，以便在计划、资源分配或方案上达成一致。常见于 Agent 具有不同目标或约束的多 Agent 规划系统中。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>协商模式</span></div><div class="callout-body"><p><code>PlannerAgent</code> 提出一个 5 步研究计划。<code>ResourceAgent</code> 回复说第 3 步（运行一次大规模仿真）将超出计算预算。<code>PlannerAgent</code> 反提议一次规模缩小的仿真。<code>ResourceAgent</code> 批准。随后达成一致的计划被分派给执行型 Agent。</p></div></div>
-<h3 id="auction-based-task-allocation">基于拍卖的任务分配（Auction-Based Task Allocation）</h3>
+<h3 id="auction-based-task-allocation"><span class="sec-num">24.3.7</span>基于拍卖的任务分配（Auction-Based Task Allocation）</h3>
 <p>编排器宣布带需求的任务；候选 Agent 提交竞标（预计完成时间、置信度、成本）；编排器把任务授予中标方。这使得在一组 Agent 上进行动态的、市场化的负载均衡成为可能。</p>
 <div class="table-wrap"><div class="table-caption">A2A 通信模式总览。</div><table><thead><tr><th><strong>模式</strong></th><th><strong>延迟</strong></th><th><strong>最佳适用场景</strong></th></tr></thead><tbody><tr><td>请求-响应</td><td>低</td><td>简短、定义明确的子任务</td></tr><tr><td>流式传输</td><td>低（首 Token）</td><td>长文本生成、实时 UI</td></tr><tr><td>多轮</td><td>中</td><td>需要澄清的模糊任务</td></tr><tr><td>广播</td><td>低</td><td>共享上下文分发</td></tr><tr><td>发布-订阅</td><td>可变</td><td>事件驱动的响应式工作流</td></tr><tr><td>协商</td><td>中–高</td><td>资源受限的规划</td></tr><tr><td>拍卖</td><td>中</td><td>动态负载均衡</td></tr></tbody></table></div>
-<h2 id="seca2adiscovery">Agent 发现与路由</h2>
+<h2 id="seca2adiscovery"><span class="sec-num">24.4</span>Agent 发现与路由</h2>
 <p>在一个 Agent 能够与另一个 Agent 通信之前，它必须先<em>找到</em>对方。Agent 发现就是定位可以处理特定任务的 Agent 的过程。</p>
-<h3 id="agent-registries">Agent 注册中心</h3>
+<h3 id="agent-registries"><span class="sec-num">24.4.1</span>Agent 注册中心</h3>
 <p><strong>Agent 注册中心</strong>是一种目录服务，用于索引 Agent Card 并提供搜索与查找 API。常见的部署模型有两种：</p>
 <p>中心化注册中心（Centralized Registry）</p>
 <p>单一权威注册中心（例如企业服务目录）索引所有 Agent。运维简单，但会形成单点故障，且可能无法扩展到跨组织部署。</p>
 <p>联合注册中心（Federated Registry）</p>
 <p>由多个注册中心组成，每个对特定领域或组织具有权威性，并通过跨注册中心搜索协议互通。更具韧性和隐私保护，但需要标准化的联合协议。</p>
-<h3 id="capability-based-routing">基于能力的路由</h3>
+<h3 id="capability-based-routing"><span class="sec-num">24.4.2</span>基于能力的路由</h3>
 <p>编排器不会硬编码 Agent 的 URL，而是进行<strong>基于能力的路由</strong>：先向注册中心查询匹配所需技能的 Agent，再从中选择最合适的。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">class AgentRouter:
     &quot;&quot;&quot;根据能力匹配将任务路由到 Agent。&quot;&quot;&quot;
@@ -361,7 +361,7 @@ async def run_multiturn_task(client, initial_message):
         # 返回得分最高的 Agent
         scored.sort(key=lambda x: x[0], reverse=True)
         return scored[0][1]</code></pre></div>
-<h3 id="load-balancing-across-equivalent-agents">等价 Agent 间的负载均衡</h3>
+<h3 id="load-balancing-across-equivalent-agents"><span class="sec-num">24.4.3</span>等价 Agent 间的负载均衡</h3>
 <p>当多个 Agent 提供相同能力时，路由器必须分配负载。常用策略包括：</p>
 <ul>
 <li><strong>轮询（Round-robin）</strong>：在所有可用 Agent 之间平均分发任务。</li>
@@ -369,14 +369,14 @@ async def run_multiturn_task(client, initial_message):
 <li><strong>延迟感知（Latency-aware）</strong>：路由到近期响应时间最低的 Agent。</li>
 <li><strong>亲和性路由（Affinity-based）</strong>：将相关任务路由到同一个 Agent，以利用已缓存的上下文。</li>
 </ul>
-<h3 id="version-management-and-compatibility">版本管理与兼容性</h3>
+<h3 id="version-management-and-compatibility"><span class="sec-num">24.4.4</span>版本管理与兼容性</h3>
 <p>Agent Card 包含 <code>version</code> 字段。编排器应指定最低版本要求，并在只有旧版本可用时进行优雅降级。推荐使用语义化版本（Semantic Versioning） <a class="cite-link" href="../../references/index.html#bib-preston2024semver" title="Preston-Werner, Tom (2024). Semantic Versioning 2.0.0">[284]</a>（<code>MAJOR.MINOR.PATCH</code>）：破坏性接口变更递增 <code>MAJOR</code>，新增能力递增 <code>MINOR</code>。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>长生命周期系统中的版本偏斜</span></div><div class="callout-body"><p>在生产环境的多 Agent 系统中，不同 Agent 可能在不同时间被升级，从而产生版本偏斜（Version Skew）。一个针对 Agent Card v2.1 编译的编排器，可能遇到仍运行 v1.3 的 Agent。务必实现向后兼容的消息处理，并明确测试跨版本场景。</p></div></div>
-<h2 id="seca2amessages">消息格式与 Schema</h2>
-<h3 id="structured-vs-unstructured-messages">结构化与非结构化消息</h3>
+<h2 id="seca2amessages"><span class="sec-num">24.5</span>消息格式与 Schema</h2>
+<h3 id="structured-vs-unstructured-messages"><span class="sec-num">24.5.1</span>结构化与非结构化消息</h3>
 <p>A2A 支持从完全非结构化（纯文本）到完全结构化（带类型的 JSON Schema）的整个谱系。选择何种格式取决于参与的 Agent：</p>
 <div class="table-wrap"><div class="table-caption">结构化与非结构化 A2A 消息的权衡。</div><table><thead><tr><th><strong>消息类型</strong></th><th><strong>优点</strong></th><th><strong>缺点</strong></th></tr></thead><tbody><tr><td>纯文本</td><td>灵活、可读性强、易于生成</td><td>难以可靠解析，无 Schema 校验</td></tr><tr><td>结构化 JSON</td><td>机器可解析、可校验、带类型</td><td>需要事先约定 Schema，灵活性较差</td></tr><tr><td>混合（文本 + 数据）</td><td>人类可读的意图 + 机器可解析的负载</td><td>构造和解析更复杂</td></tr></tbody></table></div>
-<h3 id="multi-modal-messages">多模态消息</h3>
+<h3 id="multi-modal-messages"><span class="sec-num">24.5.2</span>多模态消息</h3>
 <p>A2A 消息的结构是一个 <strong>role</strong>（<code>user</code> 或 <code>agent</code>）外加一组带类型的 <strong>parts</strong>：</p>
 <div class="table-wrap"><div class="table-caption">A2A 消息 part 类型（线上格式使用 <code>&quot;type&quot;: &quot;text&quot;|&quot;file&quot;|&quot;data&quot;</code>）。</div><table><thead><tr><th><strong>Part 类型</strong></th><th><strong>字段</strong></th><th><strong>应用场景</strong></th></tr></thead><tbody><tr><td><code>TextPart</code></td><td><code>text: string</code></td><td>自然语言指令、响应</td></tr><tr><td><code>FilePart</code></td><td><code>mimeType</code>、<code>uri</code> 或 <code>bytes</code></td><td>文档、图像、音频、代码文件</td></tr><tr><td><code>DataPart</code></td><td><code>data: object</code></td><td>结构化 JSON（Tool 结果、Schema）</td></tr></tbody></table></div>
 <p>现代 Agent 越来越多地处理非文本模态。A2A 的 <code>FilePart</code> 支持任意 MIME 类型，从而可以构建丰富的多模态工作流：</p>
@@ -425,7 +425,7 @@ multimodal_message = {
          }}
     ]
 }</code></pre></div></div></div>
-<h3 id="context-passing-what-to-share-vs-what-to-keep-private">上下文传递：哪些该共享，哪些应保留</h3>
+<h3 id="context-passing-what-to-share-vs-what-to-keep-private"><span class="sec-num">24.5.3</span>上下文传递：哪些该共享，哪些应保留</h3>
 <p>多 Agent 系统中一个关键的设计决策是<em>上下文范围控制</em>：要把多少对话历史和内部状态传递给子 Agent。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>上下文范围控制原则</span></div><div class="callout-body"><p>最小化上下文（Minimal Context）</p>
 <p>只传递子 Agent 完成其任务所必需的内容。可降低 Token 用量、延迟以及敏感信息泄露的风险。</p>
@@ -435,7 +435,7 @@ multimodal_message = {
 <p>内部推理、中间草稿以及用户的个人身份信息（PII），除非确有需要，通常<em>不应</em>转发给子 Agent。</p>
 <p>关联 ID（Correlation IDs）</p>
 <p>始终传递 <code>correlationId</code>，以便子 Agent 的行为能够在日志和审计轨迹中追溯到发起的工作流。</p></div></div>
-<h3 id="conversation-threading-and-correlation-ids">会话串联与关联 ID</h3>
+<h3 id="conversation-threading-and-correlation-ids"><span class="sec-num">24.5.4</span>会话串联与关联 ID</h3>
 <p>在复杂工作流中，许多任务可能同时处于进行中。<strong>关联 ID</strong> 用于跨 Agent 串联相关任务：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import uuid
 
@@ -468,9 +468,9 @@ task = await client.send_task(
 )
 # 子任务使用子上下文以便追踪
 sub_ctx = ctx.child_context()</code></pre></div>
-<h2 id="seca2acoordination">协调协议</h2>
+<h2 id="seca2acoordination"><span class="sec-num">24.6</span>协调协议</h2>
 <p>除了点对点通信，多 Agent 系统还能从更高层次的<strong>协调协议</strong>中受益——这些是支持集体决策与问题求解的结构化交互模式。</p>
-<h3 id="contract-net-protocol">合同网协议（Contract Net Protocol）</h3>
+<h3 id="contract-net-protocol"><span class="sec-num">24.6.1</span>合同网协议（Contract Net Protocol）</h3>
 <p><strong>合同网协议（Contract Net Protocol, CNP）</strong> <a class="cite-link" href="../../references/index.html#bib-smith1980contract" title="Smith, Reid G (1980). The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver">[327]</a> 是一种经典的多 Agent 协调机制，可被改造用于基于 LLM 的系统：</p>
 <ol>
 <li><strong>宣告（Announcement）</strong>：管理者 Agent 向所有潜在承包者 Agent 广播任务公告，其中包含任务需求和评估标准。</li>
@@ -533,10 +533,10 @@ class ContractNetManager:
             return result.artifacts[0].parts[0][&quot;data&quot;]
         except Exception:
             return None</code></pre></div></div></div>
-<h3 id="blackboard-systems">黑板系统（Blackboard Systems）</h3>
+<h3 id="blackboard-systems"><span class="sec-num">24.6.2</span>黑板系统（Blackboard Systems）</h3>
 <p><strong>黑板系统</strong> <a class="cite-link" href="../../references/index.html#bib-hayes1985blackboard" title="Hayes-Roth, Barbara (1985). A Blackboard Architecture for Control">[128]</a>提供一个共享工作区（即“黑板”），Agent 在上面发布部分解、观察和假设。其他 Agent 监视黑板，在能够提供价值时进行贡献——这是一种<em>机会主义</em>的问题求解方式。</p>
 <p>黑板系统非常适合那些求解路径事先未知、不同 Agent 在不同阶段做出贡献的问题——例如科学假设生成、复杂调试或多源情报分析。</p>
-<h3 id="consensus-protocols">共识协议（Consensus Protocols）</h3>
+<h3 id="consensus-protocols"><span class="sec-num">24.6.3</span>共识协议（Consensus Protocols）</h3>
 <p>当多个 Agent 必须就一项决策达成一致（例如执行哪个计划、结果是否正确），<strong>共识协议</strong>提供了结构化的投票机制：</p>
 <p>简单多数投票（Simple Majority Voting）</p>
 <p>每个 Agent 投票；获得 $&gt; 50\%$ 选票的选项胜出。速度快，但当 Agent 共享同一基础模型时，容易受到相关性错误的影响。</p>
@@ -564,22 +564,22 @@ class ContractNetManager:
         if count &gt;= quorum:
             return option
     return None  # 未达到法定人数</code></pre></div>
-<h3 id="leader-election">领导者选举（Leader Election）</h3>
+<h3 id="leader-election"><span class="sec-num">24.6.4</span>领导者选举（Leader Election）</h3>
 <p>在动态的多 Agent 系统中，可能需要在运行时选举一位<strong>领导者</strong>（编排器）——例如原编排器失败时，或当 Agent 在没有预先指派协调者的情况下自组织时。经典的分布式系统算法（Bully、Ring）可被改造用于 Agent 网络：Agent 间交换能力分数或优先级令牌，以选举出当前可用 Agent 中能力最强的作为领导者。</p>
-<h2 id="seca2avs_mcp">A2A 与 MCP：互补的协议</h2>
+<h2 id="seca2avs_mcp"><span class="sec-num">24.7</span>A2A 与 MCP：互补的协议</h2>
 <p>A2A 与 <strong>模型上下文协议（Model Context Protocol, MCP）</strong> <a class="cite-link" href="../../references/index.html#bib-anthropic-mcp-2024" title="Anthropic (2024). Model Context Protocol">[9]</a> 之间的关系常被误解。这两种协议是<em>互补</em>的，并非竞争关系：</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>核心区别</span></div><div class="callout-body"><ul>
 <li><strong>MCP</strong> 是<em>纵向</em>协议：它把一个 Agent 向下延伸到数据库、API、文件系统和代码执行器的世界。只有 Agent 在推理；MCP 端点是确定性服务。</li>
 <li><strong>A2A</strong> 是<em>横向</em>协议：它把一个具备推理能力的 Agent 与另一个相连。两端都是能够推理、规划和使用 Tool 的智能体。</li>
 </ul></div></div>
 <div class="table-wrap"><table><thead><tr><th><strong>维度</strong></th><th><strong>MCP</strong></th><th><strong>A2A</strong></th></tr></thead><tbody><tr><td><strong>参与方</strong></td><td>Agent $\leftrightarrow$ Tool/资源</td><td>Agent $\leftrightarrow$ Agent</td></tr><tr><td><strong>智能性</strong></td><td>仅一端（Agent）具备智能</td><td>双方均具备智能</td></tr><tr><td><strong>状态性</strong></td><td>通常为无状态 Tool 调用</td><td>带生命周期的有状态任务</td></tr><tr><td><strong>流式传输</strong></td><td>有限（Tool 结果）</td><td>一等的 SSE 流式传输</td></tr><tr><td><strong>发现机制</strong></td><td>Tool 清单</td><td>Agent Card</td></tr><tr><td><strong>认证模型</strong></td><td>服务端控制</td><td>双向认证、OAuth 2.0</td></tr><tr><td><strong>典型延迟</strong></td><td>毫秒级</td><td>秒到分钟级</td></tr><tr><td><strong>典型用例</strong></td><td>“搜索网络”、“运行 SQL”</td><td>“委派给专家 Agent”</td></tr></tbody></table></div>
-<h3 id="when-to-use-which">何时使用哪一种</h3>
+<h3 id="when-to-use-which"><span class="sec-num">24.7.1</span>何时使用哪一种</h3>
 <ul>
 <li>当远程端点是一个确定性函数时使用 <strong>MCP</strong>：数据库查询、API 调用、代码执行沙箱。Agent 完全掌控交互过程。</li>
 <li>当远程端点需要对请求进行<em>推理</em>时使用 <strong>A2A</strong>：解释模糊指令、做出判断、使用自有 Tool 或进行多轮对话。</li>
 <li>在同一系统中<strong>同时使用两者</strong>：编排 Agent 通过 A2A 将任务委派给专家 Agent，而每个专家 Agent 通过 MCP 访问自己的 Tool。</li>
 </ul>
-<h3 id="combined-architecture">组合架构</h3>
+<h3 id="combined-architecture"><span class="sec-num">24.7.2</span>组合架构</h3>
 <p>在生产环境的多 Agent 系统中，A2A 与 MCP 在不同层次上协同工作：<strong>A2A</strong> 处理 Agent 之间的委派与协调（同级之间的横向通信），而 <strong>MCP</strong> 处理每个 Agent 到其 Tool 与数据源的连接（与能力的纵向集成）。这种关注点分离是构建可扩展 Agent 架构的关键。</p>
 <figure class="doc-figure" id="figcombined-a2a-mcp"><img src="../../assets/figures/fig_068_combined-a2a-mcp.png" alt="A2A 与 MCP 组合架构。编排器通过 A2A 将任务委派给专家 Agent；每个 Agent 则通过 MCP 服务器访问自己的 Tool。"><figcaption>A2A 与 MCP 组合架构。编排器通过 A2A 将任务委派给专家 Agent；每个 Agent 则通过 MCP 服务器访问自己的 Tool。</figcaption></figure>
 <div class="callout callout-note"><div class="callout-title"><span>📌</span><span>要点总结</span></div><div class="callout-body"><ul>
@@ -588,22 +588,22 @@ class ContractNetManager:
 <li><strong>信任边界的分离</strong>：编排器信任专家 Agent（通过 A2A 认证进行核实）。每个专家信任其自有的 MCP 服务器（本地或已认证）。不存在可传递的 Tool 访问。</li>
 <li><strong>独立扩缩容</strong>：代码密集型负载可扩展 CodeAgent 实例；数据型负载可扩展 DataAgent。编排器始终保持轻量。</li>
 </ul></div></div>
-<h2 id="seca2asecurity">多 Agent 系统中的安全与信任</h2>
+<h2 id="seca2asecurity"><span class="sec-num">24.8</span>多 Agent 系统中的安全与信任</h2>
 <p>多 Agent 系统带来了独特的安全挑战。当 Agent A 委派给 Agent B、Agent B 又委派给 Agent C 时，信任链必须被精心管理。</p>
-<h3 id="agent-identity-verification">Agent 身份验证</h3>
+<h3 id="agent-identity-verification"><span class="sec-num">24.8.1</span>Agent 身份验证</h3>
 <p>每个 Agent 都必须具有可验证的身份。可选方案包括：</p>
 <ul>
 <li>由可信身份提供方签发的 <strong>JWT 令牌</strong> <a class="cite-link" href="../../references/index.html#bib-rfc7519" title="Jones, Michael and Bradley, John and Sakimura, Nat (2015). JSON Web Token (JWT)">[163]</a>，携带 Agent ID、颁发者和过期时间。接收方 Agent 使用提供方的公钥进行验证。</li>
 <li>由内部 CA 颁发的 <strong>mTLS 证书</strong> <a class="cite-link" href="../../references/index.html#bib-rfc8705" title="Campbell, Brian and Bradley, John and Sakimura, Nat and Lodderstedt, Torsten (2020). OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens">[37]</a>，同时提供认证与传输加密。</li>
 <li>适用于不存在单一可信权威的跨组织场景的 <strong>去中心化标识符（Decentralized Identifiers, DIDs）</strong> <a class="cite-link" href="../../references/index.html#bib-w3c-did-2022" title="World Wide Web Consortium (2022). Decentralized Identifiers (DIDs) v1.0">[372]</a>。</li>
 </ul>
-<h3 id="message-integrity-and-encryption">消息完整性与加密</h3>
+<h3 id="message-integrity-and-encryption"><span class="sec-num">24.8.2</span>消息完整性与加密</h3>
 <ul>
 <li>所有 A2A 通信都应通过 <strong>TLS 1.3</strong> <a class="cite-link" href="../../references/index.html#bib-rfc8446" title="Rescorla, Eric (2018). The Transport Layer Security (TLS) Protocol Version 1.3">[301]</a> 进行，以防止窃听和中间人攻击。</li>
 <li>对于敏感负载，<strong>端到端加密</strong>（例如 JWE）可以确保中间基础设施（负载均衡器、代理）无法读取消息内容。</li>
 <li><strong>消息签名</strong>（JWS）提供不可否认性：接收方 Agent 可以证明某条特定消息确实来自某位特定发送者。</li>
 </ul>
-<h3 id="authorization-scopes">授权 scope</h3>
+<h3 id="authorization-scopes"><span class="sec-num">24.8.3</span>授权 scope</h3>
 <p>并非每个 Agent 都应该能够要求其他任何 Agent 做任何事。OAuth 2.0 授权 scope <a class="cite-link" href="../../references/index.html#bib-rfc6749" title="Hardt, Dick (2012). The OAuth 2.0 Authorization Framework">[126]</a> 定义了边界：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># DataAgent 的 OAuth 2.0 scope 示例
 SCOPES = {
@@ -630,7 +630,7 @@ class A2AServer:
                 f&quot;Granted: {granted_scopes}&quot;
             )
         return True</code></pre></div>
-<h3 id="audit-trails-and-accountability">审计轨迹与问责</h3>
+<h3 id="audit-trails-and-accountability"><span class="sec-num">24.8.4</span>审计轨迹与问责</h3>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>问责鸿沟</span></div><div class="callout-body"><p>在一条 Agent 委派链中，<em>谁</em>应对某个行为负责可能会变得模糊。如果 Agent A 让 Agent B 删除一个文件，而 Agent B 照做了，那么应由谁负责？每一次 A2A 交互都必须记录：调用方 Agent 的身份、任务描述、所用授权令牌、时间戳以及结果。这种审计轨迹对于事件响应、合规和调试都至关重要。</p></div></div>
 <p>每个 A2A 服务器都应输出结构化的审计日志：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">@dataclass
@@ -647,7 +647,7 @@ class A2AAuditEvent:
     outcome: str            # &quot;completed&quot; | &quot;failed&quot; | &quot;rejected&quot;
     duration_ms: int
     error_code: str | None</code></pre></div>
-<h2 id="seca2aimplementation">实现示例：多 Agent 研究工作流</h2>
+<h2 id="seca2aimplementation"><span class="sec-num">24.9</span>实现示例：多 Agent 研究工作流</h2>
 <p>下面的示例演示了一个完整的、基于 A2A 的多 Agent 研究工作流：一个 <code>OrchestratorAgent</code> 分解研究问题，将子任务委派给专家 Agent，并综合它们的结果。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">&quot;&quot;&quot;
 使用 A2A 协议实现的多 Agent 研究工作流。
@@ -1013,7 +1013,7 @@ async def main():
 
 if __name__ == &quot;__main__&quot;:
     asyncio.run(main())</code></pre></div>
-<h2 id="seca2asummary">小结</h2>
+<h2 id="seca2asummary"><span class="sec-num">24.10</span>小结</h2>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>关键要点：Agent 到 Agent 通信</span></div><div class="callout-body"><ol>
 <li><strong>A2A 让规模化的专业化成为可能</strong>：通过将任务路由给专家 Agent，多 Agent 系统可同时获得深度与广度。（第 <a class="xref-link" href="../../part-5/ch25/index.html">第 25 章</a> 章将深入介绍多 Agent 架构。）</li>
 <li><strong>Google 的 A2A 协议</strong>为可互操作的 Agent 通信提供了一个面向生产的开放标准，涵盖 Agent Card、任务生命周期管理、SSE 流式传输和企业级认证。</li>
@@ -1044,48 +1044,48 @@ if __name__ == &quot;__main__&quot;:
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#seca2amotivation" class="toc-item toc-h2" data-target="seca2amotivation">动机：为何 Agent 必须相互通信</a>
-<a href="#seca2agoogle" class="toc-item toc-h2" data-target="seca2agoogle">Google A2A 协议</a>
-<a href="#design-philosophy-dup2" class="toc-item toc-h3" data-target="design-philosophy-dup2">设计理念</a>
-<a href="#agent-cards" class="toc-item toc-h3" data-target="agent-cards">Agent Card</a>
-<a href="#task-lifecycle" class="toc-item toc-h3" data-target="task-lifecycle">任务生命周期</a>
-<a href="#streaming-via-server-sent-events" class="toc-item toc-h3" data-target="streaming-via-server-sent-events">基于 Server-Sent Events 的流式传输</a>
-<a href="#push-notifications-for-long-running-tasks" class="toc-item toc-h3" data-target="push-notifications-for-long-running-tasks">长时间运行任务的推送通知</a>
-<a href="#message-format" class="toc-item toc-h3" data-target="message-format">消息格式</a>
-<a href="#authentication-and-authorization" class="toc-item toc-h3" data-target="authentication-and-authorization">认证与授权</a>
-<a href="#seca2apatterns" class="toc-item toc-h2" data-target="seca2apatterns">通信模式</a>
-<a href="#request-response" class="toc-item toc-h3" data-target="request-response">请求-响应（Request-Response）</a>
-<a href="#streaming" class="toc-item toc-h3" data-target="streaming">流式传输（Streaming）</a>
-<a href="#multi-turn-interaction" class="toc-item toc-h3" data-target="multi-turn-interaction">多轮交互（Multi-Turn）</a>
-<a href="#broadcast" class="toc-item toc-h3" data-target="broadcast">广播（Broadcast）</a>
-<a href="#publish-subscribe-pub-sub" class="toc-item toc-h3" data-target="publish-subscribe-pub-sub">发布-订阅（Publish-Subscribe, Pub-Sub）</a>
-<a href="#negotiation" class="toc-item toc-h3" data-target="negotiation">协商（Negotiation）</a>
-<a href="#auction-based-task-allocation" class="toc-item toc-h3" data-target="auction-based-task-allocation">基于拍卖的任务分配（Auction-Based Task Allocation）</a>
-<a href="#seca2adiscovery" class="toc-item toc-h2" data-target="seca2adiscovery">Agent 发现与路由</a>
-<a href="#agent-registries" class="toc-item toc-h3" data-target="agent-registries">Agent 注册中心</a>
-<a href="#capability-based-routing" class="toc-item toc-h3" data-target="capability-based-routing">基于能力的路由</a>
-<a href="#load-balancing-across-equivalent-agents" class="toc-item toc-h3" data-target="load-balancing-across-equivalent-agents">等价 Agent 间的负载均衡</a>
-<a href="#version-management-and-compatibility" class="toc-item toc-h3" data-target="version-management-and-compatibility">版本管理与兼容性</a>
-<a href="#seca2amessages" class="toc-item toc-h2" data-target="seca2amessages">消息格式与 Schema</a>
-<a href="#structured-vs-unstructured-messages" class="toc-item toc-h3" data-target="structured-vs-unstructured-messages">结构化与非结构化消息</a>
-<a href="#multi-modal-messages" class="toc-item toc-h3" data-target="multi-modal-messages">多模态消息</a>
-<a href="#context-passing-what-to-share-vs-what-to-keep-private" class="toc-item toc-h3" data-target="context-passing-what-to-share-vs-what-to-keep-private">上下文传递：哪些该共享，哪些应保留</a>
-<a href="#conversation-threading-and-correlation-ids" class="toc-item toc-h3" data-target="conversation-threading-and-correlation-ids">会话串联与关联 ID</a>
-<a href="#seca2acoordination" class="toc-item toc-h2" data-target="seca2acoordination">协调协议</a>
-<a href="#contract-net-protocol" class="toc-item toc-h3" data-target="contract-net-protocol">合同网协议（Contract Net Protocol）</a>
-<a href="#blackboard-systems" class="toc-item toc-h3" data-target="blackboard-systems">黑板系统（Blackboard Systems）</a>
-<a href="#consensus-protocols" class="toc-item toc-h3" data-target="consensus-protocols">共识协议（Consensus Protocols）</a>
-<a href="#leader-election" class="toc-item toc-h3" data-target="leader-election">领导者选举（Leader Election）</a>
-<a href="#seca2avs_mcp" class="toc-item toc-h2" data-target="seca2avs_mcp">A2A 与 MCP：互补的协议</a>
-<a href="#when-to-use-which" class="toc-item toc-h3" data-target="when-to-use-which">何时使用哪一种</a>
-<a href="#combined-architecture" class="toc-item toc-h3" data-target="combined-architecture">组合架构</a>
-<a href="#seca2asecurity" class="toc-item toc-h2" data-target="seca2asecurity">多 Agent 系统中的安全与信任</a>
-<a href="#agent-identity-verification" class="toc-item toc-h3" data-target="agent-identity-verification">Agent 身份验证</a>
-<a href="#message-integrity-and-encryption" class="toc-item toc-h3" data-target="message-integrity-and-encryption">消息完整性与加密</a>
-<a href="#authorization-scopes" class="toc-item toc-h3" data-target="authorization-scopes">授权 scope</a>
-<a href="#audit-trails-and-accountability" class="toc-item toc-h3" data-target="audit-trails-and-accountability">审计轨迹与问责</a>
-<a href="#seca2aimplementation" class="toc-item toc-h2" data-target="seca2aimplementation">实现示例：多 Agent 研究工作流</a>
-<a href="#seca2asummary" class="toc-item toc-h2" data-target="seca2asummary">小结</a></div>
+  <div id="toc-list"><a href="#seca2amotivation" class="toc-item toc-h2" data-target="seca2amotivation">24.1 动机：为何 Agent 必须相互通信</a>
+<a href="#seca2agoogle" class="toc-item toc-h2" data-target="seca2agoogle">24.2 Google A2A 协议</a>
+<a href="#design-philosophy-dup2" class="toc-item toc-h3" data-target="design-philosophy-dup2">24.2.1 设计理念</a>
+<a href="#agent-cards" class="toc-item toc-h3" data-target="agent-cards">24.2.2 Agent Card</a>
+<a href="#task-lifecycle" class="toc-item toc-h3" data-target="task-lifecycle">24.2.3 任务生命周期</a>
+<a href="#streaming-via-server-sent-events" class="toc-item toc-h3" data-target="streaming-via-server-sent-events">24.2.4 基于 Server-Sent Events 的流式传输</a>
+<a href="#push-notifications-for-long-running-tasks" class="toc-item toc-h3" data-target="push-notifications-for-long-running-tasks">24.2.5 长时间运行任务的推送通知</a>
+<a href="#message-format" class="toc-item toc-h3" data-target="message-format">24.2.6 消息格式</a>
+<a href="#authentication-and-authorization" class="toc-item toc-h3" data-target="authentication-and-authorization">24.2.7 认证与授权</a>
+<a href="#seca2apatterns" class="toc-item toc-h2" data-target="seca2apatterns">24.3 通信模式</a>
+<a href="#request-response" class="toc-item toc-h3" data-target="request-response">24.3.1 请求-响应（Request-Response）</a>
+<a href="#streaming" class="toc-item toc-h3" data-target="streaming">24.3.2 流式传输（Streaming）</a>
+<a href="#multi-turn-interaction" class="toc-item toc-h3" data-target="multi-turn-interaction">24.3.3 多轮交互（Multi-Turn）</a>
+<a href="#broadcast" class="toc-item toc-h3" data-target="broadcast">24.3.4 广播（Broadcast）</a>
+<a href="#publish-subscribe-pub-sub" class="toc-item toc-h3" data-target="publish-subscribe-pub-sub">24.3.5 发布-订阅（Publish-Subscribe, Pub-Sub）</a>
+<a href="#negotiation" class="toc-item toc-h3" data-target="negotiation">24.3.6 协商（Negotiation）</a>
+<a href="#auction-based-task-allocation" class="toc-item toc-h3" data-target="auction-based-task-allocation">24.3.7 基于拍卖的任务分配（Auction-Based Task Allocation）</a>
+<a href="#seca2adiscovery" class="toc-item toc-h2" data-target="seca2adiscovery">24.4 Agent 发现与路由</a>
+<a href="#agent-registries" class="toc-item toc-h3" data-target="agent-registries">24.4.1 Agent 注册中心</a>
+<a href="#capability-based-routing" class="toc-item toc-h3" data-target="capability-based-routing">24.4.2 基于能力的路由</a>
+<a href="#load-balancing-across-equivalent-agents" class="toc-item toc-h3" data-target="load-balancing-across-equivalent-agents">24.4.3 等价 Agent 间的负载均衡</a>
+<a href="#version-management-and-compatibility" class="toc-item toc-h3" data-target="version-management-and-compatibility">24.4.4 版本管理与兼容性</a>
+<a href="#seca2amessages" class="toc-item toc-h2" data-target="seca2amessages">24.5 消息格式与 Schema</a>
+<a href="#structured-vs-unstructured-messages" class="toc-item toc-h3" data-target="structured-vs-unstructured-messages">24.5.1 结构化与非结构化消息</a>
+<a href="#multi-modal-messages" class="toc-item toc-h3" data-target="multi-modal-messages">24.5.2 多模态消息</a>
+<a href="#context-passing-what-to-share-vs-what-to-keep-private" class="toc-item toc-h3" data-target="context-passing-what-to-share-vs-what-to-keep-private">24.5.3 上下文传递：哪些该共享，哪些应保留</a>
+<a href="#conversation-threading-and-correlation-ids" class="toc-item toc-h3" data-target="conversation-threading-and-correlation-ids">24.5.4 会话串联与关联 ID</a>
+<a href="#seca2acoordination" class="toc-item toc-h2" data-target="seca2acoordination">24.6 协调协议</a>
+<a href="#contract-net-protocol" class="toc-item toc-h3" data-target="contract-net-protocol">24.6.1 合同网协议（Contract Net Protocol）</a>
+<a href="#blackboard-systems" class="toc-item toc-h3" data-target="blackboard-systems">24.6.2 黑板系统（Blackboard Systems）</a>
+<a href="#consensus-protocols" class="toc-item toc-h3" data-target="consensus-protocols">24.6.3 共识协议（Consensus Protocols）</a>
+<a href="#leader-election" class="toc-item toc-h3" data-target="leader-election">24.6.4 领导者选举（Leader Election）</a>
+<a href="#seca2avs_mcp" class="toc-item toc-h2" data-target="seca2avs_mcp">24.7 A2A 与 MCP：互补的协议</a>
+<a href="#when-to-use-which" class="toc-item toc-h3" data-target="when-to-use-which">24.7.1 何时使用哪一种</a>
+<a href="#combined-architecture" class="toc-item toc-h3" data-target="combined-architecture">24.7.2 组合架构</a>
+<a href="#seca2asecurity" class="toc-item toc-h2" data-target="seca2asecurity">24.8 多 Agent 系统中的安全与信任</a>
+<a href="#agent-identity-verification" class="toc-item toc-h3" data-target="agent-identity-verification">24.8.1 Agent 身份验证</a>
+<a href="#message-integrity-and-encryption" class="toc-item toc-h3" data-target="message-integrity-and-encryption">24.8.2 消息完整性与加密</a>
+<a href="#authorization-scopes" class="toc-item toc-h3" data-target="authorization-scopes">24.8.3 授权 scope</a>
+<a href="#audit-trails-and-accountability" class="toc-item toc-h3" data-target="audit-trails-and-accountability">24.8.4 审计轨迹与问责</a>
+<a href="#seca2aimplementation" class="toc-item toc-h2" data-target="seca2aimplementation">24.9 实现示例：多 Agent 研究工作流</a>
+<a href="#seca2asummary" class="toc-item toc-h2" data-target="seca2asummary">24.10 小结</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

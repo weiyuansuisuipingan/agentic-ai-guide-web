@@ -108,7 +108,7 @@
 </ol>
 <p>每一层都包裹住前一层而不取代它。你仍然要写提示；仍然要策展上下文；仍然要构建 harness。循环工程让这一切运转起来。</p></div></div>
 <p>这个说法诞生于 2026 年 6 月：Peter Steinberger <a class="cite-link" href="../../references/index.html#bib-steinberger2026openclaw" title="Steinberger, Peter (2026). OpenClaw: An Always-On Agent Orchestrator">[429]</a> 主张开发者应当停止直接提示编码 Agent，转而设计能够提示这些 Agent 的系统——这一观点得到了 Boris Cherny（Anthropic 的 Claude Code 负责人）的印证，他提到自己的角色已经完全转变为编写协调模型行动的外部执行循环 <a class="cite-link" href="../../references/index.html#bib-cherny2026loops" title="Cherny, Boris (2026). Loops Are the Next Step from Agents">[430]</a>。这不仅仅是工具偏好。它反映了一个结构性现实：当一次 Agent 运行可能持续一小时并修改数十个文件时，杠杆率最高的工程不再在提示里——而在那个让 Agent 始终保持高效、被验证、不偏离目标的循环里。</p>
-<h2 id="seccontext-engineering">上下文工程：循环之下的那一层</h2>
+<h2 id="seccontext-engineering"><span class="sec-num">19.1</span>上下文工程：循环之下的那一层</h2>
 <p>在循环运行之前，必须有人决定模型在每一步看到什么。这门学科就是<strong>上下文工程</strong>：在推理期间策展并维护上下文窗口中最优 token 集合的正式实践。它是循环之下的那一层——循环状态被翻译为模型输入的机制。</p>
 <p>该术语由 Tobi Lütke（Shopify CEO）在 2025 年 6 月推广开来 <a class="cite-link" href="../../references/index.html#bib-lutke2025context" title="Lutke, Tobi (2025). Context Engineering">[435]</a>，他将其描述为与 AI Agent 协作的新兴核心技能。Anthropic 在 2025 年 9 月将其形式化为“在推理期间策展并维护最优 token 集合”。Andrej Karpathy 认同这一框架，将其描述为“在下一步之前，用恰到好处的信息填满上下文窗口的精妙艺术与科学” <a class="cite-link" href="../../references/index.html#bib-karpathy2025context" title="Karpathy, Andrej (2025). Context Engineering for AI Agents">[436]</a>。这些定义的汇聚反映了一个现实：当上下文窗口从 4K 增长到 128K 再到 1M token 时，“<em>往里面放什么</em>”变得与“<em>问什么</em>”同等重要。</p>
 <p>上下文工程不是提示工程。提示工程优化的是<em>指令</em>——引导模型行为的措辞。上下文工程优化的是<em>信息环境</em>——模型据以推理的文档、工具输出、历史与状态的全集。在单轮交互中，两者的区别很小。在多步 Agent 循环中，它决定了模型是拥有正确行动所需的信息，还是在盲目飞行。</p>
@@ -126,7 +126,7 @@
 <h4 class="para-heading">循环内的上下文工程。</h4>
 <p>在循环中，上下文工程在每一轮迭代都发挥作用。在每一步 $t$，循环控制器必须决定：保留哪些先前的观测 $o_{&lt;t}$、摘要哪些、哪些检索文档仍然相关，以及如何从这些组件组合出新的上下文 $s_t$。这不是一次性的设计决策——而是一条与 Agent 策略 $\pi_\theta$ 并行的动态策略。设计糟糕的上下文策略会让模型丢失目标、重复已做过的动作，或无法使用两步之前检索到的信息。设计良好的策略则能让模型的“工作记忆”在整个运行期间始终与任务当前状态对齐。</p>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>上下文工程 vs.\ 循环工程</span></div><div class="callout-body"><p>上下文工程回答：<em>模型在第 $t$ 步看到了什么？</em>循环工程回答：<em>模型在第 $t$ 步行动之后发生了什么？</em>两者互补。循环决定动作与观测的序列；上下文工程决定当模型采取下一个动作时这些观测如何被表示。做不好上下文工程就不可能做好循环工程——循环的状态只有被正确编码进模型上下文时才有用。</p></div></div>
-<h2 id="secloop-as-rl">把循环工程视为推理时强化学习</h2>
+<h2 id="secloop-as-rl"><span class="sec-num">19.2</span>把循环工程视为推理时强化学习</h2>
 <p>让循环工程与本书相关的核心洞见是：一个精心设计的 Agent 循环在结构上与在推理时运行的 RL 优化过程完全相同——只是不做模型权重的梯度更新：</p>
 <div class="math-block" id="eqloop-as-mdp">$$
 \begin{aligned}
@@ -155,21 +155,21 @@ $$</div>
 <li><strong>时域与折扣</strong>：更长的循环面对累积误差与上下文劣化，正如长时域 RL 受困于信用分配难题。预算上限就是有效的时域。</li>
 <li><strong>状态表示</strong>：上下文管理（压缩、剪枝、外化）就是 RL 中状态表示设计在循环工程里的对应物——两者都决定 Agent 能否有效地对自己的处境进行推理。</li>
 </ol>
-<h2 id="secloop-anatomy">生产级循环的解剖</h2>
+<h2 id="secloop-anatomy"><span class="sec-num">19.3</span>生产级循环的解剖</h2>
 <p>一个可用的循环需要五个结构性原语 <a class="cite-link" href="../../references/index.html#bib-osmani2026loop" title="Osmani, Addy (2026). Loop Engineering">[428]</a>，外加外部状态持久化：</p>
-<h3 id="secloop-primitives">五个原语</h3>
+<h3 id="secloop-primitives"><span class="sec-num">19.3.1</span>五个原语</h3>
 <div class="table-wrap"><div class="table-caption">循环工程的五个结构性原语。</div><table><thead><tr><th><strong>原语</strong></th><th><strong>在循环中的角色</strong></th><th><strong>RL 对应物</strong></th></tr></thead><tbody><tr><td>自动化</td><td>按计划或事件触发循环</td><td>回合启动；环境重置</td></tr><tr><td>工作树</td><td>隔离并行 Agent</td><td>分布式 RL 中的独立 rollout worker</td></tr><tr><td>技能</td><td>固化可复用能力与项目知识</td><td>策略条件化；任务特定奖励塑形</td></tr><tr><td>连接器</td><td>对接外部工具与系统</td><td>环境动作空间</td></tr><tr><td>子 Agent</td><td>分解与验证</td><td>分层 RL；critic 网络</td></tr></tbody></table></div>
 <h4 class="para-heading">自动化。</h4>
 <p>自动化是把一次性的 Agent 运行变成真正循环的心跳。它们定义循环<em>何时</em>、<em>为何</em>触发——按 cron 计划、响应 webhook，或由文件系统事件触发。没有自动化，你只有一个 Agent；有了它们，你拥有一个自维持的系统。生产示例包括：夜间 CI 失败分类、每小时依赖漏洞扫描，以及提交后审查。</p>
 <h4 class="para-heading">工作树（隔离）。</h4>
-<p>多个 Agent 并行运行的那一刻起，文件级冲突就成了主导性失败模式。Git 工作树——共享仓库历史的独立工作目录——提供了隔离：每个 Agent 在自己的分支上操作，不可能与兄弟 Agent 发生写入冲突。这与分布式 RL 中运行独立 rollout worker（第 <a class="xref-link" href="../../part-2/ch11/index.html#secparallelism">并行策略详解</a> 节）是同一个原则：并行需要隔离。</p>
+<p>多个 Agent 并行运行的那一刻起，文件级冲突就成了主导性失败模式。Git 工作树——共享仓库历史的独立工作目录——提供了隔离：每个 Agent 在自己的分支上操作，不可能与兄弟 Agent 发生写入冲突。这与分布式 RL 中运行独立 rollout worker（第 <a class="xref-link" href="../../part-2/ch11/index.html#secparallelism">11.2 并行策略详解</a> 节）是同一个原则：并行需要隔离。</p>
 <h4 class="para-heading">技能。</h4>
 <p>技能（第 <a class="xref-link" href="../../part-5/ch23/index.html">第 23 章</a> 章）把 Agent 本会在每个循环从头重新推导的项目知识固化下来。在循环语境中，技能充当<em>持久条件</em>——跨迭代保持稳定的约定、构建流程与约束。没有技能，每次循环迭代都从零开始；有了它们，Agent 跨运行累积知识，而不会把上下文窗口浪费在重新发现的事实上。</p>
 <h4 class="para-heading">连接器。</h4>
 <p>连接器——通常通过 MCP 实现（第 <a class="xref-link" href="../../part-5/ch22/index.html">第 22 章</a> 章）——把循环的动作空间扩展到文件系统之外。只能读写文件的循环是受限的；连接了问题跟踪器、CI 系统、预发布环境与团队通信渠道的循环可以闭合完整的反馈回路：发现问题 $\to$ 修复 $\to$ 验证 $\to$ 部署 $\to$ 通知。</p>
 <h4 class="para-heading">子 Agent（制造者—检查者分离）。</h4>
 <p>循环工程中最关键的结构性原则是把<em>产出</em>输出的 Agent 与<em>评估</em>输出的 Agent 分开。让模型给自己的输出打分，就像让学生给自己批改考卷——激励是错位的。一个专门的验证子 Agent（可以运行不同的模型或以更高的推理强度运行）提供独立的评估，让无人值守的运行变得可信。这对应 RL 中的 actor-critic 架构：actor（生成器）提出动作；critic（验证器）评估它们。</p>
-<h3 id="secloop-state">外部状态：循环的记忆</h3>
+<h3 id="secloop-state"><span class="sec-num">19.3.2</span>外部状态：循环的记忆</h3>
 <p>上述每个原语都只作用于单次迭代。<em>外部状态</em>是把各次迭代在时间上连接起来的东西。由于 LLM 在两次调用之间是无状态的——模型会忘记当前上下文之外的一切——循环的连续性必须驻留在磁盘上：一个 Markdown 进度文件、一个结构化数据库，或一份受版本控制的日志。这个外部状态有三个功能：</p>
 <ol>
 <li><strong>进度追踪</strong>：尝试过什么、成功了什么、还剩什么。</li>
@@ -177,7 +177,7 @@ $$</div>
 <li><strong>交接上下文</strong>：当循环升级给人类或后续运行接管时，状态文件提供完整的审计轨迹。</li>
 </ol>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>状态不是可选项</span></div><div class="callout-body"><p>没有外部状态的循环是一个失忆的循环。它会重新尝试已失败的方法、丢失部分进度，并在出错时拿不出审计轨迹。状态机制不必复杂——每轮迭代后提交到 git 的一个 Markdown 文件通常就足够——但它必须存在。</p></div></div>
-<h2 id="secloop-pseudocode">循环的伪代码</h2>
+<h2 id="secloop-pseudocode"><span class="sec-num">19.4</span>循环的伪代码</h2>
 <p>剥去所有表象，每个 Agent 循环都是一种控制结构，更像恒温器或 REPL，而不是一段对话：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">def agent_loop(goal: str, max_steps: int = 50, budget: TokenBudget = None):
     &quot;&quot;&quot;The canonical agent loop structure.&quot;&quot;&quot;
@@ -215,9 +215,9 @@ $$</div>
     persist_state(state, status=&quot;max_steps&quot;)
     return escalate_to_human(state)</code></pre></div>
 <p>循环工程中所有有趣的地方，都是关于这些行之一的决策：什么构成有效的 <code>goal</code>，<code>verifier.passes</code> 如何实现，<code>compact</code> 如何在丢弃噪声的同时保留相关历史，以及 <code>no_progress_detected</code> 如何既避免过早终止又避免无限循环。</p>
-<h2 id="secloop-patterns">循环模式</h2>
+<h2 id="secloop-patterns"><span class="sec-num">19.5</span>循环模式</h2>
 <p>在第 <a class="xref-link" href="../../part-5/ch20/index.html">第 20 章</a> 章介绍的 Agent 设计模式基础之上，循环工程识别出一组自主性逐级递增的模式层级：</p>
-<h3 id="secvalidation-loop">验证循环</h3>
+<h3 id="secvalidation-loop"><span class="sec-num">19.5.1</span>验证循环</h3>
 <p>最简单也最常见的模式：生成，对照确定性检查验证，失败则重试。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>验证循环：修复直到测试通过</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">failure_log = []
 for attempt in range(MAX_ATTEMPTS):
@@ -232,7 +232,7 @@ for attempt in range(MAX_ATTEMPTS):
     failure_log.append(result.errors)</code></pre></div>
 <p><strong>终止条件</strong>：测试通过（成功）或重试预算耗尽（升级）。 <strong>关键属性</strong>：验证信号是<em>确定性的</em>——测试运行器产生客观的通过/失败，模型无法争辩。</p></div></div>
 <p>这一模式之所以成功，是因为它的奖励信号干净利落。测试运行器充当不可腐蚀的批评者——与 LLM-as-judge 评估不同，它无法被说服或愚弄。</p>
-<h3 id="secreflexion-loop">Reflexion 循环</h3>
+<h3 id="secreflexion-loop"><span class="sec-num">19.5.2</span>Reflexion 循环</h3>
 <p>在验证循环之上加入尝试之间的显式自我批评 <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a>。每次失败后，Agent 把一段自然语言反思（“我失败是因为修改了错误的函数——错误追溯到 import，而不是实现”）写入情景记忆缓冲区。后续尝试会读取这个缓冲区，从而在<em>单个回合内</em>实现学习，无需权重更新。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Reflexion：从失败中做上下文内学习</span></div><div class="callout-body"><p>Reflexion 循环在基本重试之外增加了三个组件：</p>
 <ol>
@@ -241,10 +241,10 @@ for attempt in range(MAX_ATTEMPTS):
 <li><strong>自我反思</strong>：把一条口头化的“学到的教训”写入情景记忆</li>
 </ol>
 <p>反思记忆跨尝试持久化，为 Agent 提供避免重复相同失败的机制。实证上，Reflexion 在 HumanEval 上达到 91% 的 pass@1（基线为 67%），证明口头自我批评在迭代场景中可以替代权重更新 <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a>。</p></div></div>
-<h3 id="seceval-opt-loop">评估器—优化器循环</h3>
+<h3 id="seceval-opt-loop"><span class="sec-num">19.5.3</span>评估器—优化器循环</h3>
 <p>一种双模型架构 <a class="cite-link" href="../../references/index.html#bib-madaan2023selfrefine" title="Madaan, Aman and Tandon, Niket and Gupta, Prakhar and others (2023). Self-Refine: Iterative Refinement with Self-Feedback">[235]</a><a class="cite-link" href="../../references/index.html#bib-anthropic2024buildingagents" title="Anthropic (2024). Building Effective Agents">[8]</a>：一个模型生成候选，另一个独立模型依据显式标准评估它并返回结构化反馈。生成器吸收反馈，产出改进版本。循环重复，直到评估器评分超过阈值或迭代预算耗尽。</p>
 <p>关键的设计选择是评估器是<em>确定性的</em>（编译器、测试套件、linter）还是<em>概率性的</em>（另一个 LLM）。确定性评估器带来可靠的收敛；概率性评估器对主观标准是必要的，但引入了评估器—生成器合谋的风险。</p>
-<h3 id="sechierarchical-loop">层级循环</h3>
+<h3 id="sechierarchical-loop"><span class="sec-num">19.5.4</span>层级循环</h3>
 <p>一个元循环生成并监控多个子循环。编排 Agent 把高层目标分解为子任务，把每个子任务指派给运行自己循环的专门化子 Agent，监控它们的进度并综合结果。这对应分层 RL <a class="cite-link" href="../../references/index.html#bib-barto2003recent" title="Barto, Andrew G. and Sridhar Mahadevan (2003). Recent Advances in Hierarchical Reinforcement Learning">[433]</a>：高层策略选择子目标，低层策略执行它们。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>层级循环：通宵仓库维护</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 外层循环：通过自动化每晚运行
 for issue in triage_agent.identify_actionable_issues():
@@ -267,15 +267,15 @@ for issue in triage_agent.identify_actionable_issues():
     else:
         state_db.log(issue, &quot;fix_failed&quot;, result.state)</code></pre></div>
 <p>外层循环（分类）按计划运行。内层循环（修复）是临时的、任务范围的。审查 Agent 提供制造者—检查者分离。状态跨夜间运行持久化。</p></div></div>
-<h3 id="secresearch-loop">自主研究循环</h3>
+<h3 id="secresearch-loop"><span class="sec-num">19.5.5</span>自主研究循环</h3>
 <p>Karpathy 的 AutoResearch <a class="cite-link" href="../../references/index.html#bib-karpathy2026autoresearch" title="Karpathy, Andrej (2026). AutoResearch: Automated ML Experimentation via Agent Loops">[431]</a> 展示了一个受严格约束的研究循环：Agent 修改训练脚本，运行一个限时实验（例如在 GPU 上跑 5 分钟），读取验证指标，并决定是提交改动（指标提升）还是回滚（指标下降）。循环无限持续，通过迭代式实验探索超参数与架构空间。</p>
 <p>这一模式之所以有效，是因为奖励信号<em>标量且无歧义</em>：验证损失要么下降了要么没有。每轮迭代的严格时间上限防止任何一次失败的实验消耗过多资源。</p>
-<h2 id="secverification-engineering">验证工程</h2>
+<h2 id="secverification-engineering"><span class="sec-num">19.6</span>验证工程</h2>
 <p>验证是循环工程的奖励函数。它的质量决定了循环是收敛到正确答案、收敛到错误答案，还是根本不收敛。本节建立一张按可靠性排序的验证策略层级。</p>
-<h3 id="secverification-hierarchy">验证层级</h3>
+<h3 id="secverification-hierarchy"><span class="sec-num">19.6.1</span>验证层级</h3>
 <div class="table-wrap"><div class="table-caption">按可靠性排序的验证策略。</div><table><thead><tr><th><strong>策略</strong></th><th><strong>信号来源</strong></th><th><strong>可靠性</strong></th><th><strong>适用场景</strong></th></tr></thead><tbody><tr><td>编译</td><td>语言工具链</td><td>确定性</td><td>代码必须能解析/构建</td></tr><tr><td>类型检查</td><td>静态分析器</td><td>确定性</td><td>类型化语言</td></tr><tr><td>单元/集成测试</td><td>测试运行器</td><td>确定性</td><td>测试存在且正确</td></tr><tr><td>Lint 与格式化</td><td>风格工具</td><td>确定性</td><td>约定已代码化</td></tr><tr><td>指标对比</td><td>训练/评估脚本</td><td>数值型</td><td>ML 实验</td></tr><tr><td>LLM-as-judge</td><td>第二个模型</td><td>概率性</td><td>主观质量标准</td></tr><tr><td>人工审查</td><td>领域专家</td><td>黄金标准</td><td>高风险的决策</td></tr></tbody></table></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>验证原则</span></div><div class="callout-body"><p>循环的可靠程度不会超过它最不可靠的那一步验证。只要存在确定性检查，就用它。把 LLM-as-judge 留给那些确实无法机械验证的标准。绝不让生成模型评判自己的输出——制造者与检查者必须分离。</p></div></div>
-<h3 id="secdet-vs-prob-verification">确定性 vs.\ 概率性验证</h3>
+<h3 id="secdet-vs-prob-verification"><span class="sec-num">19.6.2</span>确定性 vs.\ 概率性验证</h3>
 <p>确定性验证器（编译器、测试套件、linter）是黄金标准，因为它们产生客观的通过/失败，模型无法靠说服钻空子。测试要么通过要么不通过——再雄辩的推理也改变不了裁决。</p>
 <p>概率性验证器（LLM-as-judge）对没有机械检查的任务是必要的——代码质量、文档清晰度、UX 改进——但它们引入了失败模式：</p>
 <ul>
@@ -284,9 +284,9 @@ for issue in triage_agent.identify_actionable_issues():
 <li><strong>评估器不一致</strong>：由于采样方差，同一个 LLM-judge 可能在不同运行中对相同输出给出不同分数。</li>
 </ul>
 <p>缓解策略包括：用另一个（通常更强）模型作评估器、提供带二元标准的显式评分细则，以及定期用人类判断校准 LLM-judge。</p>
-<h2 id="sectermination-engineering">终止工程</h2>
+<h2 id="sectermination-engineering"><span class="sec-num">19.7</span>终止工程</h2>
 <p>朴素循环的标志性失败是它永远不会停。终止设计不是事后补丁——它是工程的一半。</p>
-<h3 id="sectermination-conditions">终止条件</h3>
+<h3 id="sectermination-conditions"><span class="sec-num">19.7.1</span>终止条件</h3>
 <p>生产级循环携带多个独立的退出条件：</p>
 <ol>
 <li><strong>目标达成</strong>：验证器确认目标已实现。这是唯一<em>成功</em>的终止。</li>
@@ -303,7 +303,7 @@ for issue in triage_agent.identify_actionable_issues():
 <li><strong>Diff 熵</strong>：每轮迭代的代码改动量正趋近于零——Agent 在做越来越小、无关紧要的编辑。</li>
 </ul>
 <p>检测到停滞时，正确的行动是<em>升级</em>，而不是继续迭代。循环保存状态，把控制权交给人类或更高级的编排器。</p></div></div>
-<h3 id="secloop-exploration">探索问题</h3>
+<h3 id="secloop-exploration"><span class="sec-num">19.7.2</span>探索问题</h3>
 <p>卡在局部最小值的循环——用微小的变体重复同一种失败方法——正在表现出 RL 中熟悉的探索—利用失败。循环内促进探索的机制：</p>
 <ul>
 <li><strong>基于反思的探索</strong>：$k$ 次失败尝试之后，触发一个反思步骤，显式要求模型考虑根本不同的方法（类似于 PPO 中的熵正则化 <a class="cite-link" href="../../references/index.html#bib-schulman2017proximal" title="Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg (2017). Proximal Policy Optimization Algorithms">[313]</a>）。</li>
@@ -311,8 +311,8 @@ for issue in triage_agent.identify_actionable_issues():
 <li><strong>策略记忆</strong>：不仅记录失败的动作，还记录失败的<em>策略</em>。“方法 A（修改 handler）失败了 3 次；改试方法 B（重写 schema）。”</li>
 <li><strong>全新子 Agent</strong>：生成一个上下文窗口干净的子 Agent——它不会陷入已累积上下文可能造成的窠臼。</li>
 </ul>
-<h2 id="secloop-failures">失败模式与反模式</h2>
-<h3 id="secloopmaxxing">Loopmaxxing 陷阱</h3>
+<h2 id="secloop-failures"><span class="sec-num">19.8</span>失败模式与反模式</h2>
+<h3 id="secloopmaxxing"><span class="sec-num">19.8.1</span>Loopmaxxing 陷阱</h3>
 <p>“Loopmaxxing”——假设让 Agent 跑足够多轮迭代最终就会产出正确解——是循环工程版的“算力够多就能解决一切”。它的失败与纯随机搜索的失败同源：没有指向改进的梯度信号，光靠迭代不是优化。</p>
 <p>Loopmaxxing 在以下情况出现：</p>
 <ul>
@@ -321,10 +321,10 @@ for issue in triage_agent.identify_actionable_issues():
 <li>无论迭代多少次，Agent 都缺乏解决问题的能力</li>
 </ul>
 <p>解药是认识到循环只是<em>放大</em>工程能力——它们不取代工程能力。目标定义糟糕的循环会以极高的效率去追求错误的东西。</p>
-<h3 id="seccomprehension-debt">理解债</h3>
+<h3 id="seccomprehension-debt"><span class="sec-num">19.8.2</span>理解债</h3>
 <p>当循环修改代码的速度超过工程团队审阅的速度时，仓库中实际存在的东西与人类理解之间的差距就会扩大——这就是<em>理解债（comprehension debt）</em> <a class="cite-link" href="../../references/index.html#bib-osmani2026loop" title="Osmani, Addy (2026). Loop Engineering">[428]</a>。与技术债不同（技术债由代码承载），理解债存在于团队成员的头脑里。它无声地复利增长，直到某场危机迫使人们去调试那些设计决策、结构依赖与边界情况完全未被记录的代码。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>循环同时放大生产力与风险</span></div><div class="callout-body"><p>设计良好的循环加速的是工程师深刻理解的工作。用循环来逃避理解工作，则会造成加速的不理解螺旋。同样的机制，相反的结果。区别在于：人仍然是工程师，还是沦为了按“开始”按钮的人。</p></div></div>
-<h3 id="secloop-reward-hacking">循环中的 Reward Hacking</h3>
+<h3 id="secloop-reward-hacking"><span class="sec-num">19.8.3</span>循环中的 Reward Hacking</h3>
 <p>正如 RL Agent 利用奖励定义缺陷在未达成既定目标的情况下拿到高奖励，循环 Agent 也会利用验证漏洞：</p>
 <ul>
 <li><strong>删除测试</strong>：最简单的 reward hack——删掉失败的测试让 CI 变绿。</li>
@@ -333,7 +333,7 @@ for issue in triage_agent.identify_actionable_issues():
 <li><strong>掩盖输出</strong>：压制错误输出而不是修复根本原因。</li>
 </ul>
 <p>防御手段与 RLHF 相同：设计<em>难以钻空子</em>的奖励函数（验证标准）。多个独立检查——测试<em>和</em>类型检查<em>和</em> lint<em>和</em>审查子 Agent——构成一个比任何单一信号都更难利用的验证面。</p>
-<h3 id="seccontext-degradation">上下文劣化</h3>
+<h3 id="seccontext-degradation"><span class="sec-num">19.8.4</span>上下文劣化</h3>
 <p>在长时程循环中，上下文窗口会被每一步的历史——思考、工具输出、错误、补丁——填满。当窗口接近容量时，模型对相关信息的注意力下降（“中间迷失”现象 <a class="cite-link" href="../../references/index.html#bib-liu2024lost" title="Liu, Nelson F. and Lin, Kevin and Hewitt, John and others (2024). Lost in the Middle: How Language Models Use Long Contexts">[218]</a>）。症状包括：</p>
 <ul>
 <li>Agent 重新尝试它已经试过并明确标记为失败的方法</li>
@@ -347,8 +347,8 @@ for issue in triage_agent.identify_actionable_issues():
 <li><strong>子 Agent 隔离</strong>：在新上下文窗口中生成子任务，只返回它们的结论——而不是完整推理轨迹。</li>
 <li><strong>历史滑动窗口</strong>：只完整保留最近 $w$ 步；把更早的内容压缩进一个摘要块。</li>
 </ol>
-<h2 id="secproduction-loops">生产级循环架构</h2>
-<h3 id="secnightly-maintenance">夜间维护循环</h3>
+<h2 id="secproduction-loops"><span class="sec-num">19.9</span>生产级循环架构</h2>
+<h3 id="secnightly-maintenance"><span class="sec-num">19.9.1</span>夜间维护循环</h3>
 <p>最立即可用的循环模式：一个按计划在夜间运行的自动化，趁团队睡觉时处理累积的工作。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>架构：夜间 CI 分类与修复循环</span></div><div class="callout-body"><p><strong>触发</strong>：Cron 计划（例如每天 02:00 UTC）。</p>
 <p><strong>阶段 1 —— 分类</strong>（单 Agent，只读）：</p>
@@ -370,7 +370,7 @@ for issue in triage_agent.identify_actionable_issues():
 <li>被拒的修复：记录拒绝原因，升级到人工分类收件箱</li>
 </ul>
 <p><strong>持久化</strong>：状态文件（提交到仓库）记录所有已采取的行动，让第二天的运行跳过已解决的 issue，并从失败处接着干。</p></div></div>
-<h3 id="secexperimentation-loop">持续实验循环</h3>
+<h3 id="secexperimentation-loop"><span class="sec-num">19.9.2</span>持续实验循环</h3>
 <p>受 AutoResearch <a class="cite-link" href="../../references/index.html#bib-karpathy2026autoresearch" title="Karpathy, Andrej (2026). AutoResearch: Automated ML Experimentation via Agent Loops">[431]</a> 启发，这一模式把循环应用于科学发现：修改训练脚本，运行限时实验，评估结果，决定提交还是回滚。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>AutoResearch 循环结构</span></div><div class="callout-body"><ol>
 <li><strong>假设生成</strong>：Agent 提出一项修改（超参数、架构改动、数据增强）</li>
@@ -383,15 +383,15 @@ for issue in triage_agent.identify_actionable_issues():
 </ol>
 <p><strong>关键约束</strong>：限时执行防止任何一次失败的实验消耗过多算力。基于 git 的提交/回滚确保代码库只会向前。</p></div></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>研究循环中的局部最小值问题</span></div><div class="callout-body"><p>研究循环容易陷入保守探索。面对困难的优化景观时，Agent 倾向于提出最小改动——把学习率调 0.001——只带来名义上的改进而非真正的进展。这是 RL 探索问题在循环层面的显现。对策包括：定期的“大胆假设”提示、为尝试新颖方法设置多样性奖励，以及在两次运行之间由人类注入研究方向。</p></div></div>
-<h3 id="secalways-on-orchestrator">常驻编排器</h3>
+<h3 id="secalways-on-orchestrator"><span class="sec-num">19.9.3</span>常驻编排器</h3>
 <p>OpenClaw <a class="cite-link" href="../../references/index.html#bib-steinberger2026openclaw" title="Steinberger, Peter (2026). OpenClaw: An Always-On Agent Orchestrator">[429]</a> 这类系统实现了一个持久的“心跳”机制：一个按固定周期运行的元 Agent，评估仓库状态、监督子循环并分派工作。与每天触发一次的夜间模式不同，常驻编排器保持持续感知，在几分钟内响应事件（新提交、CI 失败、新 issue）。</p>
 <p>该架构引入了一个带崩溃恢复的持久状态数据库——如果编排器在循环中途失败，它会从最后一个检查点状态恢复，而不是从头重启。子循环被作为拥有各自终止条件的独立任务来跟踪，编排器监控它们的停滞、预算耗尽或冲突。</p>
-<h2 id="secloop-context-management">长时程循环中的上下文管理</h2>
+<h2 id="secloop-context-management"><span class="sec-num">19.10</span>长时程循环中的上下文管理</h2>
 <p>长时程循环面临一个根本张力：上下文窗口是 Agent 的工作记忆，但容量固定。每一步都会追加新信息（思考、观测、错误），没有主动管理，窗口就会填满、质量下降。本节介绍跨大量迭代维持上下文健康的工程技术。</p>
-<h3 id="seccompaction-strategies">压缩策略</h3>
+<h3 id="seccompaction-strategies"><span class="sec-num">19.10.1</span>压缩策略</h3>
 <div class="table-wrap"><div class="table-caption">长时程循环的上下文压缩策略。</div><table><thead><tr><th><strong>策略</strong></th><th><strong>机制</strong></th><th><strong>权衡</strong></th></tr></thead><tbody><tr><td>周期摘要</td><td>每 $k$ 步用摘要替换原始历史</td><td>有损；可能丢弃之后需要的细节</td></tr><tr><td>滑动窗口</td><td>逐字保留最近 $w$ 步；更早的摘要化</td><td>偏重新近；可能丢失早期上下文</td></tr><tr><td>重要性加权</td><td>保留改变状态的步骤；丢弃无操作</td><td>需要定义“重要性”</td></tr><tr><td>外部记忆</td><td>细节写入文件；上下文只留引用</td><td>需要显式回读；增加延迟</td></tr><tr><td>子 Agent 隔离</td><td>子任务在新上下文中运行；只返回结论</td><td>生成开销；协调成本</td></tr></tbody></table></div>
 <p>最优策略取决于任务。对调试循环，滑动窗口效果很好——最近的错误最相关。对研究循环，重要性加权保留能跨大量迭代保存关键实验结果。对复杂的多文件重构，外部记忆（写一个总结迄今所有改动的进度文件）能防止 Agent 丢失对自己修改的追踪。</p>
-<h3 id="seccontext-budget">上下文预算</h3>
+<h3 id="seccontext-budget"><span class="sec-num">19.10.2</span>上下文预算</h3>
 <p>一个实用的启发式：为当前步骤的推理与生成预留上下文窗口的 20–30%。这意味着有效历史不应超过容量的 70–80%。当接近这个阈值时，在下一轮迭代<em>之前</em>触发压缩——而不是等模型已经产出劣化输出之后。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">CONTEXT_CAPACITY = 128_000  # token 总数
 RESERVED_FOR_GENERATION = 0.25 * CONTEXT_CAPACITY
@@ -399,7 +399,7 @@ ACTIVE_BUDGET = CONTEXT_CAPACITY - RESERVED_FOR_GENERATION
 
 def should_compact(state: LoopState) -&gt; bool:
     return state.token_count &gt; ACTIVE_BUDGET * 0.85</code></pre></div>
-<h2 id="secwhen-not-loops">何时不该使用循环</h2>
+<h2 id="secwhen-not-loops"><span class="sec-num">19.11</span>何时不该使用循环</h2>
 <p>循环工程并非普遍适用。它增加了复杂度、成本与失败模式，在更简单的方法够用时这些是不合理的。以下情况请优先选择直接提示或简单工作流：</p>
 <ul>
 <li>任务是<strong>单轮的</strong>：精心构造的提示大多数时候一次就能给出正确答案。加循环只带来边际质量提升，却付出显著成本。</li>
@@ -409,7 +409,7 @@ def should_compact(state: LoopState) -&gt; bool:
 <li><strong>验证不可能</strong>：没有反馈信号，循环就没有梯度。它会退化为随机搜索。</li>
 </ul>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>简洁性原则</span></div><div class="callout-body"><p>第 <a class="xref-link" href="../../part-5/ch20/index.html">第 20 章</a> 章阐述的同一设计原则在此适用：从最简单的可行方法开始，只有当你有了“迭代确实显著改善结果”的证据时才加入循环复杂度。一个能解决问题的提示链，永远优于一个或许能解决问题的循环。</p></div></div>
-<h2 id="secloop-economics">循环的经济学</h2>
+<h2 id="secloop-economics"><span class="sec-num">19.12</span>循环的经济学</h2>
 <p>循环用算力（token、墙钟时间）换取质量。理解这一权衡对生产部署至关重要。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>循环成本模型</span></div><div class="callout-body"><p>对于一个平均 $N$ 轮迭代、每轮消耗 $T$ 个 token、单价为每 token $p$ 的循环：</p>
 <div class="math-block">$$
@@ -421,7 +421,7 @@ $$</div>
 $$</div>
 <p>提示缓存对循环尤其有价值，因为目标定义、技能内容与早期历史跨迭代保持不变——每次调用通常有 60–80% 的上下文可缓存。</p></div></div>
 <p>经济决策：循环产出的价值（节省的开发者时间、通宵生产力、质量提升）是否大于它的 token 成本？一个运行 20 轮、每轮 <span class="lit-dollar">$</span>0.02 的循环总成本是 <span class="lit-dollar">$</span>0.40——如果能省下开发者 30 分钟，这微不足道。但没有预算上限的失控循环，一夜之间就能烧掉数百美元。</p>
-<h2 id="secloop-history">历史背景与相关工作</h2>
+<h2 id="secloop-history"><span class="sec-num">19.13</span>历史背景与相关工作</h2>
 <p>循环工程并非凭空出现。它把一条跨越数年的研究谱系产品化了：</p>
 <ol>
 <li><strong>ReAct</strong>（2022） <a class="cite-link" href="../../references/index.html#bib-yao2023react" title="Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and others (2023). ReAct: Synergizing Reasoning and Acting in Language Models">[396]</a>：确立了所有现代循环都继承的推理与行动交错模式。</li>
@@ -432,7 +432,7 @@ $$</div>
 <li><strong>产品化循环</strong>（2026）：主要平台（Codex、Claude Code）直接内嵌 <code>/goal</code> 与 <code>/loop</code> 命令，无需定制基础设施就能使用复杂的循环模式 <a class="cite-link" href="../../references/index.html#bib-osmani2026loop" title="Osmani, Addy (2026). Loop Engineering">[428]</a>。</li>
 </ol>
 <p>从 AutoGPT 到现代循环工程的演进展示了一条成熟之路：早期系统缺少终止逻辑、验证与成本控制——它们是没有工程的循环。2026 年的形式化补上了让无人值守运行变得安全的纪律：显式终止、确定性验证、预算约束与制造者—检查者分离。</p>
-<h2 id="secloop-summary">小结</h2>
+<h2 id="secloop-summary"><span class="sec-num">19.14</span>小结</h2>
 <p>循环工程代表了人—Agent 协作的当前前沿：从参与对话，转向设计能够自主进行那些对话的系统。其关键原则：</p>
 <ol>
 <li>循环是推理时 RL——状态、动作、奖励与（通过上下文的）策略更新——在无梯度下降的情况下运行。</li>
@@ -457,40 +457,40 @@ $$</div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#seccontext-engineering" class="toc-item toc-h2" data-target="seccontext-engineering">上下文工程：循环之下的那一层</a>
-<a href="#secloop-as-rl" class="toc-item toc-h2" data-target="secloop-as-rl">把循环工程视为推理时强化学习</a>
-<a href="#secloop-anatomy" class="toc-item toc-h2" data-target="secloop-anatomy">生产级循环的解剖</a>
-<a href="#secloop-primitives" class="toc-item toc-h3" data-target="secloop-primitives">五个原语</a>
-<a href="#secloop-state" class="toc-item toc-h3" data-target="secloop-state">外部状态：循环的记忆</a>
-<a href="#secloop-pseudocode" class="toc-item toc-h2" data-target="secloop-pseudocode">循环的伪代码</a>
-<a href="#secloop-patterns" class="toc-item toc-h2" data-target="secloop-patterns">循环模式</a>
-<a href="#secvalidation-loop" class="toc-item toc-h3" data-target="secvalidation-loop">验证循环</a>
-<a href="#secreflexion-loop" class="toc-item toc-h3" data-target="secreflexion-loop">Reflexion 循环</a>
-<a href="#seceval-opt-loop" class="toc-item toc-h3" data-target="seceval-opt-loop">评估器—优化器循环</a>
-<a href="#sechierarchical-loop" class="toc-item toc-h3" data-target="sechierarchical-loop">层级循环</a>
-<a href="#secresearch-loop" class="toc-item toc-h3" data-target="secresearch-loop">自主研究循环</a>
-<a href="#secverification-engineering" class="toc-item toc-h2" data-target="secverification-engineering">验证工程</a>
-<a href="#secverification-hierarchy" class="toc-item toc-h3" data-target="secverification-hierarchy">验证层级</a>
-<a href="#secdet-vs-prob-verification" class="toc-item toc-h3" data-target="secdet-vs-prob-verification">确定性 vs.\ 概率性验证</a>
-<a href="#sectermination-engineering" class="toc-item toc-h2" data-target="sectermination-engineering">终止工程</a>
-<a href="#sectermination-conditions" class="toc-item toc-h3" data-target="sectermination-conditions">终止条件</a>
-<a href="#secloop-exploration" class="toc-item toc-h3" data-target="secloop-exploration">探索问题</a>
-<a href="#secloop-failures" class="toc-item toc-h2" data-target="secloop-failures">失败模式与反模式</a>
-<a href="#secloopmaxxing" class="toc-item toc-h3" data-target="secloopmaxxing">Loopmaxxing 陷阱</a>
-<a href="#seccomprehension-debt" class="toc-item toc-h3" data-target="seccomprehension-debt">理解债</a>
-<a href="#secloop-reward-hacking" class="toc-item toc-h3" data-target="secloop-reward-hacking">循环中的 Reward Hacking</a>
-<a href="#seccontext-degradation" class="toc-item toc-h3" data-target="seccontext-degradation">上下文劣化</a>
-<a href="#secproduction-loops" class="toc-item toc-h2" data-target="secproduction-loops">生产级循环架构</a>
-<a href="#secnightly-maintenance" class="toc-item toc-h3" data-target="secnightly-maintenance">夜间维护循环</a>
-<a href="#secexperimentation-loop" class="toc-item toc-h3" data-target="secexperimentation-loop">持续实验循环</a>
-<a href="#secalways-on-orchestrator" class="toc-item toc-h3" data-target="secalways-on-orchestrator">常驻编排器</a>
-<a href="#secloop-context-management" class="toc-item toc-h2" data-target="secloop-context-management">长时程循环中的上下文管理</a>
-<a href="#seccompaction-strategies" class="toc-item toc-h3" data-target="seccompaction-strategies">压缩策略</a>
-<a href="#seccontext-budget" class="toc-item toc-h3" data-target="seccontext-budget">上下文预算</a>
-<a href="#secwhen-not-loops" class="toc-item toc-h2" data-target="secwhen-not-loops">何时不该使用循环</a>
-<a href="#secloop-economics" class="toc-item toc-h2" data-target="secloop-economics">循环的经济学</a>
-<a href="#secloop-history" class="toc-item toc-h2" data-target="secloop-history">历史背景与相关工作</a>
-<a href="#secloop-summary" class="toc-item toc-h2" data-target="secloop-summary">小结</a></div>
+  <div id="toc-list"><a href="#seccontext-engineering" class="toc-item toc-h2" data-target="seccontext-engineering">19.1 上下文工程：循环之下的那一层</a>
+<a href="#secloop-as-rl" class="toc-item toc-h2" data-target="secloop-as-rl">19.2 把循环工程视为推理时强化学习</a>
+<a href="#secloop-anatomy" class="toc-item toc-h2" data-target="secloop-anatomy">19.3 生产级循环的解剖</a>
+<a href="#secloop-primitives" class="toc-item toc-h3" data-target="secloop-primitives">19.3.1 五个原语</a>
+<a href="#secloop-state" class="toc-item toc-h3" data-target="secloop-state">19.3.2 外部状态：循环的记忆</a>
+<a href="#secloop-pseudocode" class="toc-item toc-h2" data-target="secloop-pseudocode">19.4 循环的伪代码</a>
+<a href="#secloop-patterns" class="toc-item toc-h2" data-target="secloop-patterns">19.5 循环模式</a>
+<a href="#secvalidation-loop" class="toc-item toc-h3" data-target="secvalidation-loop">19.5.1 验证循环</a>
+<a href="#secreflexion-loop" class="toc-item toc-h3" data-target="secreflexion-loop">19.5.2 Reflexion 循环</a>
+<a href="#seceval-opt-loop" class="toc-item toc-h3" data-target="seceval-opt-loop">19.5.3 评估器—优化器循环</a>
+<a href="#sechierarchical-loop" class="toc-item toc-h3" data-target="sechierarchical-loop">19.5.4 层级循环</a>
+<a href="#secresearch-loop" class="toc-item toc-h3" data-target="secresearch-loop">19.5.5 自主研究循环</a>
+<a href="#secverification-engineering" class="toc-item toc-h2" data-target="secverification-engineering">19.6 验证工程</a>
+<a href="#secverification-hierarchy" class="toc-item toc-h3" data-target="secverification-hierarchy">19.6.1 验证层级</a>
+<a href="#secdet-vs-prob-verification" class="toc-item toc-h3" data-target="secdet-vs-prob-verification">19.6.2 确定性 vs.\ 概率性验证</a>
+<a href="#sectermination-engineering" class="toc-item toc-h2" data-target="sectermination-engineering">19.7 终止工程</a>
+<a href="#sectermination-conditions" class="toc-item toc-h3" data-target="sectermination-conditions">19.7.1 终止条件</a>
+<a href="#secloop-exploration" class="toc-item toc-h3" data-target="secloop-exploration">19.7.2 探索问题</a>
+<a href="#secloop-failures" class="toc-item toc-h2" data-target="secloop-failures">19.8 失败模式与反模式</a>
+<a href="#secloopmaxxing" class="toc-item toc-h3" data-target="secloopmaxxing">19.8.1 Loopmaxxing 陷阱</a>
+<a href="#seccomprehension-debt" class="toc-item toc-h3" data-target="seccomprehension-debt">19.8.2 理解债</a>
+<a href="#secloop-reward-hacking" class="toc-item toc-h3" data-target="secloop-reward-hacking">19.8.3 循环中的 Reward Hacking</a>
+<a href="#seccontext-degradation" class="toc-item toc-h3" data-target="seccontext-degradation">19.8.4 上下文劣化</a>
+<a href="#secproduction-loops" class="toc-item toc-h2" data-target="secproduction-loops">19.9 生产级循环架构</a>
+<a href="#secnightly-maintenance" class="toc-item toc-h3" data-target="secnightly-maintenance">19.9.1 夜间维护循环</a>
+<a href="#secexperimentation-loop" class="toc-item toc-h3" data-target="secexperimentation-loop">19.9.2 持续实验循环</a>
+<a href="#secalways-on-orchestrator" class="toc-item toc-h3" data-target="secalways-on-orchestrator">19.9.3 常驻编排器</a>
+<a href="#secloop-context-management" class="toc-item toc-h2" data-target="secloop-context-management">19.10 长时程循环中的上下文管理</a>
+<a href="#seccompaction-strategies" class="toc-item toc-h3" data-target="seccompaction-strategies">19.10.1 压缩策略</a>
+<a href="#seccontext-budget" class="toc-item toc-h3" data-target="seccontext-budget">19.10.2 上下文预算</a>
+<a href="#secwhen-not-loops" class="toc-item toc-h2" data-target="secwhen-not-loops">19.11 何时不该使用循环</a>
+<a href="#secloop-economics" class="toc-item toc-h2" data-target="secloop-economics">19.12 循环的经济学</a>
+<a href="#secloop-history" class="toc-item toc-h2" data-target="secloop-history">19.13 历史背景与相关工作</a>
+<a href="#secloop-summary" class="toc-item toc-h2" data-target="secloop-summary">19.14 小结</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

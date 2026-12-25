@@ -99,7 +99,7 @@
       <h1>第 30 章 · 总结与未来方向</h1>
       <div class="doc-meta-bar"><span class="doc-meta-pill">约 10 分钟阅读</span><span class="doc-meta-pill">15 个小节</span></div>
       
-      <h2 id="summary-dup2">总结</h2>
+      <h2 id="summary-dup2"><span class="sec-num">30.1</span>总结</h2>
 <p>本书完整勾勒了从 Transformer 基础、面向对齐的强化学习，到自主智能体系统构建的全过程。跨越各章节，浮现出以下关键主题：</p>
 <ol>
 <li><strong>对齐是一个系统工程问题。</strong> 仅有一个好的损失函数并不够。生产级 RLHF 需要同时管理 4 个以上的模型、在数百块 GPU 上分布计算、处理容错，并监控奖励黑客行为。</li>
@@ -110,15 +110,15 @@
 <li><strong>评估驱动一切。</strong> 没有严格的评估——从奖励模型验证到 Agent 任务成功率，从污染检测到 LLM-as-Judge 校准——进步无法度量、回退也不可见。你所选择的基准塑造了你所构建的系统。</li>
 <li><strong>简单才能扩展。</strong> 最可靠的生产级 Agent 采用满足需求的最简单架构——优先使用 prompt chaining 与 routing，而非自主循环；优先使用单 Agent，而非多 Agent 集群。复杂度只能通过被证实的需要去赢得。</li>
 </ol>
-<h2 id="the-road-ahead-open-challenges">前路：开放挑战</h2>
-<h3 id="learning-from-interaction">从交互中学习</h3>
+<h2 id="the-road-ahead-open-challenges"><span class="sec-num">30.2</span>前路：开放挑战</h2>
+<h3 id="learning-from-interaction"><span class="sec-num">30.2.1</span>从交互中学习</h3>
 <p>当前的 RLHF 流水线 <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a> 将对齐视为一次性的训练阶段。未来则指向<strong>从部署中持续学习</strong>：Agent 能够从每一次用户交互、工具失败与环境观察中改进——同时避免灾难性遗忘（Catastrophic Forgetting） <a class="cite-link" href="../../references/index.html#bib-kirkpatrick2017overcoming" title="Kirkpatrick, James and Pascanu, Razvan and Rabinowitz, Neil and others (2017). Overcoming Catastrophic Forgetting in Neural Networks">[176]</a> 与奖励漂移。关键开放问题：</p>
 <ul>
 <li>非平稳奖励分布下的在线学习。</li>
 <li>生产环境中的安全探索 <a class="cite-link" href="../../references/index.html#bib-garcia2015comprehensive" title="García, Javier and Fernández, Fernando (2015). A Comprehensive Survey on Safe Reinforcement Learning">[101]</a>（在学习过程中避免有害动作）。</li>
 <li>在长 Agent 轨迹（数百次工具调用）上的高效信用分配。</li>
 </ul>
-<h3 id="scalable-oversight">可扩展监督</h3>
+<h3 id="scalable-oversight"><span class="sec-num">30.2.2</span>可扩展监督</h3>
 <p>当 Agent 能力越来越强时，人类监督本身成为瓶颈。当前方法（RLHF <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a>、Constitutional AI <a class="cite-link" href="../../references/index.html#bib-bai2022constitutional" title="Bai, Yuntao and Jones, Andy and Ndousse, Kamal and others (2022). Constitutional AI: Harmlessness from AI Feedback">[15]</a>）依赖人类评估模型输出——但当模型输出超出人类理解能力时会发生什么？</p>
 <ul>
 <li><strong>递归奖励建模（Recursive Reward Modeling）</strong> <a class="cite-link" href="../../references/index.html#bib-christiano2017deep" title="Christiano, Paul F. and Leike, Jan and Brown, Tom B. and Martic, Miljan and Legg, Shane and Amodei, Dario (2017). Deep Reinforcement Learning from Human Preferences">[56]</a>：用 AI 协助人类评估 AI。</li>
@@ -126,14 +126,14 @@
 <li><strong>基于过程的监督（Process-based Supervision）</strong> <a class="cite-link" href="../../references/index.html#bib-lightman2023lets" title="Lightman, Hunter and Kosaraju, Vineet and Burda, Yura and others (2023). Let’s Verify Step by Step">[208]</a>：奖励正确的推理步骤，而不仅是最终答案。</li>
 <li><strong>机制可解释性（Mechanistic Interpretability）</strong> <a class="cite-link" href="../../references/index.html#bib-olsson2022context" title="Olsson, Catherine and Elhage, Nelson and Nanda, Neel and others (2022). In-Context Learning and Induction Heads">[264]</a>：理解模型内部<em>在做什么</em>，而不仅是它输出了什么。</li>
 </ul>
-<h3 id="world-models-and-planning">世界模型与规划</h3>
+<h3 id="world-models-and-planning"><span class="sec-num">30.2.3</span>世界模型与规划</h3>
 <p>当前 Agent 是反应式的——它们一次只观察并响应一步。未来 Agent 将需要<strong>内部世界模型（World Models）</strong> <a class="cite-link" href="../../references/index.html#bib-hafner2020dream" title="Hafner, Danijar and Lillicrap, Timothy and Ba, Jimmy and Norouzi, Mohammad (2020). Dream to Control: Learning Behaviors by Latent Imagination">[123]</a> 以支持前瞻式规划：</p>
 <ul>
 <li>在执行动作之前预测其后果。</li>
 <li>对可能动作序列进行树搜索（类似 AlphaGo <a class="cite-link" href="../../references/index.html#bib-silver2016mastering" title="Silver, David and Huang, Aja and Maddison, Chris J. and others (2016). Mastering the Game of Go with Deep Neural Networks and Tree Search">[324]</a> 与 MuZero <a class="cite-link" href="../../references/index.html#bib-schrittwieser2020mastering" title="Schrittwieser, Julian and Antonoglou, Ioannis and Hubert, Thomas and others (2020). Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model">[310]</a>，但面向开放任务）。</li>
 <li>从交互轨迹中学习环境的状态转移。</li>
 </ul>
-<h3 id="multi-agent-ecosystems">多智能体生态</h3>
+<h3 id="multi-agent-ecosystems"><span class="sec-num">30.2.4</span>多智能体生态</h3>
 <p>A2A 协议 <a class="cite-link" href="../../references/index.html#bib-google-a2a-2025" title="Google (2025). Agent2Agent (A2A) Protocol">[107]</a> 与多智能体框架预示着这样一种未来：成百上千的专用 Agent 协作、协商并相互委派——形成所谓的“智能体经济（Economy of Agents）” <a class="cite-link" href="../../references/index.html#bib-nisan2007algorithmic" title="Nisan, Noam and Roughgarden, Tim and Tardos, Éva and Vazirani, Vijay V. (2007). Algorithmic Game Theory">[259]</a>。开放挑战包括：</p>
 <ul>
 <li>服务于不同委托方的 Agent 之间的信任与验证。</li>
@@ -141,7 +141,7 @@
 <li>资源分配（算力、工具访问、优先级）的市场机制。</li>
 <li>治理：当一条由 10 个 Agent 组成的链路产生有害结果时，由谁负责？ <a class="cite-link" href="../../references/index.html#bib-amodei2016concrete" title="Amodei, Dario and Olah, Chris and Steinhardt, Jacob and Christiano, Paul and Schulman, John and Mané, Dan (2016). Concrete Problems in AI Safety">[5]</a></li>
 </ul>
-<h3 id="agent-security-and-trust">智能体安全与信任</h3>
+<h3 id="agent-security-and-trust"><span class="sec-num">30.2.5</span>智能体安全与信任</h3>
 <p>自主 Agent 继承了其底层 LLM 的全部安全漏洞，再加上工具访问、多智能体委派与持久化记忆所带来的新攻击面（第 19–21 章）。关键的未解问题：</p>
 <ul>
 <li><strong>规模化的 Prompt 注入</strong> <a class="cite-link" href="../../references/index.html#bib-greshake2023indirect" title="Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario (2023). Not What You’ve Signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection">[113]</a>：随着 Agent 消费不可信内容（网页、邮件、API 响应），间接 prompt 注入成为系统性问题。目前尚无稳健的防御手段。</li>
@@ -150,7 +150,7 @@
 <li><strong>审计与归因</strong>：当 Agent 链跨越多个组织（通过 A2A <a class="cite-link" href="../../references/index.html#bib-google-a2a-2025" title="Google (2025). Agent2Agent (A2A) Protocol">[107]</a>）时，追溯<em>谁</em>授权了<em>什么</em>动作在架构上仍未解决。</li>
 <li><strong>信任校准</strong>：Agent 必须学会何时<em>不要</em>信任——工具响应是否真实、其他 Agent 的声明是否经过验证。</li>
 </ul>
-<h3 id="evaluation-beyond-benchmarks">超越基准的评估</h3>
+<h3 id="evaluation-beyond-benchmarks"><span class="sec-num">30.2.6</span>超越基准的评估</h3>
 <p>第 14 章揭示了基准塑造了我们所构建的系统——然而当前评估仍存在关键缺口：</p>
 <ul>
 <li><strong>真实部署指标</strong>：SWE-bench <a class="cite-link" href="../../references/index.html#bib-jimenez2024swebench" title="Jimenez, Carlos E. and Yang, John and Wettig, Alexander and others (2024). SWE-bench: Can Language Models Resolve Real-World GitHub Issues?">[160]</a> 与 GAIA <a class="cite-link" href="../../references/index.html#bib-mialon2023gaia" title="Mialon, Grégoire and Fourrier, Clémentine and Swift, Craig and Wolf, Thomas and LeCun, Yann and Scialom, Thomas (2024). GAIA: A Benchmark for General AI Assistants">[244]</a> 等基准衡量的是孤立任务；而生产 Agent 面对的是模糊目标、变动的需求与多轮恢复。</li>
@@ -158,7 +158,7 @@
 <li><strong>成本—质量前沿</strong>：两个 Agent 可能取得相同准确率，但其中一个的 token 成本高出 10$\times$。评估必须开始关注成本。</li>
 <li><strong>分布漂移下的安全性</strong>：在测试中安全的 Agent 在新输入下可能行为不安全。智能体规模上的对抗评估 <a class="cite-link" href="../../references/index.html#bib-perez2022red" title="Perez, Ethan and Huang, Saffron and Song, Francis and others (2022). Red Teaming Language Models with Language Models">[280]</a> 与红队测试仍不成熟。</li>
 </ul>
-<h3 id="efficiency-and-accessibility">效率与可获得性</h3>
+<h3 id="efficiency-and-accessibility"><span class="sec-num">30.2.7</span>效率与可获得性</h3>
 <p>对 70B 模型做 RLHF 训练成本在 <span class="lit-dollar">$</span>10K–<span class="lit-dollar">$</span>100K。运行一个自主 Agent 在每个复杂任务上的成本是 <span class="lit-dollar">$</span>1–<span class="lit-dollar">$</span>50。要让智能体 AI 产生广泛影响，需要：</p>
 <ul>
 <li>将智能体能力从大模型蒸馏到小模型 <a class="cite-link" href="../../references/index.html#bib-hinton2015distilling" title="Hinton, Geoffrey and Vinyals, Oriol and Dean, Jeff (2015). Distilling the Knowledge in a Neural Network">[132]</a><a class="cite-link" href="../../references/index.html#bib-kim2024distillation" title="Kim, Seungone and Jang, Se June and others (2023). Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes">[174]</a>。</li>
@@ -166,8 +166,8 @@
 <li>无需云端往返即可运行的端侧 Agent。</li>
 <li>在智能体任务上达到闭源质量的开放权重模型 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a>。</li>
 </ul>
-<h2 id="further-reading">延伸阅读</h2>
-<h3 id="foundational-papers">基础论文</h3>
+<h2 id="further-reading"><span class="sec-num">30.3</span>延伸阅读</h2>
+<h3 id="foundational-papers"><span class="sec-num">30.3.1</span>基础论文</h3>
 <ul>
 <li><strong>Attention Is All You Need</strong> <a class="cite-link" href="../../references/index.html#bib-vaswani2017attention" title="Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others (2017). Attention Is All You Need">[347]</a> — Transformer 架构。</li>
 <li><strong>RLHF / InstructGPT</strong> <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a> — 首个大规模 RLHF 部署。</li>
@@ -178,14 +178,14 @@
 <li><strong>Toolformer</strong> <a class="cite-link" href="../../references/index.html#bib-schick2023toolformer" title="Schick, Timo and Dwivedi-Yu, Jane and Dessì, Roberto and others (2023). Toolformer: Language Models Can Teach Themselves to Use Tools">[309]</a> — 教 LLM 学会使用工具。</li>
 <li><strong>RAG</strong> <a class="cite-link" href="../../references/index.html#bib-lewis2020retrieval" title="Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and others (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks">[201]</a> — 检索增强生成（Retrieval-Augmented Generation）。</li>
 </ul>
-<h3 id="systems-and-scaling">系统与扩展</h3>
+<h3 id="systems-and-scaling"><span class="sec-num">30.3.2</span>系统与扩展</h3>
 <ul>
 <li><strong>Megatron-LM</strong> <a class="cite-link" href="../../references/index.html#bib-shoeybi2019megatron" title="Shoeybi, Mohammad and Patwary, Mostofa and Puri, Raul and LeGresley, Patrick and Casper, Jared and Catanzaro, Bryan (2019). Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism">[321]</a> — 张量并行与流水线并行。</li>
 <li><strong>DeepSpeed ZeRO</strong> <a class="cite-link" href="../../references/index.html#bib-rajbhandari2020zero" title="Rajbhandari, Samyam and Rasley, Jeff and Rber, Olatunji and He, Yuxiong (2020). ZeRO: Memory Optimizations Toward Training Trillion Parameter Models">[298]</a> — 显存高效的分布式训练。</li>
 <li><strong>vLLM</strong> <a class="cite-link" href="../../references/index.html#bib-kwon2023efficient" title="Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and others (2023). Efficient Memory Management for Large Language Model Serving with PagedAttention">[186]</a> — 为高效 LLM 服务而生的 PagedAttention。</li>
 <li><strong>FlashAttention</strong> <a class="cite-link" href="../../references/index.html#bib-dao2022flashattention" title="Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and Rudra, Atri and Ré, Christopher (2022). FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness">[63]</a> — IO 感知的精确 attention。</li>
 </ul>
-<h3 id="agentic-ai">智能体 AI</h3>
+<h3 id="agentic-ai"><span class="sec-num">30.3.3</span>智能体 AI</h3>
 <ul>
 <li><strong>Building Effective Agents</strong> <a class="cite-link" href="../../references/index.html#bib-anthropic2024buildingagents" title="Anthropic (2024). Building Effective Agents">[8]</a> — 设计模式与原则。</li>
 <li><strong>Voyager</strong> <a class="cite-link" href="../../references/index.html#bib-wang2023voyager" title="Wang, Guanzhi and Xie, Yuqi and Jiang, Yunfan and others (2023). Voyager: An Open-Ended Embodied Agent with Large Language Models">[352]</a> — Minecraft 中带有技能库的开放式 Agent。</li>
@@ -196,14 +196,14 @@
 <li><strong>Model Context Protocol</strong> <a class="cite-link" href="../../references/index.html#bib-anthropic-mcp-2024" title="Anthropic (2024). Model Context Protocol">[9]</a> — 工具集成的开放标准。</li>
 <li><strong>Agent-to-Agent Protocol</strong> <a class="cite-link" href="../../references/index.html#bib-google-a2a-2025" title="Google (2025). Agent2Agent (A2A) Protocol">[107]</a> — 智能体间通信标准。</li>
 </ul>
-<h3 id="alignment-and-safety">对齐与安全</h3>
+<h3 id="alignment-and-safety"><span class="sec-num">30.3.4</span>对齐与安全</h3>
 <ul>
 <li><strong>Constitutional AI</strong> <a class="cite-link" href="../../references/index.html#bib-bai2022constitutional" title="Bai, Yuntao and Jones, Andy and Ndousse, Kamal and others (2022). Constitutional AI: Harmlessness from AI Feedback">[15]</a> — 自监督对齐。</li>
 <li><strong>Sleeper Agents</strong> <a class="cite-link" href="../../references/index.html#bib-hubinger2024sleeper" title="Hubinger, Evan and Denison, Carson and Mu, Jesse and others (2024). Sleeper Agents: Training Deceptive LLMs That Persist Through Safety Training">[147]</a> — 关于欺骗性对齐的担忧。</li>
 <li><strong>Reflexion</strong> <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a> — 从口头自我反思中学习。</li>
 <li><strong>Indirect Prompt Injection</strong> <a class="cite-link" href="../../references/index.html#bib-greshake2023indirect" title="Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario (2023). Not What You’ve Signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection">[113]</a> — LLM 集成应用的安全风险。</li>
 </ul>
-<h3 id="online-resources">在线资源</h3>
+<h3 id="online-resources"><span class="sec-num">30.3.5</span>在线资源</h3>
 <ul>
 <li><strong>HuggingFace TRL</strong>：<a href="https://github.com/huggingface/trl" target="_blank" rel="noopener">https://github.com/huggingface/trl</a> — 生产级 RL 库。</li>
 <li><strong>LangGraph</strong>：<a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener">https://github.com/langchain-ai/langgraph</a> — Agent 工作流图。</li>
@@ -228,21 +228,21 @@
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#summary-dup2" class="toc-item toc-h2" data-target="summary-dup2">总结</a>
-<a href="#the-road-ahead-open-challenges" class="toc-item toc-h2" data-target="the-road-ahead-open-challenges">前路：开放挑战</a>
-<a href="#learning-from-interaction" class="toc-item toc-h3" data-target="learning-from-interaction">从交互中学习</a>
-<a href="#scalable-oversight" class="toc-item toc-h3" data-target="scalable-oversight">可扩展监督</a>
-<a href="#world-models-and-planning" class="toc-item toc-h3" data-target="world-models-and-planning">世界模型与规划</a>
-<a href="#multi-agent-ecosystems" class="toc-item toc-h3" data-target="multi-agent-ecosystems">多智能体生态</a>
-<a href="#agent-security-and-trust" class="toc-item toc-h3" data-target="agent-security-and-trust">智能体安全与信任</a>
-<a href="#evaluation-beyond-benchmarks" class="toc-item toc-h3" data-target="evaluation-beyond-benchmarks">超越基准的评估</a>
-<a href="#efficiency-and-accessibility" class="toc-item toc-h3" data-target="efficiency-and-accessibility">效率与可获得性</a>
-<a href="#further-reading" class="toc-item toc-h2" data-target="further-reading">延伸阅读</a>
-<a href="#foundational-papers" class="toc-item toc-h3" data-target="foundational-papers">基础论文</a>
-<a href="#systems-and-scaling" class="toc-item toc-h3" data-target="systems-and-scaling">系统与扩展</a>
-<a href="#agentic-ai" class="toc-item toc-h3" data-target="agentic-ai">智能体 AI</a>
-<a href="#alignment-and-safety" class="toc-item toc-h3" data-target="alignment-and-safety">对齐与安全</a>
-<a href="#online-resources" class="toc-item toc-h3" data-target="online-resources">在线资源</a></div>
+  <div id="toc-list"><a href="#summary-dup2" class="toc-item toc-h2" data-target="summary-dup2">30.1 总结</a>
+<a href="#the-road-ahead-open-challenges" class="toc-item toc-h2" data-target="the-road-ahead-open-challenges">30.2 前路：开放挑战</a>
+<a href="#learning-from-interaction" class="toc-item toc-h3" data-target="learning-from-interaction">30.2.1 从交互中学习</a>
+<a href="#scalable-oversight" class="toc-item toc-h3" data-target="scalable-oversight">30.2.2 可扩展监督</a>
+<a href="#world-models-and-planning" class="toc-item toc-h3" data-target="world-models-and-planning">30.2.3 世界模型与规划</a>
+<a href="#multi-agent-ecosystems" class="toc-item toc-h3" data-target="multi-agent-ecosystems">30.2.4 多智能体生态</a>
+<a href="#agent-security-and-trust" class="toc-item toc-h3" data-target="agent-security-and-trust">30.2.5 智能体安全与信任</a>
+<a href="#evaluation-beyond-benchmarks" class="toc-item toc-h3" data-target="evaluation-beyond-benchmarks">30.2.6 超越基准的评估</a>
+<a href="#efficiency-and-accessibility" class="toc-item toc-h3" data-target="efficiency-and-accessibility">30.2.7 效率与可获得性</a>
+<a href="#further-reading" class="toc-item toc-h2" data-target="further-reading">30.3 延伸阅读</a>
+<a href="#foundational-papers" class="toc-item toc-h3" data-target="foundational-papers">30.3.1 基础论文</a>
+<a href="#systems-and-scaling" class="toc-item toc-h3" data-target="systems-and-scaling">30.3.2 系统与扩展</a>
+<a href="#agentic-ai" class="toc-item toc-h3" data-target="agentic-ai">30.3.3 智能体 AI</a>
+<a href="#alignment-and-safety" class="toc-item toc-h3" data-target="alignment-and-safety">30.3.4 对齐与安全</a>
+<a href="#online-resources" class="toc-item toc-h3" data-target="online-resources">30.3.5 在线资源</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

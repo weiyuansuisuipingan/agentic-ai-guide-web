@@ -97,10 +97,10 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 6 · 第 28 章</p>
       <h1>第 28 章 · 测验题与详细解答</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 150 分钟阅读</span><span class="doc-meta-pill">30 个小节</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 151 分钟阅读</span><span class="doc-meta-pill">30 个小节</span></div>
       <div class="quiz-toolbar"><span>💡 共 108 道系统化自测题，建议先独立思考再核对解答。</span><button class="quiz-toggle-btn" id="quiz-mode-toggle" type="button">开启自测模式（隐藏解答）</button></div>
       <p>本章提供一整套题目，用于检验和巩固你对本书所讲内容的理解。每道题目都瞄准一个关键概念、算法或系统设计决策——正是这种知识把表面熟悉与真正的专长区分开来。请将这些题目用于自我检验：先尝试自己作答，再阅读详细解答。题目从基础概念（LLM 架构、强化学习基础）逐步推进到核心算法（PPO、DPO、GRPO），最终覆盖高级系统设计与智能体 AI 主题。</p>
-<h2 id="foundations-questions">基础题</h2>
+<h2 id="foundations-questions"><span class="sec-num">28.1</span>基础题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q0a：在 decoder-only Transformer 中，attention 机制的作用是什么？为什么它是因果的？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：attention 机制允许每个 Token 关注（即对其表示做加权组合）其他 Token 的表示。在 decoder-only Transformer 中，attention 是<strong>因果的</strong>（也称为<em>自回归</em>）：Token $t$ 只能关注 Token $1, \ldots, t$，绝不能关注未来 Token $t+1, \ldots, T$。</p>
 <p><strong>为什么是因果的？</strong>因为模型从左到右生成文本。推理时，未来 Token 字面意义上还不存在。训练时的因果掩码模拟了这一约束，使模型学会仅用左侧上下文预测每个 Token。在数学上，attention 矩阵被掩盖：</p>
 <div class="math-block">$$
@@ -152,7 +152,7 @@ $$</div>
 </ul>
 <p><strong>张力</strong>：探索过少 $\rightarrow$ 模型陷入局部最优（永远给同一个安全答案）。探索过多 $\rightarrow$ 训练不稳定，质量剧烈波动。</p>
 <p><em><strong>复习：</strong> 第 3 与 7 章（RL 简介；GRPO）。</em></p></div></div>
-<h2 id="core-algorithm-questions">核心算法题</h2>
+<h2 id="core-algorithm-questions"><span class="sec-num">28.2</span>核心算法题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q1：解释 PPO 的裁剪目标。为什么它比朴素 policy gradient 更有效？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：朴素 policy gradient：$\nabla J = \mathbb{E}[\nabla\log\pi(a|s) \cdot \hat{A}]$。问题：一个幸运/不幸的样本就能产生巨大的梯度 $\rightarrow$ policy 跳到糟糕区域 $\rightarrow$ 生成乱码 $\rightarrow$ 下一个梯度让情况更糟 $\rightarrow$ 进入无法挽回的“死亡螺旋”。</p>
 <p><strong>PPO 的方案</strong>：将概率比 $r = \pi_\text{new}/\pi_\text{old}$ 裁剪到 $[0.8, 1.2]$。</p>
 <p><strong>机制</strong>：对好的动作（$\hat{A}&gt;0$）：目标为 $\min(r\hat{A}, 1.2\hat{A})$。一旦 $r$ 超过 1.2，便不再有额外收益——防止 policy 在单个样本上过度承诺。对坏的动作（$\hat{A}&lt;0$）：目标为 $\min(r\hat{A}, 0.8\hat{A})$。一旦 $r$ 降至 0.8 以下，惩罚便不再增长——防止灾难性遗忘（Catastrophic Forgetting）。</p>
@@ -209,7 +209,7 @@ $$</div>
 </ol>
 <p><strong>检测后恢复</strong>：回滚到最近一个“干净”的 checkpoint。将 $\beta$ 提升 2$\times$。把发现的作弊模式加入 RM 的负样本。</p>
 <p><em><strong>复习：</strong> 第 9 与 11 章（Reward 模型训练；系统架构）。</em></p></div></div>
-<h2 id="system-design-questions">系统设计题</h2>
+<h2 id="system-design-questions"><span class="sec-num">28.3</span>系统设计题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q6：为训练 70B 模型设计一个 RLHF 系统。逐组件讲解。</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：基于 72 张 A100-80GB GPU 的三集群解耦架构：</p>
 <p><strong>集群 1 ——生成（32 GPU）</strong>：</p>
 <ul>
@@ -321,7 +321,7 @@ $$</div>
 </ul>
 <p><strong>悖论</strong>：更大的模型实际上<em>逐步 RL 训练更容易</em>（更稳定，loss 地形更平滑）。但不稳定性的代价随模型规模放大——405B 上一次失败的训练浪费 <span class="lit-dollar">$</span>100K+ 的算力。</p>
 <p><em><strong>复习：</strong> 第 11 章（系统架构与大规模基础设施）。</em></p></div></div>
-<h2 id="practical-and-debugging-questions">实战与调试题</h2>
+<h2 id="practical-and-debugging-questions"><span class="sec-num">28.4</span>实战与调试题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q11：reward 分数上升但模型质量下降。诊断并修复。</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：典型的<strong>reward hacking / 古德哈特定律（Goodhart's Law）</strong>。</p>
 <p><strong>诊断流程</strong>：</p>
 <ol>
@@ -544,7 +544,7 @@ $$</div>
 <p><strong>瓶颈分析</strong>：128 个回答的生成需 $\sim$45s。训练 $\sim$15s。打分 $\sim$5s。生成是瓶颈。可将 8 GPU 从训练移到生成（40 生成、24 训练）以平衡，但那样训练变成瓶颈。当前分配接近最优。</p>
 <p><strong>显存吃紧时的替代方案</strong>：把打分放到训练节点（分时复用：生成时打分，训练时训练）。省下 8 GPU。流水稍差但可用。</p>
 <p><em><strong>复习：</strong> 第 2 与 11 章（系统基础；系统架构）。</em></p></div></div>
-<h2 id="grpo-variants-and-advanced-rl-questions">GRPO 变体与高级 RL 题</h2>
+<h2 id="grpo-variants-and-advanced-rl-questions"><span class="sec-num">28.5</span>GRPO 变体与高级 RL 题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q21：什么是 DAPO？它相对标准 GRPO 有哪些改进？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：DAPO（动态自适应策略优化，Dynamic Adaptive Policy Optimization）引入了 5 项关键改动：</p>
 <p><strong>1. Clip-Higher（非对称裁剪）</strong>：标准 PPO/GRPO 两侧都按 $\epsilon=0.2$ 等量裁剪。DAPO 使用 $\epsilon_\text{low}=0.2$ 但 $\epsilon_\text{high}=0.28$。这允许模型<em>更激进地提升</em>好动作的概率，同时仍限制对坏动作的抑制幅度。直觉：探索比利用需要更大的空间。</p>
 <p><strong>2. 超长过滤（Overlong Filtering）</strong>：若回答达到最大长度上限（被截断，没有 EOS Token），就将其完全从 loss 中屏蔽。理由：截断的回答不包含自然停止信号——在其上训练会教会模型“句子中间停下”是可接受的。</p>
@@ -586,7 +586,7 @@ $$</div>
 <p><strong>收益</strong>：(1) 梯度地形上没有“悬崖”。(2) 略超出裁剪范围的 Token 仍有贡献（衰减而非归零）。(3) 优化轨迹更稳定。(4) 序列连贯——考虑了完整序列上下文。</p>
 <p><strong>权衡</strong>：信任域比硬裁剪略宽松，因此需要仔细调温度。但整体对超参更鲁棒。</p>
 <p><em><strong>复习：</strong> 第 7 与 8 章（GRPO；偏好优化变体）。</em></p></div></div>
-<h2 id="dpo-extensions-questions">DPO 扩展题</h2>
+<h2 id="dpo-extensions-questions"><span class="sec-num">28.6</span>DPO 扩展题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q26：比较 f-DPO 的散度选择。前向 KL、JS 与反向 KL 各自何时使用？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：标准 DPO 隐式使用反向 KL（$D_\text{KL}[\pi_\theta \| \pi_\text{ref}]$）：</p>
 <ul>
 <li><strong>反向 KL</strong>（默认）：寻峰（mode-seeking）。policy 把概率集中在参考概率高的位置。避免生成参考不会生成的文本。利于安全（保守）。</li>
@@ -620,7 +620,7 @@ $$</div>
 <p><strong>迭代</strong>：生成回答 $\rightarrow$ 检查正确性 $\rightarrow$ 构造对 $\rightarrow$ 用 RPO 训练 $\rightarrow$ 重复。每次迭代，模型更擅长生成正确推理，为下一轮提供更高质量的训练数据。</p>
 <p>TRL：<code>loss_type=[&quot;sigmoid&quot;, &quot;sft&quot;], loss_weights=[1.0, 1.0]</code></p>
 <p><em><strong>复习：</strong> 第 8 与 13 章（偏好优化变体；大型推理模型的 RL）。</em></p></div></div>
-<h2 id="gpu-architecture-and-hardware-questions">GPU 架构与硬件题</h2>
+<h2 id="gpu-architecture-and-hardware-questions"><span class="sec-num">28.7</span>GPU 架构与硬件题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q30：解释 GPU 内存层次结构。它对 LLM 推理为何重要？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：从最快到最慢：</p>
 <ol>
 <li><strong>寄存器（Registers）</strong>：线程私有，$\sim$256 KB/SM。即时访问（0 周期延迟）。</li>
@@ -685,7 +685,7 @@ $$</div>
 <li><em>权重同步</em>：训练 $\to$ 生成使用 InfiniBand（140 GB 传输，异步，50 GB/s 下需 $\sim$3s）。</li>
 </ul>
 <p><em><strong>复习：</strong> 第 2 与 11 章（系统基础；系统架构）。</em></p></div></div>
-<h2 id="optimization-and-training-questions">优化与训练题</h2>
+<h2 id="optimization-and-training-questions"><span class="sec-num">28.8</span>优化与训练题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q34：解释 Adam 与 AdamW。这一差异对 LLM 为何重要？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>Adam 加 L2 正则化</strong>：$\theta_{t+1} = \theta_t - \alpha \cdot (\hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon) + \lambda\theta_t)$。权重衰减项 $\lambda\theta_t$ <em>位于</em>自适应缩放<em>内部</em>。梯度大（$v_t$ 大）的参数<em>衰减更少</em>（除以 $\sqrt{v_t}$）。这不是真正的权重衰减——它与尺度相关。</p>
 <p><strong>AdamW（解耦权重衰减）</strong>：$\theta_{t+1} = (1 - \alpha\lambda)\theta_t - \alpha \cdot \hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon)$。权重衰减在自适应更新<em>之外</em>且<em>之前</em>施加。无论梯度历史如何，每个参数都获得相同比例的衰减。</p>
 <p><strong>对 LLM 为何重要</strong>：</p>
@@ -749,7 +749,7 @@ $$</div>
 <p><strong>FP16 可能更好的场景</strong>：若你需要极致精度（某些科学计算任务）并能管理好 loss scaling。FP16 多 3 个尾数位 = 结果略更精确。</p>
 <p><strong>FP32 主权重</strong>：即便前向/反向使用 BF16，也要在 FP32 中累加梯度更新，以防舍入误差在数千次小步中累积。所有 LLM 训练的标准做法。</p>
 <p><em><strong>复习：</strong> 第 2 章（LLM 的系统基础）。</em></p></div></div>
-<h2 id="reward-model-and-sft-questions">Reward 模型与 SFT 题</h2>
+<h2 id="reward-model-and-sft-questions"><span class="sec-num">28.9</span>Reward 模型与 SFT 题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q39：推导 Bradley-Terry reward 模型的 loss。它有哪些局限？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>Bradley-Terry 模型（Bradley-Terry Model）</strong>：给定两个回答，更好的那个（$y_w$）被偏好的概率：$P(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$，其中 $\sigma$ 是 sigmoid。</p>
 <p><strong>MLE 推导</strong>：给定 $N$ 个偏好对，最大化似然：$\prod_i P(y_w^i \succ y_l^i)$。取负对数：$\mathcal{L} = -\sum_i \log\sigma(r(x_i, y_w^i) - r(x_i, y_l^i))$。</p>
 <p><strong>局限</strong>：</p>
@@ -808,7 +808,7 @@ $$</div>
 </ol>
 <p><strong>实用权重</strong>：从 $w_\text{safe}=2.0, w_\text{helpful}=1.0, w_\text{format}=0.5$ 起步。安全权重 2$\times$，因为它的失败模式（有害内容）远比有用性失败（平庸答案）更糟。</p>
 <p><em><strong>复习：</strong> 第 9 与 12 章（Reward 模型训练；LLM 智能体训练）。</em></p></div></div>
-<h2 id="system-architecture-extension-questions">系统架构扩展题</h2>
+<h2 id="system-architecture-extension-questions"><span class="sec-num">28.10</span>系统架构扩展题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q44：投机解码（Speculative Decoding）如何工作？它在 RLHF 中何时有帮助？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>问题</strong>：大模型每次前向只产出一个 Token（70B 约 $\sim$70ms）。慢。</p>
 <p><strong>投机解码</strong>：</p>
 <ol>
@@ -846,7 +846,7 @@ $$</div>
 </ol>
 <p><strong>实现</strong>：vLLM 的调度器在每个解码步后检查。抢占：若有新的高优先级请求到达且显存已满，可将低优先级序列的 KV cache 换出到 CPU，稍后恢复。</p>
 <p><em><strong>复习：</strong> 第 2 与 11 章（系统基础；系统架构）。</em></p></div></div>
-<h2 id="transformer-architecture-questions">Transformer 架构问题</h2>
+<h2 id="transformer-architecture-questions"><span class="sec-num">28.11</span>Transformer 架构问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：为什么在现代 LLM 中 RoPE 主导地位胜过可学习的绝对位置嵌入？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：RoPE 通过旋转矩阵将<em>相对</em>位置直接编码到 Q/K 点积中。关键优势：</p>
 <ol>
 <li>Attention 分数只依赖于相对距离 $i-j$，而不依赖绝对位置——这能更好地泛化到未见过的序列长度。</li>
@@ -883,7 +883,7 @@ $$</div>
 </ol>
 <p>对于固定输入长度的 seq2seq 任务（如翻译），encoder-decoder 仍然占优，但这部分在 LLM 用例中占比正在缩小。</p>
 <p><em><strong>复习：</strong>第 1 章（LLM 架构与优化方法）。</em></p></div></div>
-<h2 id="flash-attention-questions">FlashAttention 问题</h2>
+<h2 id="flash-attention-questions"><span class="sec-num">28.12</span>FlashAttention 问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：FlashAttention 计算的结果与标准 attention 相同，但快 2–4 倍。如果 FLOPs 数相同，这怎么可能？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：FlashAttention 之所以更快，是因为它减少了<em>HBM 显存流量</em>，而非 FLOPs。标准 attention 在 HBM（慢）中物化 $n \times n$ 的 attention 矩阵，再读回来做 Softmax，再读一次做 $PV$ 乘法——总共在 $O(n^2)$ 数据上有 4 次 HBM 往返。</p>
 <p>FlashAttention 对计算进行分块，使 $n \times n$ 矩阵完全在 SRAM（快，19 TB/s）中计算并消费，从不写入 HBM（2 TB/s）。“在线 Softmax”技巧通过维护滚动统计量来实现这一点。</p>
 <p>结果：HBM 流量从 $O(n^2 d)$ 降到 $O(n^2 d / M)$，其中 $M$ 为 SRAM 大小。相同 FLOPs，显存流量减少 10–50$\times$ $\to$ 实际墙钟加速 2–4$\times$。</p>
@@ -901,7 +901,7 @@ $$</div>
 </ol>
 <p>这在数学上是完全精确的——没有任何近似。它使得逐块处理成为可能，每块都能放进 SRAM，永远不需要在显存中保留完整的 $n \times n$ 矩阵。</p>
 <p><em><strong>复习：</strong>第 1 章与第 2 章（LLM 架构；系统基础）。</em></p></div></div>
-<h2 id="lora-and-peft-questions">LoRA 与 PEFT 问题</h2>
+<h2 id="lora-and-peft-questions"><span class="sec-num">28.13</span>LoRA 与 PEFT 问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：LoRA 为什么有效？什么理论洞见支持低秩更新？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：Aghajanyan 等人 <a class="cite-link" href="../../references/index.html#bib-aghajanyan2020intrinsic" title="Aghajanyan, Armen and Gupta, Sonal and Zettlemoyer, Luke (2021). Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning">[3]</a> 表明，微调是在一个非常低的<em>内在维度（intrinsic dimensionality）</em>上进行的——某个微调任务的有效参数空间远远小于模型的总参数量。175B 模型在给定任务上的内在维度可能 $&lt;$10,000。</p>
 <p>LoRA 直接利用了这一点：通过将更新约束到秩 $r$（$W&#x27; = W + BA$，$B \in \mathbb{R}^{d \times r}$），它将每个权重矩阵的学习限制在一个 $r$ 维子空间内。由于真实的任务子空间是低维的，这几乎没有任何损失，同时将可训练参数减少 100–1000$\times$。</p>
 <p><strong>直觉</strong>：微调并不改变模型“知道什么”（满秩 $W$ 保持冻结）；它只调整<em>如何</em>为新任务组合现有知识——一个低秩扰动。</p>
@@ -917,7 +917,7 @@ $$</div>
 <p>其中 $m$（幅度）也是可训练的，但仅作为每个输出神经元上的简单标量。</p>
 <p><strong>为何有效</strong>：全量微调自然地独立更新幅度和方向。标准 LoRA 将二者耦合（低秩更新以受约束的方式同时改变两者）。DoRA 将它们解耦，让 LoRA 拥有与全量微调相同的“自由度”结构。结果：推理任务上提升 1%–3%，推理阶段无额外计算开销（合并适配器即可）。</p>
 <p><em><strong>复习：</strong>第 1 章（LLM 架构与优化方法）。</em></p></div></div>
-<h2 id="model-compression-questions">模型压缩问题</h2>
+<h2 id="model-compression-questions"><span class="sec-num">28.14</span>模型压缩问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：解释 AWQ。为什么保护 1% 的权重就能保留 99% 的质量？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：AWQ（激活感知权重量化，Activation-Aware Weight Quantization）观察到权重的重要性高度不均匀：乘以大激活值的权重对输出的贡献不成比例地大。</p>
 <p>关键洞见：$\|W \cdot X\|$ 同时取决于 $W$ 和 $X$。一个小权重乘以一个大激活，比一个大权重乘以一个接近零的激活更重要。</p>
 <p>AWQ 识别出 top 1% 的“显著”通道（在校准数据上始终具有较大激活幅度的通道），并通过缩放对其加以保护：量化前将显著通道乘以因子 $s &gt; 1$（然后在激活中除以 $s$）。这降低了重要通道的相对量化误差。</p>
@@ -938,7 +938,7 @@ $$</div>
 <p><strong>约束</strong>：你必须在这一特定模式下实现<em>恰好</em>50% 的稀疏度。不能是 30% 或 70% 的稀疏度；不能是任意稀疏模式。剪枝必须遵守 4 元素组结构。</p>
 <p><strong>如何实现</strong>：训练之后（或微调期间），对每组 4 个权重，将幅度最小的 2 个置零。然后微调数百步以恢复质量。质量损失：大模型（70B+）通常 $&lt;$1%。</p>
 <p><em><strong>复习：</strong>第 2 章（LLM 的系统基础）。</em></p></div></div>
-<h2 id="mixture-of-experts-questions">专家混合（Mixture of Experts）问题</h2>
+<h2 id="mixture-of-experts-questions"><span class="sec-num">28.15</span>专家混合（Mixture of Experts）问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：Mixtral 8x7B 总共有 47B 参数但每个 token 只激活 13B。请解释它如何工作，以及为何高效。</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：Mixtral 将每个 FFN 层替换为 8 个并行的专家 FFN（每个专家的 FFN 部分约 $\sim$7B 参数）。一个 router 网络为每个 token 选择 Top-2 专家。</p>
 <p><strong>为什么总共 47B</strong>：Attention 层是共享的（不复制）= $\sim$5B。FFN 专家：8 $\times$ $\sim$5.25B = 42B。总计：$\sim$47B。</p>
 <p><strong>为什么 13B 激活</strong>：每个 token 只有 2 个专家被激活。激活参数 = attention（$\sim$5B）+ 2 个 FFN 专家（$\sim$2 $\times$ 5.25B）$\approx$ 13B。</p>
@@ -954,7 +954,7 @@ $$</div>
 <p><strong>替代方案</strong>：专家容量因子——对每个 Batch 中每个专家的最大 token 数做硬上限。溢出的 token 被丢弃或重新路由。</p>
 <p>典型 $\alpha$：0.01–0.1（足够小以不损害主 Loss，足够大以防止坍缩）。</p>
 <p><em><strong>复习：</strong>第 1 章（LLM 架构与优化方法）。</em></p></div></div>
-<h2 id="diversity-in-training-questions">训练中的多样性问题</h2>
+<h2 id="diversity-in-training-questions"><span class="sec-num">28.16</span>训练中的多样性问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：如果一个 GRPO 组中 N 个响应全部相同会怎样？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：如果全部 $N$ 个响应相同：所有 Reward $r_i$ 相等，因此 $\sigma_G = 0$，优势 $\hat{A}_i = (r_i - \mu_G)/\sigma_G$ 未定义（除以零）。实践中，实现把所有 $\hat{A}_i = 0$，意味着<strong>零学习信号</strong>——这一步被浪费。</p>
 <p><strong>预防</strong>：</p>
 <ol>
@@ -976,7 +976,7 @@ $$</div>
 </ol>
 <p><strong>修复</strong>：提高 KL 系数 $\beta$、增大熵奖励、提高采样温度，或回滚到更早的 checkpoint。</p>
 <p><em><strong>复习：</strong>第 7 章与第 9 章（GRPO；Reward 模型训练）。</em></p></div></div>
-<h2 id="speculative-decoding-questions">推测解码（Speculative Decoding）问题</h2>
+<h2 id="speculative-decoding-questions"><span class="sec-num">28.17</span>推测解码（Speculative Decoding）问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：推测解码声称“无质量损失”。以不同方式生成 token 怎么能产生完全相同的输出分布？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：接受/拒绝方案保证了分布等价性：</p>
 <p>对每个 draft token $\hat{x}$，给定 draft 概率 $q(\hat{x})$ 与目标概率 $p(\hat{x})$：</p>
 <ul>
@@ -1005,7 +1005,7 @@ $$</div>
 <p>在 batch=128（已经计算高效）：推测带来的额外 token 几乎不能提升吞吐，因为 GPU 已接近饱和。开销甚至可能<em>降低</em>吞吐。</p>
 <p><strong>规则</strong>：推测解码用于延迟（小 Batch）；批处理用于吞吐（大 Batch）。别把它们组合在一起。</p>
 <p><em><strong>复习：</strong>第 2 章（LLM 的系统基础）。</em></p></div></div>
-<h2 id="agentic-rl-questions">Agent 强化学习问题</h2>
+<h2 id="agentic-rl-questions"><span class="sec-num">28.18</span>Agent 强化学习问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：为什么标准 RLHF（单轮 PPO/DPO）对多步 Agent 失败？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：标准 RLHF 优化单轮质量：给定 Prompt，生成一个好响应。多步 Agent 面临根本不同的挑战：</p>
 <ol>
 <li><strong>信用分配</strong>：在 50 步轨迹中，哪一步导致失败？单轮 Reward 把信用均匀地分配给整个响应；多步需要<em>每一步</em>的信用。</li>
@@ -1062,7 +1062,7 @@ $$</div>
 <li><strong>效率作弊</strong>：Agent 跳过推理步骤以最大化效率奖励。<em>修复</em>：先满足最低质量阈值，再给效率奖励。</li>
 </ol>
 <p><em><strong>复习：</strong>第 9、12、21 章（Reward 模型训练；LLM Agent 训练；Agent 环境）。</em></p></div></div>
-<h2 id="listwise-rewards-and-advanced-rm-questions">列表式 Reward 与高级 RM 问题</h2>
+<h2 id="listwise-rewards-and-advanced-rm-questions"><span class="sec-num">28.19</span>列表式 Reward 与高级 RM 问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：解释 Plackett-Luce 模型。它如何推广 Bradley-Terry？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：Bradley-Terry 建模<em>成对</em>偏好：$P(y_1 \succ y_2) = \sigma(r(y_1) - r(y_2))$。</p>
 <p>Plackett-Luce 把 $K$ 项的<em>完整排序</em>建模为顺序选择：</p>
 <div class="math-block">$$
@@ -1083,7 +1083,7 @@ $$</div>
 <p><strong>ORM 更好的场景</strong>：任务短（单轮）；步骤边界不清晰；每步标注成本过高。</p>
 <p><strong>PRM 标注</strong>：可通过"Math-Shepherd"方法自动化：对每一步，从该点多次补全整个解。如果从步骤 $t$ 出发的补全成功而从步骤 $t+1$ 出发的补全失败，则步骤 $t+1$ 很可能是错的。</p>
 <p><em><strong>复习：</strong>第 9 章与第 13 章（Reward 模型训练；大型推理模型的 RL）。</em></p></div></div>
-<h2 id="rl-for-large-reasoning-models-questions">大型推理模型的 RL 问题</h2>
+<h2 id="rl-for-large-reasoning-models-questions"><span class="sec-num">28.20</span>大型推理模型的 RL 问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：DeepSeek-R1 在长推理链上训练，却为何不使用过程奖励模型？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：DeepSeek-R1 仅使用<strong>基于结果的 Reward</strong>（准确率 + 格式），原因如下：</p>
 <ol>
 <li><strong>可验证任务</strong>：数学和代码有确定的真值答案。即便是长链，二元的准确率 Reward 也能提供足够信号。</li>
@@ -1139,7 +1139,7 @@ $$</div>
 <p><strong>经验发现</strong>：R1-Distill-7B（蒸馏）在大多数基准上优于 direct-RL-7B。大模型的推理链提供了非常强的监督信号，单 SFT 就具有竞争力。然而，蒸馏模型对真正新颖的问题类型泛化较差。</p>
 <p><strong>最佳实践</strong>：先蒸馏（便宜的基线），再可选地在蒸馏模型上跑 RL 以获得进一步收益（Qwen 使用的“蒸馏 + RL”组合）。</p>
 <p><em><strong>复习：</strong>第 13 章（大型推理模型的 RL）。</em></p></div></div>
-<h2 id="llm-evaluation-questions">LLM 评估问题</h2>
+<h2 id="llm-evaluation-questions"><span class="sec-num">28.21</span>LLM 评估问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：推导 ELO 评分更新规则，并解释 Chatbot Arena 为何使用它</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>ELO 推导</strong>：</p>
 <p>玩家 A 对 B 的期望得分：$E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}$（逻辑斯蒂模型）。</p>
 <p>对局后，实际得分 $S_A \in \{0, 0.5, 1\}$：$R_A&#x27; = R_A + K(S_A - E_A)$</p>
@@ -1196,7 +1196,7 @@ $$</div>
 </ol>
 <p><strong>其他偏倚</strong>：冗长偏倚（偏好更长响应）、自我增强偏倚（模型偏好自身输出）、权威偏倚（顺从于引用来源的响应）。</p>
 <p><em><strong>复习：</strong>第 14 章（LLM 评估）。</em></p></div></div>
-<h2 id="agentic-memory-questions">Agent 记忆问题</h2>
+<h2 id="agentic-memory-questions"><span class="sec-num">28.22</span>Agent 记忆问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：比较 Agent 的四种记忆类型，以及各自在何时至关重要</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：</p>
 <div class="table-wrap"><table><thead><tr><th><strong>类型</strong></th><th><strong>存储内容</strong></th><th><strong>访问方式</strong></th><th><strong>何时关键</strong></th></tr></thead><tbody><tr><td>工作记忆</td><td>当前上下文/草稿板</td><td>始终在上下文中</td><td>复杂多步推理</td></tr><tr><td>情景记忆</td><td>过往经验</td><td>按相似度检索</td><td>从过去错误中学习</td></tr><tr><td>语义记忆</td><td>事实与知识</td><td>按概念检索</td><td>领域特定任务</td></tr><tr><td>程序性记忆</td><td>技能与模式</td><td>按任务类型触发</td><td>重复性工具调用</td></tr></tbody></table></div>
 <p><strong>关键洞见</strong>：它们并非独立——彼此交互。情景记忆喂养语义记忆（从事件泛化为事实）。程序性记忆被情景反馈细化（学习哪些工具序列有效）。工作记忆协调对所有其他类型的检索。</p>
@@ -1234,7 +1234,7 @@ $$</div>
 <p><strong>训练信号</strong>：反事实——“如果 Agent 没有存储/检索这条记忆，它还会成功吗？”通过轨迹比较实现：记忆使用得当的轨迹获得更高 Reward。</p>
 <p><strong>挑战</strong>：延迟 Reward——现在存储的信息可能 100 步后才有用。需要长期信用分配（高 $\lambda$ 的 GAE）。</p>
 <p><em><strong>复习：</strong>第 12 章与第 17 章（LLM Agent 训练；Agent 记忆系统）。</em></p></div></div>
-<h2 id="agent-orchestration-questions">Agent 编排问题</h2>
+<h2 id="agent-orchestration-questions"><span class="sec-num">28.23</span>Agent 编排问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：解释上下文预算问题，以及如何用动态分配解决</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>问题</strong>：Agent 有上下文窗口 $L$ 个 token，但需要为以下部分留空间：</p>
 <div class="math-block">$$
 C = S + M + T + H + R \leq L
@@ -1297,7 +1297,7 @@ $$</div>
 </ol>
 <p><strong>最佳实践</strong>：组合最大迭代（安全网）+ 基于哈希的检测（早期干预）+ 优雅升级（维护用户信任）。</p>
 <p><em><strong>复习：</strong>第 18 章与第 20 章（Agent Harness；Agent 设计模式）。</em></p></div></div>
-<h2 id="mcp-protocol-questions">MCP 协议问题</h2>
+<h2 id="mcp-protocol-questions"><span class="sec-num">28.24</span>MCP 协议问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：解释 MCP 的 N+M 架构，以及它对 Agent 生态系统为何重要</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>N$\times$M 问题</strong>：没有 MCP 时，$N$ 个 Agent 框架必须各自实现与 $M$ 个工具的集成 = 总共 $N \times M$ 次集成。新增一个工具需要 $N$ 次实现。</p>
 <p><strong>MCP 的 N+M 方案</strong>：标准化接口。每个 Agent 实现一个 MCP 客户端（共 $N$ 个）。每个工具实现一个 MCP 服务器（共 $M$ 个）。总集成数 = $N + M$。</p>
 <p><strong>具体示例</strong>：5 个 Agent 框架（LangChain/AutoGen/CrewAI/Claude/custom）$\times$ 20 个工具（GitHub/Slack/DB/filesystem/…）= 没有 MCP 时 100 次集成。有 MCP 时：5 个客户端 + 20 个服务器 = 25 次实现。</p>
@@ -1319,7 +1319,7 @@ $$</div>
 <li><strong>Prompts</strong> 是元数据（可复用模板），不是执行。它们帮助 Agent 构造更好的工具调用。</li>
 </ul>
 <p><em><strong>复习：</strong>第 22 章（模型上下文协议）。</em></p></div></div>
-<h2 id="agent-communication-a2a-questions">Agent 通信（A2A）问题</h2>
+<h2 id="agent-communication-a2a-questions"><span class="sec-num">28.25</span>Agent 通信（A2A）问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：Google 的 A2A 协议与 MCP 有何不同，何时两者都需要？</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：<strong>核心区分</strong>：</p>
 <ul>
 <li><strong>MCP</strong>：Agent $\leftrightarrow$ 工具（具有定义 schema 的结构化函数调用）</li>
@@ -1357,7 +1357,7 @@ $$</div>
 </ul>
 <p><strong>LLM 的局限</strong>：LLM 常常高估自身能力（幻觉置信度）。投标应纳入历史记录（相似任务的历史成功率），而不仅是自报置信度。</p>
 <p><em><strong>复习：</strong>第 24 章与第 25 章（A2A；多 Agent 系统）。</em></p></div></div>
-<h2 id="multi-agent-systems-questions">多 Agent 系统问题</h2>
+<h2 id="multi-agent-systems-questions"><span class="sec-num">28.26</span>多 Agent 系统问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：比较 LLM 多 Agent 系统的中心化 vs 去中心化架构</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：</p>
 <p><strong>中心化（Supervisor）</strong>：</p>
 <ul>
@@ -1387,7 +1387,7 @@ $$</div>
 <p><strong>对 LLM Agent 而言</strong>：中心化 critic 可以是一个 Reward 模型，评估所有 Agent 的<em>联合</em>输出（例如，Agent 团队是否产出了一个正确的软件系统？），而每个 Agent 通过反事实信用分配被训练以最大化其对团队 Reward 的贡献。</p>
 <p><strong>实际挑战</strong>：完整 CTDE 要求所有 Agent 在共享状态下同时训练——对 LLM 而言代价昂贵。近似方法：分轮训练 Agent（冻结其余 Agent 训练一个），或使用具有周期同步的种群训练。</p>
 <p><em><strong>复习：</strong>第 25 章（多 Agent 系统）。</em></p></div></div>
-<h2 id="agent-development-framework-questions">Agent 开发框架问题</h2>
+<h2 id="agent-development-framework-questions"><span class="sec-num">28.27</span>Agent 开发框架问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：比较 LangGraph、AutoGen、CrewAI 用于构建多 Agent 系统</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：</p>
 <div class="table-wrap"><table><thead><tr><th><strong>维度</strong></th><th><strong>LangGraph</strong></th><th><strong>AutoGen / CrewAI</strong></th></tr></thead><tbody><tr><td>编排</td><td>显式状态图（节点 + 边）</td><td>隐式（基于对话/角色）</td></tr><tr><td>状态管理</td><td>TypedDict schema；checkpoint</td><td>以对话历史为状态</td></tr><tr><td>多 Agent</td><td>带条件路由的图</td><td>GroupChat / Crew</td></tr><tr><td>调试</td><td>图可视化；步骤回放</td><td>聊天日志</td></tr><tr><td>人机协同（Human-in-the-Loop）</td><td>一等公民（中断节点）</td><td>通过审批工具</td></tr><tr><td>生产部署</td><td>LangGraph Cloud；持久化</td><td>有限（AutoGen）；成长中（CrewAI）</td></tr><tr><td>学习曲线</td><td>高（图概念）</td><td>低（AutoGen）；极低（CrewAI）</td></tr></tbody></table></div>
 <p><strong>选 LangGraph 当</strong>：需要细粒度控制；复杂条件流；带持久化和人机协同的生产部署。</p>
@@ -1423,7 +1423,7 @@ $$</div>
 </ul>
 <p><strong>关键指标</strong>：<strong>任务成功率</strong>（Task Success Rate, TSR）——Agent 在无人干预下正确完成任务的比例。</p>
 <p><em><strong>复习：</strong>第 14 章与第 26 章（LLM 评估；Agent 开发框架）。</em></p></div></div>
-<h2 id="agentic-environments-questions">Agent 环境问题</h2>
+<h2 id="agentic-environments-questions"><span class="sec-num">28.28</span>Agent 环境问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：为网页浏览 Agent 环境设计一个 Reward 函数</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：对于 WebArena 风格任务（例如“找到 12 月 15 日从 NYC 到 SF 的最便宜航班”）：</p>
 <p><strong>稀疏 Reward</strong>（简单但难以学习）：</p>
 <div class="math-block">$$
@@ -1455,7 +1455,7 @@ $$</div>
 <p><strong>当前 SOTA</strong>（2024–2025）：最佳 Agent 解决 SWE-bench Verified（精选子集）的约 $\sim$50%。完整 SWE-bench：约 $\sim$30%。</p>
 <p><strong>对训练的关键洞见</strong>：SWE-bench 揭示了“编程能力”（编写正确函数）与“软件工程能力”（理解系统；导航代码库；做最小改动）之间的差距。在 SWE-bench 风格环境上的 RL 训练教会 Agent 探索和规划策略，而不仅是代码生成。</p>
 <p><em><strong>复习：</strong>第 21 章（Agent 环境与基准）。</em></p></div></div>
-<h2 id="agentic-ui-framework-questions">Agent UI 框架问题</h2>
+<h2 id="agentic-ui-framework-questions"><span class="sec-num">28.29</span>Agent UI 框架问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：比较 Agent 的聊天式 vs 画布式 UI 范式</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：</p>
 <p><strong>聊天式</strong>（ChatGPT；Claude 默认）：</p>
 <ul>
@@ -1495,7 +1495,7 @@ $$</div>
 </ul>
 <p><strong>实现</strong>：工具注解（MCP 的 <code>destructiveHint</code> 和 <code>readOnlyHint</code>）驱动关卡的自动分配。自定义规则可根据上下文覆盖。</p>
 <p><em><strong>复习：</strong>第 18 章与第 27 章（Agent Harness；Agent UI 框架）。</em></p></div></div>
-<h2 id="rag-and-agentic-rag-questions">RAG 与 Agent 化 RAG 问题</h2>
+<h2 id="rag-and-agentic-rag-questions"><span class="sec-num">28.30</span>RAG 与 Agent 化 RAG 问题</h2>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Q：解释互逆排名融合（Reciprocal Rank Fusion, RRF），以及它为何对混合检索有效</span></div><button class="quiz-reveal-btn" type="button">查看解答</button><div class="callout-body"><p><strong>答</strong>：RRF 合并多个检索系统的排名，无需对分数做校准：</p>
 <div class="math-block">$$
 \text{RRF}(d) = \sum_{r \in R} \frac{1}{k + r(d)}
@@ -1574,36 +1574,36 @@ $$</div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#foundations-questions" class="toc-item toc-h2" data-target="foundations-questions">基础题</a>
-<a href="#core-algorithm-questions" class="toc-item toc-h2" data-target="core-algorithm-questions">核心算法题</a>
-<a href="#system-design-questions" class="toc-item toc-h2" data-target="system-design-questions">系统设计题</a>
-<a href="#practical-and-debugging-questions" class="toc-item toc-h2" data-target="practical-and-debugging-questions">实战与调试题</a>
-<a href="#grpo-variants-and-advanced-rl-questions" class="toc-item toc-h2" data-target="grpo-variants-and-advanced-rl-questions">GRPO 变体与高级 RL 题</a>
-<a href="#dpo-extensions-questions" class="toc-item toc-h2" data-target="dpo-extensions-questions">DPO 扩展题</a>
-<a href="#gpu-architecture-and-hardware-questions" class="toc-item toc-h2" data-target="gpu-architecture-and-hardware-questions">GPU 架构与硬件题</a>
-<a href="#optimization-and-training-questions" class="toc-item toc-h2" data-target="optimization-and-training-questions">优化与训练题</a>
-<a href="#reward-model-and-sft-questions" class="toc-item toc-h2" data-target="reward-model-and-sft-questions">Reward 模型与 SFT 题</a>
-<a href="#system-architecture-extension-questions" class="toc-item toc-h2" data-target="system-architecture-extension-questions">系统架构扩展题</a>
-<a href="#transformer-architecture-questions" class="toc-item toc-h2" data-target="transformer-architecture-questions">Transformer 架构问题</a>
-<a href="#flash-attention-questions" class="toc-item toc-h2" data-target="flash-attention-questions">FlashAttention 问题</a>
-<a href="#lora-and-peft-questions" class="toc-item toc-h2" data-target="lora-and-peft-questions">LoRA 与 PEFT 问题</a>
-<a href="#model-compression-questions" class="toc-item toc-h2" data-target="model-compression-questions">模型压缩问题</a>
-<a href="#mixture-of-experts-questions" class="toc-item toc-h2" data-target="mixture-of-experts-questions">专家混合（Mixture of Experts）问题</a>
-<a href="#diversity-in-training-questions" class="toc-item toc-h2" data-target="diversity-in-training-questions">训练中的多样性问题</a>
-<a href="#speculative-decoding-questions" class="toc-item toc-h2" data-target="speculative-decoding-questions">推测解码（Speculative Decoding）问题</a>
-<a href="#agentic-rl-questions" class="toc-item toc-h2" data-target="agentic-rl-questions">Agent 强化学习问题</a>
-<a href="#listwise-rewards-and-advanced-rm-questions" class="toc-item toc-h2" data-target="listwise-rewards-and-advanced-rm-questions">列表式 Reward 与高级 RM 问题</a>
-<a href="#rl-for-large-reasoning-models-questions" class="toc-item toc-h2" data-target="rl-for-large-reasoning-models-questions">大型推理模型的 RL 问题</a>
-<a href="#llm-evaluation-questions" class="toc-item toc-h2" data-target="llm-evaluation-questions">LLM 评估问题</a>
-<a href="#agentic-memory-questions" class="toc-item toc-h2" data-target="agentic-memory-questions">Agent 记忆问题</a>
-<a href="#agent-orchestration-questions" class="toc-item toc-h2" data-target="agent-orchestration-questions">Agent 编排问题</a>
-<a href="#mcp-protocol-questions" class="toc-item toc-h2" data-target="mcp-protocol-questions">MCP 协议问题</a>
-<a href="#agent-communication-a2a-questions" class="toc-item toc-h2" data-target="agent-communication-a2a-questions">Agent 通信（A2A）问题</a>
-<a href="#multi-agent-systems-questions" class="toc-item toc-h2" data-target="multi-agent-systems-questions">多 Agent 系统问题</a>
-<a href="#agent-development-framework-questions" class="toc-item toc-h2" data-target="agent-development-framework-questions">Agent 开发框架问题</a>
-<a href="#agentic-environments-questions" class="toc-item toc-h2" data-target="agentic-environments-questions">Agent 环境问题</a>
-<a href="#agentic-ui-framework-questions" class="toc-item toc-h2" data-target="agentic-ui-framework-questions">Agent UI 框架问题</a>
-<a href="#rag-and-agentic-rag-questions" class="toc-item toc-h2" data-target="rag-and-agentic-rag-questions">RAG 与 Agent 化 RAG 问题</a></div>
+  <div id="toc-list"><a href="#foundations-questions" class="toc-item toc-h2" data-target="foundations-questions">28.1 基础题</a>
+<a href="#core-algorithm-questions" class="toc-item toc-h2" data-target="core-algorithm-questions">28.2 核心算法题</a>
+<a href="#system-design-questions" class="toc-item toc-h2" data-target="system-design-questions">28.3 系统设计题</a>
+<a href="#practical-and-debugging-questions" class="toc-item toc-h2" data-target="practical-and-debugging-questions">28.4 实战与调试题</a>
+<a href="#grpo-variants-and-advanced-rl-questions" class="toc-item toc-h2" data-target="grpo-variants-and-advanced-rl-questions">28.5 GRPO 变体与高级 RL 题</a>
+<a href="#dpo-extensions-questions" class="toc-item toc-h2" data-target="dpo-extensions-questions">28.6 DPO 扩展题</a>
+<a href="#gpu-architecture-and-hardware-questions" class="toc-item toc-h2" data-target="gpu-architecture-and-hardware-questions">28.7 GPU 架构与硬件题</a>
+<a href="#optimization-and-training-questions" class="toc-item toc-h2" data-target="optimization-and-training-questions">28.8 优化与训练题</a>
+<a href="#reward-model-and-sft-questions" class="toc-item toc-h2" data-target="reward-model-and-sft-questions">28.9 Reward 模型与 SFT 题</a>
+<a href="#system-architecture-extension-questions" class="toc-item toc-h2" data-target="system-architecture-extension-questions">28.10 系统架构扩展题</a>
+<a href="#transformer-architecture-questions" class="toc-item toc-h2" data-target="transformer-architecture-questions">28.11 Transformer 架构问题</a>
+<a href="#flash-attention-questions" class="toc-item toc-h2" data-target="flash-attention-questions">28.12 FlashAttention 问题</a>
+<a href="#lora-and-peft-questions" class="toc-item toc-h2" data-target="lora-and-peft-questions">28.13 LoRA 与 PEFT 问题</a>
+<a href="#model-compression-questions" class="toc-item toc-h2" data-target="model-compression-questions">28.14 模型压缩问题</a>
+<a href="#mixture-of-experts-questions" class="toc-item toc-h2" data-target="mixture-of-experts-questions">28.15 专家混合（Mixture of Experts）问题</a>
+<a href="#diversity-in-training-questions" class="toc-item toc-h2" data-target="diversity-in-training-questions">28.16 训练中的多样性问题</a>
+<a href="#speculative-decoding-questions" class="toc-item toc-h2" data-target="speculative-decoding-questions">28.17 推测解码（Speculative Decoding）问题</a>
+<a href="#agentic-rl-questions" class="toc-item toc-h2" data-target="agentic-rl-questions">28.18 Agent 强化学习问题</a>
+<a href="#listwise-rewards-and-advanced-rm-questions" class="toc-item toc-h2" data-target="listwise-rewards-and-advanced-rm-questions">28.19 列表式 Reward 与高级 RM 问题</a>
+<a href="#rl-for-large-reasoning-models-questions" class="toc-item toc-h2" data-target="rl-for-large-reasoning-models-questions">28.20 大型推理模型的 RL 问题</a>
+<a href="#llm-evaluation-questions" class="toc-item toc-h2" data-target="llm-evaluation-questions">28.21 LLM 评估问题</a>
+<a href="#agentic-memory-questions" class="toc-item toc-h2" data-target="agentic-memory-questions">28.22 Agent 记忆问题</a>
+<a href="#agent-orchestration-questions" class="toc-item toc-h2" data-target="agent-orchestration-questions">28.23 Agent 编排问题</a>
+<a href="#mcp-protocol-questions" class="toc-item toc-h2" data-target="mcp-protocol-questions">28.24 MCP 协议问题</a>
+<a href="#agent-communication-a2a-questions" class="toc-item toc-h2" data-target="agent-communication-a2a-questions">28.25 Agent 通信（A2A）问题</a>
+<a href="#multi-agent-systems-questions" class="toc-item toc-h2" data-target="multi-agent-systems-questions">28.26 多 Agent 系统问题</a>
+<a href="#agent-development-framework-questions" class="toc-item toc-h2" data-target="agent-development-framework-questions">28.27 Agent 开发框架问题</a>
+<a href="#agentic-environments-questions" class="toc-item toc-h2" data-target="agentic-environments-questions">28.28 Agent 环境问题</a>
+<a href="#agentic-ui-framework-questions" class="toc-item toc-h2" data-target="agentic-ui-framework-questions">28.29 Agent UI 框架问题</a>
+<a href="#rag-and-agentic-rag-questions" class="toc-item toc-h2" data-target="rag-and-agentic-rag-questions">28.30 RAG 与 Agent 化 RAG 问题</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

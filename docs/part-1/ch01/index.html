@@ -97,10 +97,10 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 1 · 第 01 章</p>
       <h1>第 1 章 · LLM 架构与优化方法</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 192 分钟阅读</span><span class="doc-meta-pill">114 个小节</span><span class="doc-meta-pill">15 段代码</span><span class="doc-meta-pill">14 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 194 分钟阅读</span><span class="doc-meta-pill">114 个小节</span><span class="doc-meta-pill">15 段代码</span><span class="doc-meta-pill">14 张图示</span></div>
       
       <p>本部分覆盖大语言模型的基础架构，以及让训练和推理高效化的关键优化技术。内容按课程顺序组织：先介绍 Transformer 本身，然后讨论如何高效训练、如何低成本适配、如何压缩、如何扩展规模，以及如何加速推理。</p>
-<h2 id="how-llms-work-an-intuitive-overview">LLM 工作原理：直觉概览</h2>
+<h2 id="how-llms-work-an-intuitive-overview"><span class="sec-num">1.1</span>LLM 工作原理：直觉概览</h2>
 <p>在深入架构细节之前，让我们先建立大语言模型如何将文本转换为文本的直觉。整个过程遵循一条简单的流水线：<strong>文本 $\to$ Token $\to$ 表征 $\to$ Token $\to$ 文本</strong>。</p>
 <figure class="doc-figure" id="figllm-pipeline"><div class="tikz-svg-wrap"><svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LLM 自回归文本生成流水线">
   <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/></marker></defs>
@@ -140,12 +140,12 @@
 <li><strong>上下文处理</strong>：Transformer 栈并行处理所有嵌入，通过自注意力让每个位置“读取”所有其他位置。经过 $L$ 层之后，每个位置的隐藏状态编码了丰富的上下文信息。</li>
 <li><strong>预测</strong>：最终的隐藏状态被投影为整个词表上的概率分布，由解码策略选择下一个 Token。</li>
 </ol></div></div>
-<h2 id="sectokenization">分词（Tokenization）</h2>
+<h2 id="sectokenization"><span class="sec-num">1.2</span>分词（Tokenization）</h2>
 <p>分词（Tokenization）是将原始文本转换为语言模型所操作的离散符号的关键第一步。分词器的选择直接影响模型质量、多语种能力和计算效率。</p>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么用子词？</span></div><div class="callout-body"><p>字符级模型需要很长的序列（注意力代价高昂）。词级模型无法处理稀有词或新词。子词分词达到了理想的平衡：常见词作为单个 Token（“the” $\to$ [the]），稀有词被分解为已知片段（“cryptocurrency” $\to$ [“crypt”, “ocur”, “rency”]），同时词表保持可控规模（32K–128K Token）。</p></div></div>
-<h3 id="why-not-characters-or-words">为什么不用字符或词？</h3>
+<h3 id="why-not-characters-or-words"><span class="sec-num">1.2.1</span>为什么不用字符或词？</h3>
 <div class="table-wrap"><div class="table-caption">不同分词粒度的权衡。</div><table><thead><tr><th><strong>粒度</strong></th><th><strong>词表大小</strong></th><th><strong>序列长度</strong></th><th><strong>问题</strong></th></tr></thead><tbody><tr><td>字符</td><td>$\sim$256</td><td>极长</td><td>注意力开销 $O(n^2)$；难以学习长程语义</td></tr><tr><td>词</td><td>$\sim$500K+</td><td>短</td><td>无法处理稀有/新词；嵌入表巨大</td></tr><tr><td>子词</td><td>32K–128K</td><td>适中</td><td>最佳权衡：短序列、开放词表</td></tr></tbody></table></div>
-<h3 id="byte-pair-encoding-bpe">字节对编码（Byte-Pair Encoding，BPE）</h3>
+<h3 id="byte-pair-encoding-bpe"><span class="sec-num">1.2.2</span>字节对编码（Byte-Pair Encoding，BPE）</h3>
 <p>字节对编码（Byte-Pair Encoding，BPE） <a class="cite-link" href="../../references/index.html#bib-sennrich2016bpe" title="Sennrich, Rico and Haddow, Barry and Birch, Alexandra (2016). Neural Machine Translation of Rare Words with Subword Units">[314]</a> 是 GPT、Llama、Mistral 以及大多数现代 LLM 采用的主流分词算法。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>BPE 算法</span></div><div class="callout-body"><ol>
 <li>从单个字符（字节）的词表开始</li>
@@ -154,9 +154,9 @@
 <li>重复步骤 2–3 共 $k$ 次迭代（直到达到目标词表大小）</li>
 </ol></div></div>
 <figure class="doc-figure"><img src="../../assets/figures/fig_003_fig3.png" alt="BPE 分词示例：从字符开始，算法迭代地合并出现频率最高的相邻对，直到该词成为单个 Token 或词表预算耗尽。"><figcaption>BPE 分词示例：从字符开始，算法迭代地合并出现频率最高的相邻对，直到该词成为单个 Token 或词表预算耗尽。</figcaption></figure>
-<h3 id="other-tokenization-methods">其他分词方法</h3>
+<h3 id="other-tokenization-methods"><span class="sec-num">1.2.3</span>其他分词方法</h3>
 <div class="table-wrap"><div class="table-caption">子词分词算法对比。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>使用者</strong></th><th><strong>核心思想</strong></th></tr></thead><tbody><tr><td>BPE</td><td>GPT-4 <a class="cite-link" href="../../references/index.html#bib-openai2023gpt4" title="OpenAI (2023). GPT-4 Technical Report">[265]</a>, Llama-3 <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a>, Mistral <a class="cite-link" href="../../references/index.html#bib-jiang2023mistral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Mensch, Arthur and others (2023). Mistral 7B">[157]</a></td><td>自底向上合并频繁对；确定性</td></tr><tr><td>WordPiece</td><td>BERT <a class="cite-link" href="../../references/index.html#bib-devlin2019bert" title="Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina (2019). BERT: Pre-Training of Deep Bidirectional Transformers for Language Understanding">[72]</a>, DistilBERT <a class="cite-link" href="../../references/index.html#bib-sanh2019distilbert" title="Sanh, Victor and Debut, Lysandre and Chaumond, Julien and Wolf, Thomas (2019). DistilBERT, a Distilled Version of BERT: Smaller, Faster, Cheaper and Lighter">[306]</a></td><td>类似 BPE，但最大化训练数据似然</td></tr><tr><td>Unigram LM</td><td>SentencePiece（T5 <a class="cite-link" href="../../references/index.html#bib-raffel2020t5" title="Raffel, Colin and Shazeer, Noam and Roberts, Adam and others (2020). Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer">[297]</a>，XLNet <a class="cite-link" href="../../references/index.html#bib-yang2019xlnet" title="Yang, Zhilin and Dai, Zihang and Yang, Yiming and Carbonell, Jaime and Salakhutdinov, Ruslan and Le, Quoc V. (2019). XLNet: Generalized Autoregressive Pretraining for Language Understanding">[392]</a>）</td><td>自顶向下：从大词表开始，按似然影响剪枝</td></tr><tr><td>字节级 BPE（Byte-level BPE）</td><td>GPT-2 <a class="cite-link" href="../../references/index.html#bib-radford2019gpt2" title="Radford, Alec and Wu, Jeffrey and Child, Rewon and Luen, David and Amodei, Dario and Sutskever, Ilya (2019). Language Models Are Unsupervised Multitask Learners">[295]</a>+</td><td>在原始字节上做 BPE（不可能出现未知 Token）；256 个基础词</td></tr></tbody></table></div>
-<h3 id="tokenization-best-practices">分词最佳实践</h3>
+<h3 id="tokenization-best-practices"><span class="sec-num">1.2.4</span>分词最佳实践</h3>
 <ol>
 <li><strong>词表大小很重要</strong>：32K 是最低限度；128K 能提供更好的多语种覆盖和代码处理能力。Llama-3 使用 128K Token。</li>
 <li><strong>特殊 Token</strong>：始终包含 <code>&lt;bos&gt;</code>、<code>&lt;eos&gt;</code>、<code>&lt;pad&gt;</code>、<code>&lt;unk&gt;</code>。对于指令微调模型，需添加角色标记（<code>&lt;|user|&gt;</code>、<code>&lt;|assistant|&gt;</code>）。</li>
@@ -165,7 +165,7 @@
 <li><strong>数字</strong>：对算术任务考虑数字级分词。“2024” 切为 [“2”,“0”,“2”,“4”] 可以支持逐位推理。</li>
 <li><strong>代码</strong>：确保高效地分词空白（缩进）。Llama-3 将连续空格分词为单个 Token。</li>
 </ol>
-<h3 id="tokenization-in-practice-huggingface-example">分词实战：HuggingFace 示例</h3>
+<h3 id="tokenization-in-practice-huggingface-example"><span class="sec-num">1.2.5</span>分词实战：HuggingFace 示例</h3>
 <p><code>transformers</code> 库为所有分词器提供了统一接口。以下演示了使用现代 LLM 分词器进行编码和解码：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">使用 HuggingFace Transformers 进行分词的编码/解码。</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from transformers import AutoTokenizer
 
@@ -195,7 +195,7 @@ batch = tokenizer(
     padding=True, return_tensors=&quot;pt&quot;
 )
 print(batch.keys())  # dict_keys([&#x27;input_ids&#x27;, &#x27;attention_mask&#x27;])</code></pre></div>
-<h3 id="special-tokens-and-structured-prompts">特殊 Token 与结构化提示</h3>
+<h3 id="special-tokens-and-structured-prompts"><span class="sec-num">1.2.6</span>特殊 Token 与结构化提示</h3>
 <p>特殊 Token 是保留的词表条目，承载结构性含义而非语言内容。它们对控制模型行为至关重要。</p>
 <div class="table-wrap"><div class="table-caption">各类 LLM 中常见的特殊 Token。</div><table><thead><tr><th><strong>Token</strong></th><th><strong>别名</strong></th><th><strong>用途</strong></th></tr></thead><tbody><tr><td><code>&lt;bos&gt;</code> / <code>&lt;|begin_of_text|&gt;</code></td><td>BOS</td><td>标记序列开始</td></tr><tr><td><code>&lt;eos&gt;</code> / <code>&lt;|end_of_text|&gt;</code></td><td>EOS</td><td>标记序列结束；停止生成</td></tr><tr><td><code>&lt;|user|&gt;</code></td><td>—</td><td>标记对话中用户轮次的开始</td></tr><tr><td><code>&lt;|assistant|&gt;</code></td><td>—</td><td>标记对话中助手轮次的开始</td></tr><tr><td><code>&lt;pad&gt;</code></td><td>PAD</td><td>将批次填充到统一长度；在注意力中被掩盖</td></tr><tr><td><code>&lt;unk&gt;</code></td><td>UNK</td><td>词表外占位符（在 BPE 中很少出现）</td></tr><tr><td><code>[SEP]</code></td><td>SEP</td><td>分隔片段（BERT 风格）</td></tr><tr><td><code>[CLS]</code></td><td>CLS</td><td>分类 Token（BERT）</td></tr><tr><td><code>[MASK]</code></td><td>MASK</td><td>用于掩码语言模型（MLM）预训练的掩码 Token</td></tr></tbody></table></div>
 <h4 class="para-heading">指令微调模型的角色标记。</h4>
@@ -224,12 +224,12 @@ print(prompt)
 <li><strong>RL 中的一致处理</strong>：在 PPO/GRPO 期间，确保参考模型与策略模型使用相同的分词和特殊 Token 处理——不一致会破坏 KL 计算。</li>
 <li><strong>EOS 处理</strong>：在生成时，确保 EOS 包含在动作空间中。若模型无法发出 EOS，回复将无界增长（常见的 RL 失败模式）。</li>
 </ul></div></div>
-<h2 id="the-transformer-architecture">Transformer 架构</h2>
+<h2 id="the-transformer-architecture"><span class="sec-num">1.3</span>Transformer 架构</h2>
 <p>Transformer <a class="cite-link" href="../../references/index.html#bib-vaswani2017attention" title="Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others (2017). Attention Is All You Need">[347]</a> 是所有现代 LLM 的基础。理解其组件对于把握本指南中的每种优化和训练方法都至关重要。</p>
-<h3 id="high-level-structure">整体结构</h3>
+<h3 id="high-level-structure"><span class="sec-num">1.3.1</span>整体结构</h3>
 <p>仅解码器（decoder-only）的 Transformer 依次通过嵌入层、重复的注意力+FFN 块以及最终对词表 logits 的投影来处理 Token。图 <a class="xref-link" href="../../part-1/ch01/index.html#figdecoder-only">相关图示</a> 展示了完整架构。</p>
 <figure class="doc-figure" id="figdecoder-only"><img src="../../assets/figures/fig_004_decoder-only.png" alt="仅解码器 Transformer 块（GPT 风格，Pre-Norm 变体）。每个子层（注意力、FFN）之前先经过 LayerNorm，之后接残差相加：$\mathbf{x} + \text{SubLayer}(\text{LN}(\mathbf{x}))$。这种 Pre-Norm 顺序（被 Llama、GPT-3、Mistral 采用）在无需 warmup 的情况下稳定训练，不同于原始的 Post-Norm（在相加之后应用 LayerNorm）。$L$ 个相同的块被堆叠，之后是一个最终的 LayerNorm 和到词表 logits 的线性投影。"><figcaption>仅解码器 Transformer 块（GPT 风格，Pre-Norm 变体）。每个子层（注意力、FFN）之前先经过 LayerNorm，之后接残差相加：$\mathbf{x} + \text{SubLayer}(\text{LN}(\mathbf{x}))$。这种 Pre-Norm 顺序（被 Llama、GPT-3、Mistral 采用）在无需 warmup 的情况下稳定训练，不同于原始的 Post-Norm（在相加之后应用 LayerNorm）。$L$ 个相同的块被堆叠，之后是一个最终的 LayerNorm 和到词表 logits 的线性投影。</figcaption></figure>
-<h3 id="the-original-encoder-decoder-transformer">原始的编码器-解码器 Transformer</h3>
+<h3 id="the-original-encoder-decoder-transformer"><span class="sec-num">1.3.2</span>原始的编码器-解码器 Transformer</h3>
 <p>Transformer 最初被提出 <a class="cite-link" href="../../references/index.html#bib-vaswani2017attention" title="Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others (2017). Attention Is All You Need">[347]</a> 时是一种用于序列到序列任务（机器翻译、摘要）的<strong>编码器-解码器</strong>架构。尽管现代 LLM 主要使用仅解码器变体（GPT 风格），理解完整架构仍然至关重要，因为交叉注意力和带掩码的自注意力——两者都起源于此——仍是基础构建模块。</p>
 <figure class="doc-figure" id="figtransformer-original"><img src="../../assets/figures/fig_005_transformer-original.png" alt="原始 Transformer 架构（Vaswani 等，2017）。编码器（左）通过双向自注意力处理整个输入。解码器（右）使用带掩码的自注意力以及对编码器表征的交叉注意力来自回归生成 Token。虚线框表示重复的层块（$\times N$）；灰线表示绕过每个子层的残差连接。注意：原始工作使用 Post-Norm（LayerNorm 在残差相加之后应用：$\text{LN}(\mathbf{x} + \text{SubLayer}(\mathbf{x}))$），不同于现代 LLM 使用 Pre-Norm。"><figcaption>原始 Transformer 架构（Vaswani 等，2017）。编码器（左）通过双向自注意力处理整个输入。解码器（右）使用带掩码的自注意力以及对编码器表征的交叉注意力来自回归生成 Token。虚线框表示重复的层块（$\times N$）；灰线表示绕过每个子层的残差连接。注意：原始工作使用 <strong>Post-Norm</strong>（LayerNorm 在残差相加<em>之后</em>应用：$\text{LN}(\mathbf{x} + \text{SubLayer}(\mathbf{x}))$），不同于现代 LLM 使用 Pre-Norm。</figcaption></figure>
 <h4 class="para-heading">编码器（Encoder）。</h4>
@@ -270,11 +270,11 @@ $$</div>
 </ol>
 <h4 class="para-heading">从编码器-解码器到仅解码器。</h4>
 <p>现代 LLM（GPT、Llama、Qwen）只使用解码器，完全移除了编码器和交叉注意力层。关键洞察：对于生成式语言建模，单个因果（掩码）自注意力栈就足够了——模型在单次传递中学会编码上下文并生成后续内容。这简化了架构、训练和推理，并且更有效地扩展规模。编码器-解码器模型（T5、BART）对于具有明确输入/输出结构的任务（翻译、摘要）仍然有意义，而交叉注意力在多模态模型中再次出现，其中视觉编码器为语言解码器提供 Key/Value。</p>
-<h3 id="decoder-only-vs-encoder-decoder">仅解码器 vs 编码器-解码器</h3>
+<h3 id="decoder-only-vs-encoder-decoder"><span class="sec-num">1.3.3</span>仅解码器 vs 编码器-解码器</h3>
 <p>现代 LLM 几乎只使用仅解码器架构，但理解与编码器-解码器设计的权衡有助于阐明原因。</p>
 <div class="table-wrap"><table><thead><tr><th><strong>架构</strong></th><th><strong>示例</strong></th><th><strong>使用场景</strong></th></tr></thead><tbody><tr><td>仅解码器</td><td>GPT-4 <a class="cite-link" href="../../references/index.html#bib-openai2023gpt4" title="OpenAI (2023). GPT-4 Technical Report">[265]</a>, Llama <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a>, Mistral <a class="cite-link" href="../../references/index.html#bib-jiang2023mistral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Mensch, Arthur and others (2023). Mistral 7B">[157]</a>, Qwen <a class="cite-link" href="../../references/index.html#bib-qwen2024qwen25" title="Qwen Team (2024). Qwen2.5: A Party of Foundation Models">[291]</a></td><td>自回归生成；在对话/推理领域占主导</td></tr><tr><td>编码器-解码器</td><td>T5 <a class="cite-link" href="../../references/index.html#bib-raffel2020t5" title="Raffel, Colin and Shazeer, Noam and Roberts, Adam and others (2020). Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer">[297]</a>, BART <a class="cite-link" href="../../references/index.html#bib-lewis2020bart" title="Lewis, Mike and Liu, Yinhan and Goyal, Naman and others (2020). BART: Denoising Sequence-to-Sequence Pre-Training for Natural Language Generation, Translation, and Comprehension">[199]</a>, Flan-T5 <a class="cite-link" href="../../references/index.html#bib-chung2022flan" title="Chung, Hyung Won and Hou, Le and Longpre, Shayne and others (2024). Scaling Instruction-Finetuned Language Models">[58]</a></td><td>Seq2seq（翻译、摘要）；现在较少使用</td></tr><tr><td>仅编码器</td><td>BERT <a class="cite-link" href="../../references/index.html#bib-devlin2019bert" title="Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina (2019). BERT: Pre-Training of Deep Bidirectional Transformers for Language Understanding">[72]</a>, RoBERTa <a class="cite-link" href="../../references/index.html#bib-liu2019roberta" title="Liu, Yinhan and Ott, Myle and Goyal, Naman and others (2019). RoBERTa: A Robustly Optimized BERT Pretraining Approach">[225]</a></td><td>分类/嵌入；不用于生成</td></tr></tbody></table></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>为什么仅解码器胜出</span></div><div class="callout-body"><p>仅解码器模型更简单（单一模型，单一损失），扩展性更好（所有参数都参与生成），并且支持统一的训练（预训练 = 下一个 Token 预测 = 微调目标）。对于纯生成任务，编码器-解码器模型在编码器上浪费了容量。</p></div></div>
-<h3 id="embeddings-from-discrete-tokens-to-continuous-space">嵌入：从离散 Token 到连续空间</h3>
+<h3 id="embeddings-from-discrete-tokens-to-continuous-space"><span class="sec-num">1.3.4</span>嵌入：从离散 Token 到连续空间</h3>
 <p>在任何注意力或计算发生之前，Transformer 必须将离散的 Token ID 转换为神经网络可处理的连续向量。这就是<strong>嵌入层（embedding layer）</strong>的作用。</p>
 <h4 class="para-heading">什么是嵌入？</h4>
 <p>嵌入是一个离散符号的学习得到的稠密向量表示。我们不再把单词 “king” 表示为大小为 $|\mathcal{V}| = 128{,}000$ 的独热向量（大部分为零），而是表示为 $\mathbb{R}^d$（例如 $d = 4096$）中一个紧凑的向量，捕捉其<em>含义</em>。</p>
@@ -324,7 +324,7 @@ $$</div>
 <li><strong>成本</strong>：需要在一个代表性语料上计算协方差矩阵（一次性，$O(N \cdot d^2)$）。变换本身在推理时只是简单的矩阵乘法。</li>
 <li><strong>替代方法</strong>：对比微调（SimCSE）、基于 flow 的归一化，或使用促进各向同性的正则项进行训练。</li>
 </ul></div></div>
-<h3 id="self-attention-mechanism">自注意力机制</h3>
+<h3 id="self-attention-mechanism"><span class="sec-num">1.3.5</span>自注意力机制</h3>
 <p>自注意力是核心操作，它允许每个 Token 关注序列中的每一个其他 Token，基于相关性计算加权组合。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>缩放点积注意力（Scaled Dot-Product Attention）</span></div><div class="callout-body"><p>给定输入序列 $X \in \mathbb{R}^{n \times d}$，我们计算：</p>
 <div class="math-block">$$
@@ -346,7 +346,7 @@ $$</div>
 <h4 class="para-heading">驯服注意力代价的方法。</h4>
 <p>有几类方案可以应对这种平方瓶颈：</p>
 <ol>
-<li><strong>具备 IO 感知的精确注意力（FlashAttention <a class="cite-link" href="../../references/index.html#bib-dao2022flashattention" title="Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and Rudra, Atri and Ré, Christopher (2022). FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness">[63]</a>）</strong>：不降低计算复杂度，但通过将注意力计算分块到能放入 SRAM 的瓦片中，消除了在 HBM 中物化 $n \times n$ 矩阵的需要。关键的是，FlashAttention 与下面的稀疏模式<strong>正交</strong>——它是一种执行引擎，而非注意力模式。生产系统通常将 FlashAttention 与滑动窗口或块稀疏掩码结合使用，同时获得 IO 效率和 FLOPs 减少。我们在第 <a class="xref-link" href="../../part-1/ch01/index.html#flash-attention-algorithm-and-hardware-awareness">FlashAttention——算法与硬件感知</a> 节详细介绍该算法。</li>
+<li><strong>具备 IO 感知的精确注意力（FlashAttention <a class="cite-link" href="../../references/index.html#bib-dao2022flashattention" title="Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and Rudra, Atri and Ré, Christopher (2022). FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness">[63]</a>）</strong>：不降低计算复杂度，但通过将注意力计算分块到能放入 SRAM 的瓦片中，消除了在 HBM 中物化 $n \times n$ 矩阵的需要。关键的是，FlashAttention 与下面的稀疏模式<strong>正交</strong>——它是一种执行引擎，而非注意力模式。生产系统通常将 FlashAttention 与滑动窗口或块稀疏掩码结合使用，同时获得 IO 效率和 FLOPs 减少。我们在第 <a class="xref-link" href="../../part-1/ch01/index.html#flash-attention-algorithm-and-hardware-awareness">1.6 FlashAttention——算法与硬件感知</a> 节详细介绍该算法。</li>
 <li><strong>滑动窗口 / 局部注意力</strong>：每个 Token 只关注最近的 $w$ 个 Token（例如 $w = 4096$）。代价变为 $O(n \cdot w)$——在 $n$ 上是线性的。被 Mistral <a class="cite-link" href="../../references/index.html#bib-jiang2023mistral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Mensch, Arthur and others (2023). Mistral 7B">[157]</a>（窗口 $= 4096$）和 Longformer <a class="cite-link" href="../../references/index.html#bib-beltagy2020longformer" title="Beltagy, Iz and Peters, Matthew E. and Cohan, Arman (2020). Longformer: The Long-Document Transformer">[22]</a> 采用。以全局上下文换效率；之所以有效，是因为实践中大部分注意力是局部的。在现代技术栈中，滑动窗口掩码在 FlashAttention 内核<em>内部</em>执行。</li>
 <li><strong>稀疏注意力模式</strong>：将局部窗口与周期性的全局 Token 结合（例如，每隔 512 个 Token 关注全部）。BigBird <a class="cite-link" href="../../references/index.html#bib-zaheer2020bigbird" title="Zaheer, Manzil and Guruganesh, Guru and Dubey, Kumar Avinava and others (2020). Big Bird: Transformers for Longer Sequences">[403]</a> 和 LongT5 <a class="cite-link" href="../../references/index.html#bib-guo2022longt5" title="Guo, Mandy and Ainslie, Joshua and Uthus, David and others (2022). LongT5: Efficient Text-to-Text Transformer for Long Sequences">[118]</a> 使用此方法。以 $O(n\sqrt{n})$ 代价保留一些长程连通性。同样，FlashAttention 作为非零注意力块的底层内核。</li>
 <li><strong>线性注意力 / 状态空间模型</strong>：利用结合律将 $\text{softmax}(QK^T)V$ 替换为 $\phi(Q)(\phi(K)^T V)$，或重构为递归形式（Mamba <a class="cite-link" href="../../references/index.html#bib-gu2023mamba" title="Gu, Albert and Dao, Tri (2023). Mamba: Linear-Time Sequence Modeling with Selective State Spaces">[114]</a>、RWKV <a class="cite-link" href="../../references/index.html#bib-peng2023rwkv" title="Peng, Bo and Alcaide, Eric and Anthony, Quentin and others (2023). RWKV: Reinventing RNNs for the Transformer Era">[278]</a>）。理论上总代价为 $O(n \cdot d^2)$。与上面方法 2–3 不同，这些是<em>架构上的替换</em>，改变了模型的表达能力——无 Softmax 的注意力本质上表达力更弱，经验上这些模型在需要精确长程检索或复杂推理的任务上仍然落后于 Transformer。</li>
@@ -354,7 +354,7 @@ $$</div>
 </ol>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>FlashAttention + 稀疏模式 = 两全其美</span></div><div class="callout-body"><p>一个常见误解是 FlashAttention 是稀疏注意力的<em>替代</em>。事实并非如此——它是注意力内核的 IO 优化，可以与任何注意力掩码自由组合。现代生产系统（如 Mistral、DeepSeek）使用 FlashAttention 作为滑动窗口或块稀疏掩码<em>底层</em>的执行引擎。这同时为你带来 FLOPs 的减少（来自稀疏性）和最优的内存访问模式（来自瓦片化）。RingAttention <a class="cite-link" href="../../references/index.html#bib-liu2023ringattention" title="Liu, Hao and Zaharia, Matei and Abbeel, Pieter (2023). Ring Attention with Blockwise Transformers for Near-Infinite Context">[215]</a> 将其进一步扩展到多设备场景，沿序列维度将瓦片化的计算分布到多块 GPU 上。</p>
 <p>线性注意力和状态空间模型（Mamba、RWKV）是一种真正不同的架构选择——它们为了 $O(n)$ 计算而牺牲完整的成对交互。虽然理论上优雅，它们在知识密集或长程推理任务上仍未达到 Transformer 的质量，前沿实验室继续使用精确注意力（结合 FlashAttention + 稀疏性）作为骨干。</p></div></div>
-<h3 id="multi-head-attention">多头注意力</h3>
+<h3 id="multi-head-attention"><span class="sec-num">1.3.6</span>多头注意力</h3>
 <p>多头注意力不是计算单一的注意力函数，而是并行运行多个注意力操作，每个都学习聚焦于输入的不同方面（句法、语义、位置等）。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>多头注意力（Multi-Head Attention）</span></div><div class="callout-body"><p>不使用一个 $d$ 维 Key/Value 的注意力函数，而是使用 $H$ 个维度为 $d_k = d/H$ 的并行头：</p>
 <div class="math-block">$$
@@ -368,7 +368,7 @@ $$</div>
 c_t = W_{DKV} \, h_t, \quad K_t = W_{UK} \, c_t, \quad V_t = W_{UV} \, c_t
 $$</div>
 <p>其中 $c_t \in \mathbb{R}^{d_c}$，且 $d_c \ll n_h \cdot d_h$。KV 缓存只存储 $c_t$——甚至比 GQA 还小——而解压矩阵 $W_{UK}, W_{UV}$ 会即时重建完整的键与值。由于压缩是端到端学到的，其质量达到甚至超过 GQA。MLA 使 DeepSeek 后续的 Sparse Attention 得以实现次二次复杂度的长上下文扩展，如今已是 DeepSeek-V3/V4 架构家族的基础。</p></div></div>
-<h3 id="positional-encodings">位置编码</h3>
+<h3 id="positional-encodings"><span class="sec-num">1.3.7</span>位置编码</h3>
 <p>Transformer 在构造上是置换等变的——没有位置信息，模型无法区分 “the cat sat on the mat” 和 “mat the on sat cat the”。位置编码注入序列顺序信号，使注意力能够推理 Token 的距离和方向。</p>
 <div class="table-wrap"><div class="table-caption">现代 LLM 中的位置编码方法。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>使用者</strong></th><th><strong>核心思想</strong></th></tr></thead><tbody><tr><td>正弦（Sinusoidal）</td><td>原始 Transformer</td><td>不同频率的固定 $\sin/\cos$。无需学习。</td></tr><tr><td>学习的绝对位置</td><td>GPT-2 <a class="cite-link" href="../../references/index.html#bib-radford2019gpt2" title="Radford, Alec and Wu, Jeffrey and Child, Rewon and Luen, David and Amodei, Dario and Sutskever, Ilya (2019). Language Models Are Unsupervised Multitask Learners">[295]</a>, BERT <a class="cite-link" href="../../references/index.html#bib-devlin2019bert" title="Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina (2019). BERT: Pre-Training of Deep Bidirectional Transformers for Language Understanding">[72]</a></td><td>每个位置的学习嵌入。受限于训练长度。</td></tr><tr><td>RoPE</td><td>Llama <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a>, Qwen <a class="cite-link" href="../../references/index.html#bib-qwen2024qwen25" title="Qwen Team (2024). Qwen2.5: A Party of Foundation Models">[291]</a>, Mistral <a class="cite-link" href="../../references/index.html#bib-jiang2023mistral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Mensch, Arthur and others (2023). Mistral 7B">[157]</a></td><td>将 Q、K 向量按位置相关的角度旋转。通过 NTK 感知缩放进行外推。</td></tr><tr><td>ALiBi</td><td>BLOOM <a class="cite-link" href="../../references/index.html#bib-workshop2023bloom" title="BigScience Workshop (2023). BLOOM: A 176B-Parameter Open-Access Multilingual Language Model">[26]</a>, MPT <a class="cite-link" href="../../references/index.html#bib-mosaicml2023mpt" title="MosaicML (2023). MPT-7B: A New Standard for Open-Source, Commercially Usable LLMs">[251]</a></td><td>不使用位置嵌入；在注意力分数上添加线性偏置 $-m|i-j|$。简单，外推性好。</td></tr></tbody></table></div>
 <h4 class="para-heading">正弦（固定）位置编码。</h4>
@@ -442,7 +442,7 @@ $$</div>
 <li><strong>混合架构</strong>：一些系统将大多数层的局部滑动窗口（例如 4K）与选定层（如每 4 层一次）的全注意力结合。这为大部分计算提供 $O(n \cdot w)$ 代价，同时维持全局信息流。</li>
 </ol>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>长上下文 $\neq$ 长上下文利用</span></div><div class="callout-body"><p>拥有 1M 上下文长度的模型并<em>不</em>必然能有效利用所有 1M Token。“迷失中间（Lost in the Middle）”现象 <a class="cite-link" href="../../references/index.html#bib-liu2024lost" title="Liu, Nelson F. and Lin, Kevin and Hewitt, John and others (2024). Lost in the Middle: How Language Models Use Long Contexts">[218]</a> 表明，模型倾向于聚焦于长上下文的开始和结尾，对中间的信息利用不足。有效的长上下文利用需要位置编码支持<em>和</em>在奖励长程检索的任务上进行训练。</p></div></div>
-<h3 id="feed-forward-network-mlp">前馈网络（MLP）</h3>
+<h3 id="feed-forward-network-mlp"><span class="sec-num">1.3.8</span>前馈网络（MLP）</h3>
 <p>每个 Transformer 块包含一个独立应用于每个位置的 MLP：</p>
 <div class="math-block">$$
 \text{FFN}(x) = W_2 \cdot \sigma(W_1 x + b_1) + b_2
@@ -453,7 +453,7 @@ $$</div>
 <li>隐藏维度通常为 $8/3 \times d$（取整到 256 的倍数以适配 Tensor Core 效率）。</li>
 </ul>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>FFN 作为存储器</span></div><div class="callout-body"><p>近期工作 <a class="cite-link" href="../../references/index.html#bib-geva2021transformer" title="Geva, Mor and Schuster, Roei and Berant, Jonathan and Levy, Omer (2021). Transformer Feed-Forward Layers Are Key-Value Memories">[104]</a> 表明 FFN 层充当一种<em>键值存储器</em>：$W_1$ 的行是 Key（要匹配的模式），$W_2$ 的列是 Value（要输出的信息）。FFN 基于当前隐藏状态“检索”存储的知识。</p></div></div>
-<h3 id="layer-normalization">层归一化（Layer Normalization）</h3>
+<h3 id="layer-normalization"><span class="sec-num">1.3.9</span>层归一化（Layer Normalization）</h3>
 <p>层归一化通过在特征维度上对激活进行归一化来稳定训练。它相对于注意力/FFN 子层的位置显著影响训练动态。</p>
 <h4 class="para-heading">LayerNorm 如何工作。</h4>
 <p>给定一个隐藏状态向量 $\mathbf{x} \in \mathbb{R}^d$（单个 Token 的表征），LayerNorm <a class="cite-link" href="../../references/index.html#bib-ba2016layernorm" title="Ba, Jimmy Lei and Kiros, Jamie Ryan and Hinton, Geoffrey E. (2016). Layer Normalization">[14]</a> 计算：</p>
@@ -480,13 +480,13 @@ $$</div>
 <li><strong>RMSNorm</strong>（Llama <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a>, Mistral <a class="cite-link" href="../../references/index.html#bib-jiang2023mistral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Mensch, Arthur and others (2023). Mistral 7B">[157]</a>）：不带均值中心化的简化 LayerNorm：$\text{RMSNorm}(x) = x / \text{RMS}(x) \cdot \gamma$。稍快，同等质量。</li>
 </ul></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么归一化对深度网络很重要</span></div><div class="callout-body"><p>没有归一化，激活倾向于在层之间指数增长或收缩（爆炸/消失激活）。一个无 LayerNorm 的 128 层 Transformer 在第一层和最后一层之间，量级会变化 $10^{30}\times$。归一化将每层输出约束在可预测的范围内，使梯度流动稳定，并允许优化器在整个网络中使用一致的学习率。</p></div></div>
-<h3 id="model-size-reference">模型规模参考</h3>
+<h3 id="model-size-reference"><span class="sec-num">1.3.10</span>模型规模参考</h3>
 <p>下表总结了广泛使用的开放权重模型（截至 2025 年的最新版本）的关键架构参数，为理解规模和设计选择提供了快速参考。</p>
 <div class="table-wrap"><div class="table-caption">流行开放权重 LLM 的架构参数（2024–2025 代）。</div><table><thead><tr><th><strong>模型</strong></th><th><strong>参数</strong></th><th><strong>层数</strong></th><th><strong>$d$</strong></th><th><strong>头数</strong></th><th><strong>KV 头数</strong></th><th><strong>上下文</strong></th></tr></thead><tbody><tr><td>Llama-3.1 8B <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a></td><td>8B</td><td>32</td><td>4096</td><td>32</td><td>8</td><td>128K</td></tr><tr><td>Llama-3.1 405B <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a></td><td>405B</td><td>126</td><td>16384</td><td>128</td><td>8</td><td>128K</td></tr><tr><td>Llama-4 Maverick <a class="cite-link" href="../../references/index.html#bib-meta2025llama4" title="Meta AI (2025). The Llama 4 Herd: The Beginning of a New Era of Natively Multimodal AI">[242]</a></td><td>400B (17B 活跃)</td><td>48</td><td>5120</td><td>40</td><td>8</td><td>1M</td></tr><tr><td>Mistral Large 2 <a class="cite-link" href="../../references/index.html#bib-jiang2024mistrallarge2" title="Mistral AI (2024). Mistral Large 2">[248]</a></td><td>123B</td><td>88</td><td>12288</td><td>96</td><td>8</td><td>128K</td></tr><tr><td>Qwen-2.5 72B <a class="cite-link" href="../../references/index.html#bib-qwen2024qwen25" title="Qwen Team (2024). Qwen2.5: A Party of Foundation Models">[291]</a></td><td>72B</td><td>80</td><td>8192</td><td>64</td><td>8</td><td>128K</td></tr><tr><td>DeepSeek-V3 <a class="cite-link" href="../../references/index.html#bib-deepseekv3" title="DeepSeek-AI (2024). DeepSeek-V3 Technical Report">[67]</a></td><td>671B (37B 活跃)</td><td>61</td><td>7168</td><td>128</td><td>MLA</td><td>128K</td></tr></tbody></table></div>
 <p><em>注</em>：标注“活跃”参数的模型使用混合专家（Mixture-of-Experts，MoE）架构——总参数表示模型容量，而活跃参数反映每个 Token 的计算代价。DeepSeek-V3 使用多头潜在注意力（Multi-head Latent Attention，MLA）而非标准 GQA，将 KV 压缩到低秩潜空间中。</p>
-<h3 id="attention-pathologies">注意力病态</h3>
+<h3 id="attention-pathologies"><span class="sec-num">1.3.11</span>注意力病态</h3>
 <p>虽然注意力机制功能强大，但它表现出实践者必须理解的系统性失败模式——特别是在扩展到长上下文或解释模型行为时。</p>
-<h4 id="attention-sink">注意力陷阱（Attention Sink）</h4>
+<h4 id="attention-sink"><span class="sec-num">1.3.11.1</span>注意力陷阱（Attention Sink）</h4>
 <h4 class="para-heading">现象。</h4>
 <p>Xiao 等 <a class="cite-link" href="../../references/index.html#bib-xiao2024efficient" title="Xiao, Guangxuan and Tian, Yuandong and Chen, Beidi and Han, Song and Lewis, Mike (2024). Efficient Streaming Language Models with Attention Sinks">[381]</a> 发现 Transformer 模型对序列中的<em>第一个 Token</em> 分配了不成比例的高注意力分数——无论其语义内容如何。即使第一个 Token 是无意义的 <code>&lt;BOS&gt;</code> 标记，所有层中的注意力头都持续地关注它，有时占总注意力质量的 20–50%。</p>
 <h4 class="para-heading">为什么会发生。</h4>
@@ -506,7 +506,7 @@ $$</div>
 <li><strong>设计上的陷阱 Token</strong>：一些模型（如 Mistral）在训练期间预置专门的陷阱 Token，明确用于吸收残余注意力。</li>
 <li><strong>Softmax 替代</strong>：用 ReLU 注意力或 Sigmoid 门控替换 Softmax，使零注意力可以表示而无需倾倒目标。</li>
 </ul>
-<h4 id="attention-dilution">注意力稀释（Attention Dilution）</h4>
+<h4 id="attention-dilution"><span class="sec-num">1.3.11.2</span>注意力稀释（Attention Dilution）</h4>
 <h4 class="para-heading">现象。</h4>
 <p>随着序列长度 $n$ 增长，每个 Query 必须将其注意力预算分配到更多 Key 上。每个 Token 的平均注意力权重以 $O(1/n)$ 下降，使得模型越来越难以集中在少数真正相关的位置上——这个问题被称为<em>注意力稀释（attention dilution）</em>或<em>注意力扩散（attention diffusion）</em> <a class="cite-link" href="../../references/index.html#bib-liu2024lost" title="Liu, Nelson F. and Lin, Kevin and Hewitt, John and others (2024). Lost in the Middle: How Language Models Use Long Contexts">[218]</a>。</p>
 <h4 class="para-heading">“迷失中间（Lost in the Middle）”效应。</h4>
@@ -525,11 +525,11 @@ $$</div>
 <li><strong>地标 Token（Landmark tokens）</strong>：在上下文中插入可检索的标记，作为注意力的“路标”。</li>
 <li><strong>温度缩放</strong>：一些实现将注意力 logits 按 $\log n$ 缩放，以抵消长序列中的稀释。</li>
 </ul>
-<h4 id="other-attention-phenomena">其他注意力现象</h4>
+<h4 id="other-attention-phenomena"><span class="sec-num">1.3.11.3</span>其他注意力现象</h4>
 <div class="table-wrap"><div class="table-caption">在大型 Transformer 中观察到的其他注意力模式。</div><table><thead><tr><th><strong>模式</strong></th><th><strong>描述</strong></th><th><strong>影响</strong></th></tr></thead><tbody><tr><td><strong>注意力头专门化</strong></td><td>不同头学习不同角色：句法头、共指头、位置头 <a class="cite-link" href="../../references/index.html#bib-voita2019analyzing" title="Voita, Elena and Talbot, David and Moiseev, Fedor and Sennrich, Rico and Titov, Ivan (2019). Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned">[351]</a></td><td>并非所有头都同等重要；很多可以被剪枝</td></tr><tr><td><strong>归纳头（Induction heads）</strong></td><td>实现 [A][B]...[A] $\to$ [B] 复制的头 <a class="cite-link" href="../../references/index.html#bib-olsson2022context" title="Olsson, Catherine and Elhage, Nelson and Nanda, Neel and others (2022). In-Context Learning and Induction Heads">[264]</a></td><td>对上下文学习至关重要；在 2 层及以上的模型中涌现</td></tr><tr><td><strong>注意力塌缩（Attention collapse）</strong></td><td>在深度网络中，注意力分布可能收敛（所有头关注相同位置）</td><td>损害表达力；通过注意力多样性损失来解决</td></tr><tr><td><strong>检索头（Retrieval heads）</strong></td><td>特定头专门从上下文中检索事实信息 <a class="cite-link" href="../../references/index.html#bib-wu2024retrieval" title="Wu, Zhengbao and Arora, Aman and Wang, Zhiqiang and Kim, Byung-Gon and Huang, Tian (2024). Retrieval Head Mechanistically Explains Long-Context Factuality">[375]</a></td><td>解释了为何剪枝某些头会导致幻觉激增</td></tr></tbody></table></div>
-<h3 id="visualizing-attention-for-explainability">为可解释性而进行注意力可视化</h3>
+<h3 id="visualizing-attention-for-explainability"><span class="sec-num">1.3.12</span>为可解释性而进行注意力可视化</h3>
 <p>注意力权重为模型推理提供了一扇窗户——但必须谨慎解读。</p>
-<h4 id="attention-visualization-methods">注意力可视化方法</h4>
+<h4 id="attention-visualization-methods"><span class="sec-num">1.3.12.1</span>注意力可视化方法</h4>
 <h4 class="para-heading">原始注意力图。</h4>
 <p>最简单的方法：为每个头和每层将 $n \times n$ 注意力矩阵 $A = \text{softmax}(QK^\top/\sqrt{d})$ 绘制为热图。BertViz <a class="cite-link" href="../../references/index.html#bib-vig2019bertviz" title="Vig, Jesse (2019). A Multiscale Visualization of Attention in the Transformer Model">[349]</a> 等工具可以渲染交互式的多头可视化。</p>
 <h4 class="para-heading">注意力展开（Attention rollout）。</h4>
@@ -545,7 +545,7 @@ $$</div>
 $$</div>
 <p>这回应了“高注意力 $\neq$ 高影响”的批评（一个 Token 可以收到高注意力，但通过近零权重路径处理）。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>注意力不是解释</span></div><div class="callout-body"><p>Jain 和 Wallace <a class="cite-link" href="../../references/index.html#bib-jain2019attention" title="Jain, Sarthak and Wallace, Byron C. (2019). Attention Is Not Explanation">[152]</a> 表明，注意力权重往往与基于梯度的特征重要性不相关，对抗性的注意力分布可以产生相同的输出。将注意力可视化作为一种<em>假设生成器</em>，而非忠实的解释。对于因果归因，优先选择基于梯度的方法、探测（probing）或机制可解释性。</p></div></div>
-<h4 id="mechanistic-interpretability-with-sparse-autoencoders-saes">使用稀疏自编码器（Sparse Autoencoder，SAE）的机制可解释性</h4>
+<h4 id="mechanistic-interpretability-with-sparse-autoencoders-saes"><span class="sec-num">1.3.12.2</span>使用稀疏自编码器（Sparse Autoencoder，SAE）的机制可解释性</h4>
 <h4 class="para-heading">可解释性问题。</h4>
 <p>Transformer MLP 和残差流中的单个神经元通常是<em>多义的（polysemantic）</em>——单个神经元对多个不相关的概念激活（例如“蓝色 AND 学术引文 AND 单词`the”'）。这使得直接的神经元级解释变得不可靠。</p>
 <h4 class="para-heading">稀疏自编码器（Sparse Autoencoder，SAE）。</h4>
@@ -568,7 +568,7 @@ $$</div>
 <li>验证：对每个特征，找出最大激活样本并检查语义一致性。</li>
 <li>可选：测量<em>特征吸收（feature absorption）</em>和<em>死特征（dead features）</em>以评估 SAE 质量。</li>
 </ol></div></div>
-<h4 id="natural-language-autoencoders-anthropic-2026">自然语言自编码器（Anthropic，2026）</h4>
+<h4 id="natural-language-autoencoders-anthropic-2026"><span class="sec-num">1.3.12.3</span>自然语言自编码器（Anthropic，2026）</h4>
 <p>虽然 SAE 将激活分解为可解释的<em>向量</em>，其特征仍需人工检查最大激活样本才能理解。Anthropic 的自然语言自编码器（Natural Language Autoencoders，NLAE） <a class="cite-link" href="../../references/index.html#bib-anthropic2026nla" title="Anthropic (2026). Natural Language Autoencoders: Interpreting Neural Networks with Natural Language Descriptions">[11]</a> 采取了根本不同的方法：用<em>自然语言描述</em>替代稀疏瓶颈，使可解释性自动化。</p>
 <h4 class="para-heading">NLAE 如何工作。</h4>
 <ol>
@@ -594,10 +594,10 @@ $$</div>
 <li><strong>因果追踪 / 修补（Causal tracing / patching）</strong>：“哪些组件实际导致了这个输出？”（最忠实，最昂贵）</li>
 </ol>
 <p>每个层级都在解释的成本、可扩展性和忠实性之间权衡。</p></div></div>
-<h2 id="prediction-heads-what-transformers-output">预测头：Transformer 的输出</h2>
+<h2 id="prediction-heads-what-transformers-output"><span class="sec-num">1.4</span>预测头：Transformer 的输出</h2>
 <p>Transformer 主干网络为每个位置产生上下文隐藏状态 $\mathbf{h}_t \in \mathbb{R}^d$。我们<em>如何处理</em>这些隐藏状态——即<strong>预测头（Prediction Head）</strong>——定义了任务本身。同一个 Transformer 主干网络只需更换预测头，就能服务于完全不同的目的。</p>
 <figure class="doc-figure" id="figprediction-heads"><img src="../../assets/figures/fig_008_prediction-heads.png" alt="同一个 Transformer 主干网络通过更换预测头即可支持不同任务。本文使用的全部三种预测头在最终投影层之下具有完全相同的架构。"><figcaption>同一个 Transformer 主干网络通过更换预测头即可支持不同任务。本文使用的全部三种预测头在最终投影层之下具有完全相同的架构。</figcaption></figure>
-<h3 id="language-modeling-head-pretraining">语言建模头（预训练阶段）</h3>
+<h3 id="language-modeling-head-pretraining"><span class="sec-num">1.4.1</span>语言建模头（预训练阶段）</h3>
 <p>标准的语言建模头（Language Modeling Head, LM Head）将最终隐藏状态投影到词表 logits，并以下一个 token 的交叉熵损失进行训练：</p>
 <div class="math-block">$$
 P(x_{t+1} | x_{\leq t}) = \text{softmax}(\mathbf{W}_{\text{head}} \cdot \mathbf{h}_t + \mathbf{b})
@@ -610,7 +610,7 @@ $$</div>
 <li><strong>使用阶段</strong>：在大规模语料上的预训练（万亿级 token）</li>
 <li><strong>关键洞察</strong>：模型在下一 token 预测的副产品中学到通用语言理解能力</li>
 </ul></div></div>
-<h3 id="conditional-generation-head-sft-instruction-following">条件生成头（SFT / 指令跟随）</h3>
+<h3 id="conditional-generation-head-sft-instruction-following"><span class="sec-num">1.4.2</span>条件生成头（SFT / 指令跟随）</h3>
 <p>对于监督微调（Supervised Fine-Tuning, SFT），其架构与 LM 头<em>完全相同</em>——都是将隐藏状态线性投影到词表 logits。区别仅在于<em>在哪些 token 上计算损失</em>：</p>
 <div class="math-block">$$
 \mathcal{L}_{\text{SFT}} = -\frac{1}{|y|}\sum_{t=1}^{|y|} \log P(y_t | x_{\text{prompt}}, y_{&lt;t})
@@ -622,7 +622,7 @@ $$</div>
 <li><strong>使用阶段</strong>：在精心策划的指令-回复对上进行 SFT；也在强化学习的策略生成阶段使用（即产出动作/回复的策略头）。</li>
 </ul></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>同一个头 – 不同的训练信号</span></div><div class="callout-body"><p>LM 头和 SFT 头在架构上完全相同（同一个 $\mathbf{W}_{\text{head}}$）。唯一的区别是 SFT 阶段会掩码掉 prompt token 的损失。这个细微的改动就把一个通用文本预测器转变为一个指令跟随助手。预测头学会根据上下文条件「激活」不同的生成模式。</p></div></div>
-<h3 id="value-head-regression-for-rl">价值头（用于 RL 的回归头）</h3>
+<h3 id="value-head-regression-for-rl"><span class="sec-num">1.4.3</span>价值头（用于 RL 的回归头）</h3>
 <p>在强化学习（PPO、GRPO）中，我们需要估计某个状态<em>有多好</em>——这需要一个标量输出，而不是词表 logits。<strong>价值头（Value Head）</strong>用一个简单的回归层替换了 LM 投影：</p>
 <div class="math-block">$$
 V(s_t) = \mathbf{w}_{\text{value}}^T \cdot \mathbf{h}_t + b \in \mathbb{R}
@@ -635,14 +635,14 @@ $$</div>
 <li><strong>主干共享</strong>：通常与策略共享 Transformer 主干（但有独立的价值头），也可能使用完全独立的 critic 网络</li>
 <li><strong>使用阶段</strong>：PPO 优势估计（GAE）、奖励模型评分</li>
 </ul></div></div>
-<h3 id="head-selection-summary">预测头选择总览</h3>
+<h3 id="head-selection-summary"><span class="sec-num">1.4.4</span>预测头选择总览</h3>
 <div class="table-wrap"><div class="table-caption">本文使用的各类预测头及其训练场景。</div><table><thead><tr><th><strong>预测头</strong></th><th><strong>输出</strong></th><th><strong>损失</strong></th><th><strong>阶段</strong></th><th><strong>用途</strong></th></tr></thead><tbody><tr><td>LM Head</td><td>$\mathbb{R}^{|\mathcal{V}|}$</td><td>交叉熵（所有 token）</td><td>预训练</td><td>从原始文本学习语言</td></tr><tr><td>Conditional Head</td><td>$\mathbb{R}^{|\mathcal{V}|}$</td><td>交叉熵（仅回复部分）</td><td>SFT</td><td>学习跟随指令</td></tr><tr><td>Value Head</td><td>$\mathbb{R}^1$</td><td>MSE</td><td>RL (PPO)</td><td>估计状态价值以计算优势</td></tr><tr><td>Reward Head</td><td>$\mathbb{R}^1$</td><td>成对排序</td><td>奖励模型训练</td><td>给回复质量打分</td></tr></tbody></table></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>预测头初始化很重要</span></div><div class="callout-body"><p>为预训练 LM 添加价值头时，应将其初始化为接近零的小随机权重。若初始化值过大，初始价值估计会严重偏离，导致优势值过大、PPO 更新不稳定。常见做法：将最后一层线性层用 $\mathcal{N}(0, 1/\sqrt{d})$ 初始化，或直接置零。</p></div></div>
-<h3 id="huggingface-implementation">HuggingFace 实现</h3>
+<h3 id="huggingface-implementation"><span class="sec-num">1.4.5</span>HuggingFace 实现</h3>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>权重共享：LM 头 = embedding 矩阵的转置</span></div><div class="callout-body"><p>大多数现代 LLM 会将 LM 头的权重与输入 embedding 矩阵<em>共享（tie）</em>：<code>lm_head.weight = model.embed_tokens.weight</code>。这意味着 LM 头<em>并非</em>独立学习的一层——它直接复用了 embedding 表。好处包括：参数更少（节省 $|\mathcal{V}| \times d$）、泛化更好，并且 embedding 空间的几何结构直接决定了 token 概率。你可以在 HuggingFace 中验证这一点：对大多数模型而言，<code>model.lm_head.weight is model.model.embed_tokens.weight</code> 会返回 <code>True</code>。</p></div></div>
-<h2 id="optimization-theory-for-llm-training">LLM 训练的优化理论</h2>
+<h2 id="optimization-theory-for-llm-training"><span class="sec-num">1.5</span>LLM 训练的优化理论</h2>
 <p>训练一个大语言模型意味着寻找一组参数 $\theta$（数十亿个权重），使损失函数 $\mathcal{L}(\theta)$ ——通常是下一个 token 的负对数似然——最小化。这是一个在极高维空间中的优化问题，用来在该空间中导航的算法直接决定了训练是成功、发散还是停滞。</p>
-<h3 id="gradient-descent-the-foundation">梯度下降：基础</h3>
+<h3 id="gradient-descent-the-foundation"><span class="sec-num">1.5.1</span>梯度下降：基础</h3>
 <h4 class="para-heading">什么是梯度？</h4>
 <p>梯度 $\nabla_\theta \mathcal{L}$ 是一个指向损失函数<em>最陡上升方向</em>的向量。每个分量 $\frac{\partial \mathcal{L}}{\partial \theta_i}$ 告诉我们：如果对参数 $\theta_i$ 略微增加一点，损失会变化多少。为了<em>降低</em>损失，我们沿相反方向移动：</p>
 <div class="math-block">$$
@@ -666,7 +666,7 @@ $$</div>
 </ul></div></div>
 <h4 class="para-heading">从 SGD 到自适应方法。</h4>
 <p>带动量的 SGD 对视觉模型（CNN）效果不错，但 LLM 训练需要<strong>自适应优化器（Adaptive Optimizer）</strong>——即为每个参数维护各自学习率的算法。</p>
-<h3 id="why-vanilla-sgd-fails-for-llms">为何朴素 SGD 在 LLM 上失效</h3>
+<h3 id="why-vanilla-sgd-fails-for-llms"><span class="sec-num">1.5.2</span>为何朴素 SGD 在 LLM 上失效</h3>
 <p>随机梯度下降按下式更新权重：</p>
 <div class="math-block">$$
 \theta_{t+1} = \theta_t - \eta \nabla_\theta \mathcal{L}(\theta_t)
@@ -677,7 +677,7 @@ $$</div>
 <li><strong>鞍点：</strong>高维损失曲面存在大量鞍点。SGD 可能停滞，而自适应方法能更快逃脱。</li>
 <li><strong>对学习率敏感：</strong>SGD 需要仔细调参；$\eta$ 变化 2 倍就可能导致发散。</li>
 </ul></div></div>
-<h3 id="adam-adaptive-moment-estimation">Adam — 自适应矩估计（Adaptive Moment Estimation）</h3>
+<h3 id="adam-adaptive-moment-estimation"><span class="sec-num">1.5.3</span>Adam — 自适应矩估计（Adaptive Moment Estimation）</h3>
 <p>Adam <a class="cite-link" href="../../references/index.html#bib-kingma2015adam" title="Kingma, Diederik P. and Ba, Jimmy (2015). Adam: A Method for Stochastic Optimization">[175]</a> 为每个参数维护梯度一阶矩（均值）与二阶矩（非中心化方差）的估计。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Adam 更新方程</span></div><div class="callout-body"><p>给定梯度 $g_t = \nabla_\theta \mathcal{L}(\theta_t)$ 与超参数 $\beta_1, \beta_2, \epsilon, \eta$：</p>
 <p><strong>第 1 步 – 更新有偏一阶矩估计：</strong></p>
@@ -703,7 +703,7 @@ $$</div>
 <li>$\hat{m}_t, \hat{v}_t$（<strong>偏差校正</strong>）：在 $t=1$ 时，$m_1 = (1-\beta_1)g_1$ 远小于真实均值。除以 $(1-\beta_1^t)$ 可以校正这种初始化偏差。如果不做校正，早期更新步长会过小。</li>
 <li>$\epsilon$（<strong>数值稳定性</strong>）：防止除零；同时也作为有效学习率的下限。</li>
 </ul></div></div>
-<h3 id="adamw-decoupled-weight-decay">AdamW — 解耦权重衰减（Decoupled Weight Decay, AdamW）</h3>
+<h3 id="adamw-decoupled-weight-decay"><span class="sec-num">1.5.4</span>AdamW — 解耦权重衰减（Decoupled Weight Decay, AdamW）</h3>
 <p>AdamW <a class="cite-link" href="../../references/index.html#bib-loshchilov2019adamw" title="Loshchilov, Ilya and Hutter, Frank (2019). Decoupled Weight Decay Regularization">[229]</a> 修正了权重衰减与自适应优化器交互时一个细微但重要的问题。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>为何在 Adam 中 L2 正则 $\neq$ 权重衰减</span></div><div class="callout-body"><p>在 L2 正则化下，损失变为 $\mathcal{L} + \frac{\lambda}{2}\|\theta\|^2$，因此梯度为 $g_t + \lambda \theta_t$。在 Adam 中，这部分正则化梯度会<em>被自适应因子</em> $1/\sqrt{\hat{v}_t}$ <em>缩放</em>：</p>
 <div class="math-block">$$
@@ -718,7 +718,7 @@ $$</div>
 <p>权重衰减项 $\eta \lambda \theta_t$ 不再被 $\sqrt{\hat{v}_t}$ 缩放。这样无论参数的梯度历史如何，所有参数都能获得均匀的正则化。</p>
 <p><strong>典型取值：</strong>LLM 训练时 $\lambda = 0.1$。</p></div></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>对 LLM 始终使用 AdamW – 不要用纯 Adam</span></div><div class="callout-body"><p>Adam 与 AdamW 的差别虽细微但很重要。使用 Adam + L2 时，梯度方差小的参数（如 bias、LayerNorm 参数）受到更强的权重衰减，梯度方差大的参数（如 attention 权重）受到的衰减更弱。AdamW 才能提供我们想要的均匀正则化。大多数框架默认使用 AdamW；务必确认你的优化器类。</p></div></div>
-<h3 id="secmuon-optimizer">Muon：超越 AdamW</h3>
+<h3 id="secmuon-optimizer"><span class="sec-num">1.5.5</span>Muon：超越 AdamW</h3>
 <p>近十年来，AdamW 一直是神经网络训练无可争议的默认优化器。Muon <a class="cite-link" href="../../references/index.html#bib-liu2025muon" title="Liu, Keller Jordan and Yuchen Jin and Zhanhui Zhou and others (2025). Muon: An Optimizer for Hidden Layers in Neural Networks">[434]</a>（Liu 等人，2025）是第一个严肃挑战这一统治地位的优化器。其核心洞见是：Adam 累积的动量缓冲区携带的方向信息会被自适应缩放步骤掩盖——而在应用动量之前先对其做<em>正交化</em>，能产生根本更好的更新方向。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Muon：正交化动量</span></div><div class="callout-body"><p>Muon 用两步流程取代隐藏层权重矩阵上的标准 Adam 更新：</p>
 <ol>
@@ -741,10 +741,10 @@ $$</div>
 <li><strong>DeepSeek-V4</strong>（2026） <a class="cite-link" href="../../references/index.html#bib-deepseekv4_2026" title="DeepSeek-AI (2026). DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence">[456]</a>：预训练采用 Muon</li>
 </ul>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>AdamW 仍是安全默认</span></div><div class="callout-body"><p>AdamW 仍是 MAI-Thinking-1、Qwen、Llama 以及大多数生产微调流水线的首选优化器。Muon 的优势在权重矩阵的大规模预训练中最为显著；它在 LoRA 适配器、小型微调与 RL 训练（PPO/GRPO）上的行为则尚未被充分刻画。除非你正在进行大规模预训练，且有基础设施在具体架构上验证 Muon 的行为，否则请使用 AdamW。</p></div></div>
-<h3 id="learning-rate-the-most-important-hyperparameter">学习率 — 最重要的超参数</h3>
+<h3 id="learning-rate-the-most-important-hyperparameter"><span class="sec-num">1.5.6</span>学习率 — 最重要的超参数</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>各训练阶段的典型学习率</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>阶段</strong></th><th><strong>典型学习率</strong></th><th><strong>备注</strong></th></tr></thead><tbody><tr><td>从零预训练</td><td>$1\text{e-}4$ 至 $3\text{e-}4$</td><td>大模型、大批量</td></tr><tr><td>继续预训练</td><td>$1\text{e-}5$ 至 $1\text{e-}4$</td><td>更小学习率以保留已有知识</td></tr><tr><td>SFT（监督微调）</td><td>$1\text{e-}5$ 至 $2\text{e-}5$</td><td>标准区间</td></tr><tr><td>LoRA 微调</td><td>$1\text{e-}4$ 至 $3\text{e-}4$</td><td>适配器权重需用更高学习率</td></tr></tbody></table></div>
-<p><em>有关 RL 学习率（PPO、DPO、GRPO）请参见 §<a class="xref-link" href="../../part-2/ch11/index.html#secrl-optimizer-config">RL 训练的优化器配置</a>。</em></p></div></div>
-<h3 id="learning-rate-warmup">学习率预热（Warmup）</h3>
+<p><em>有关 RL 学习率（PPO、DPO、GRPO）请参见 §<a class="xref-link" href="../../part-2/ch11/index.html#secrl-optimizer-config">11.15 RL 训练的优化器配置</a>。</em></p></div></div>
+<h3 id="learning-rate-warmup"><span class="sec-num">1.5.7</span>学习率预热（Warmup）</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>为何需要预热</span></div><div class="callout-body"><p>训练开始时，$v_t$（二阶矩估计）被初始化为零。偏差校正后：$\hat{v}_t = v_t / (1 - \beta_2^t)$。在 $t=1$、$\beta_2 = 0.999$ 时：$\hat{v}_1 = v_1 / (1 - 0.999) = 1000 v_1$。这意味着有效学习率是 $\eta / \sqrt{1000 v_1}$，远小于预期。</p>
 <p>另一方面，如果第一步的梯度异常大（在初始化时常见），二阶矩估计会被这个离群值主导，导致早期更新极不稳定。预热（Warmup）通过从极小的学习率开始、逐步增大来缓解这一问题，让 $v_t$ 有时间积累一个可靠的估计。</p></div></div>
 <ul>
@@ -752,7 +752,7 @@ $$</div>
 <li><strong>典型预热时长：</strong>预训练为总步数的 1–5%；微调为 3–10%（更短的训练任务通常需要按比例更长的预热）</li>
 <li><strong>SFT 场景：</strong>通常预热 50–200 步</li>
 </ul>
-<h3 id="learning-rate-schedules">学习率调度策略</h3>
+<h3 id="learning-rate-schedules"><span class="sec-num">1.5.8</span>学习率调度策略</h3>
 <figure class="doc-figure"><img src="../../assets/figures/fig_010_fig10.png" alt="常见学习率调度。所有调度都包含一个线性预热阶段。WSD（Warmup-Stable-Decay）正成为预训练的事实标准。"><figcaption>常见学习率调度。所有调度都包含一个线性预热阶段。WSD（Warmup-Stable-Decay）正成为预训练的事实标准。</figcaption></figure>
 <h4 class="para-heading">(a) 恒定调度（Constant）。</h4>
 <p>最简单的调度。适合短期微调，以避免学习率过度衰减。风险在于：缺乏退火意味着模型可能无法收敛到最尖锐的最小值。</p>
@@ -774,14 +774,14 @@ $$</div>
 <p>核心优势在于：稳定阶段允许在任意时刻打 checkpoint 并继续训练；而衰减阶段可在任一训练任务结束时再施加。</p>
 <h4 class="para-heading">(e) 带重启的余弦调度 — 带重启的随机梯度下降（Stochastic Gradient Descent with Warm Restarts, SGDR）。</h4>
 <p>周期性重启会将学习率重置为 $\eta_{\max}$，有助于逃离局部极小值。在 LLM 中并不常用，更适合较小的模型。</p>
-<h3 id="gradient-clipping">梯度裁剪（Gradient Clipping）</h3>
+<h3 id="gradient-clipping"><span class="sec-num">1.5.9</span>梯度裁剪（Gradient Clipping）</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>梯度裁剪（Gradient Clipping）</span></div><div class="callout-body"><p>当梯度的全局范数超过某阈值时，梯度裁剪会对其重新缩放：</p>
 <div class="math-block">$$
 g_t \leftarrow g_t \cdot \min\!\left(1,\; \frac{\tau}{\|g_t\|_2}\right)
 $$</div>
 <p>其中 $\tau$ 是 <code>max_grad_norm</code>（通常取 1.0）。</p></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>梯度裁剪 vs.\ 降低学习率</span></div><div class="callout-body"><p>梯度裁剪与降低学习率都能限制参数更新的幅度。区别在于：裁剪保留梯度的<em>方向</em>（只是缩放幅度），而较小的学习率会对所有更新一视同仁地缩放。裁剪更适合处理偶发的大梯度，同时不会拖慢正常训练步的速度。</p></div></div>
-<h4 id="putting-it-together-huggingface-optimizer-configuration">综合实践：HuggingFace 优化器配置</h4>
+<h4 id="putting-it-together-huggingface-optimizer-configuration"><span class="sec-num">1.5.9.1</span>综合实践：HuggingFace 优化器配置</h4>
 <p>下面的代码片段展示了本节中各概念——带解耦权重衰减的 AdamW（§1.6.6）、带线性预热的余弦学习率调度（§1.6.7）和梯度裁剪（§1.6.8）——如何借助 HuggingFace <code>transformers</code> 库在实践中结合起来。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>实践要点</span></div><div class="callout-body"><ul>
 <li><strong>权重衰减排除</strong>：bias 项和 LayerNorm 权重不应被正则化——它们参数很少，对其加正则反而损害性能 <a class="cite-link" href="../../references/index.html#bib-loshchilov2019adamw" title="Loshchilov, Ilya and Hutter, Frank (2019). Decoupled Weight Decay Regularization">[229]</a>。</li>
@@ -789,7 +789,7 @@ $$</div>
 <li><strong>梯度累积</strong>：在显存受限时模拟更大批量；裁剪作用于<em>累积后</em>的梯度。</li>
 <li><strong>BF16 vs. FP16</strong>：在 Ampere+ GPU 上优先 <code>bf16=True</code>（更宽的动态范围可免去损失缩放）；老硬件回退到 <code>fp16=True</code>。</li>
 </ul></div></div>
-<h3 id="mixed-precision-training">混合精度训练（Mixed Precision Training）</h3>
+<h3 id="mixed-precision-training"><span class="sec-num">1.5.10</span>混合精度训练（Mixed Precision Training）</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>BF16 vs.\ FP16</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>格式</strong></th><th><strong>指数位数</strong></th><th><strong>尾数位数</strong></th><th><strong>动态范围</strong></th></tr></thead><tbody><tr><td>FP32</td><td>8</td><td>23</td><td>$\sim 10^{-38}$ to $10^{38}$</td></tr><tr><td>BF16</td><td>8</td><td>7</td><td>与 FP32 相同（指数位相同）</td></tr><tr><td>FP16</td><td>5</td><td>10</td><td>$\sim 6 \times 10^{-5}$ to $65504$</td></tr></tbody></table></div></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>选 BF16 而不是 FP16：在 LLM 训练中范围比精度更重要</span></div><div class="callout-body"><p>BF16 与 FP32 拥有相同的指数范围，能表示同样范围的数值（只是尾数精度更低）。FP16 的动态范围则小得多——超过 65504 的梯度或激活值会溢出（NaN/Inf）。这就是为什么 FP16 训练需要<em>损失缩放（Loss Scaling）</em>（把损失乘以一个大常数以让梯度保持在 FP16 范围内），而 BF16 训练通常不需要。A100 与 H100 原生支持 BF16；除非有特殊理由，否则请使用 BF16。</p></div></div>
 <h4 class="para-heading">损失缩放（Loss Scaling，仅 FP16）。</h4>
@@ -812,8 +812,8 @@ $$</div>
 <li>长时间训练（大量微小梯度更新需要累积）</li>
 <li>学习率较小（每次更新相对权重幅度极小）</li>
 </ul>
-<p>对于学习率较大的短期 SFT，仅用 BF16（不保留 FP32 主权重）通常也能跑通且节省显存。但对于 RL 训练，FP32 主权重必不可少——参见 §<a class="xref-link" href="../../part-2/ch11/index.html#secrl-optimizer-config">RL 训练的优化器配置</a>。</p></div></div>
-<h4 id="mixed-precision-in-practice-huggingface">混合精度实战：HuggingFace</h4>
+<p>对于学习率较大的短期 SFT，仅用 BF16（不保留 FP32 主权重）通常也能跑通且节省显存。但对于 RL 训练，FP32 主权重必不可少——参见 §<a class="xref-link" href="../../part-2/ch11/index.html#secrl-optimizer-config">11.15 RL 训练的优化器配置</a>。</p></div></div>
+<h4 id="mixed-precision-in-practice-huggingface"><span class="sec-num">1.5.10.1</span>混合精度实战：HuggingFace</h4>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>代码层面 BF16 与 FP16 的关键差异</span></div><div class="callout-body"><ul>
 <li><strong>BF16</strong>：只需用 <code>autocast(dtype=torch.bfloat16)</code> 包裹即可，无需 scaler。代码更简单，数值更稳定。</li>
 <li><strong>FP16</strong>：需要 <code>GradScaler</code> 以防止梯度下溢。scaler 会动态调节乘子；若检测到溢出（NaN）就会跳过该 optimizer step 并降低缩放因子。</li>
@@ -822,9 +822,9 @@ $$</div>
 </ul></div></div>
 <h4 class="para-heading">FP8 与 FP4：下一代训练精度。</h4>
 <p>DeepSeek-V3 <a class="cite-link" href="../../references/index.html#bib-deepseekv3" title="DeepSeek-AI (2024). DeepSeek-V3 Technical Report">[67]</a> 证明：以 FP8（前向传播用 E4M3，反向传播用 E5M2）配合细粒度逐 tile 缩放训练 671B 参数模型，相对 BF16 仅损失不到 0.25%——而总训练成本约为 <span class="lit-dollar">$</span>5.6M。关键技术包括：用随机舍入（stochastic rounding）降低量化偏差、让缩放因子逐 tile 适应局部激活幅度，以及在量化敏感度最高的首尾层保持更高精度。NVIDIA 的 Nemotron 3 更进一步，采用 NVFP4（4-bit），通过在大约 15% 的层上维持 BF16，在超过 25T 训练 token 上证明了稳定性。其经济含义极为深远：精心的精度工程能把前沿训练成本降低 3–5$\times$，让数十亿参数的训练不再只是最大实验室的专利。</p>
-<h3 id="practical-optimizer-settings-by-training-phase">各训练阶段的优化器配置实践</h3>
+<h3 id="practical-optimizer-settings-by-training-phase"><span class="sec-num">1.5.11</span>各训练阶段的优化器配置实践</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>优化器超参数参考表</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>阶段</strong></th><th><strong>优化器</strong></th><th><strong>学习率</strong></th><th><strong>权重衰减</strong></th><th><strong>预热</strong></th><th><strong>调度</strong></th></tr></thead><tbody><tr><td>预训练</td><td>AdamW</td><td>$3\text{e-}4$</td><td>0.1</td><td>2000 步</td><td>WSD 或 Cosine</td></tr><tr><td>SFT</td><td>AdamW</td><td>$2\text{e-}5$</td><td>0.01</td><td>100 步</td><td>Cosine</td></tr><tr><td>LoRA SFT</td><td>AdamW</td><td>$2\text{e-}4$</td><td>0.01</td><td>100 步</td><td>Cosine</td></tr></tbody></table></div>
-<p><em>以上均使用：$\beta_1{=}0.9$、$\beta_2{=}0.95$、$\epsilon{=}10^{-8}$、<code>max_grad_norm</code>=1.0、BF16。RL 相关设置参见 §<a class="xref-link" href="../../part-2/ch11/index.html#secrl-optimizer-config">RL 训练的优化器配置</a>。</em></p></div></div>
+<p><em>以上均使用：$\beta_1{=}0.9$、$\beta_2{=}0.95$、$\epsilon{=}10^{-8}$、<code>max_grad_norm</code>=1.0、BF16。RL 相关设置参见 §<a class="xref-link" href="../../part-2/ch11/index.html#secrl-optimizer-config">11.15 RL 训练的优化器配置</a>。</em></p></div></div>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>诊断训练不稳定</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 监控以下指标以诊断优化器问题：
 # 1. 梯度范数 —— 大多数时候应 &lt; max_grad_norm
 # 2. 损失缩放因子（FP16）—— 应稳定，不应持续减小
@@ -864,9 +864,9 @@ def log_optimizer_stats(model, optimizer, step):
 <li>若损失不稳定（震荡）：学习率过高或预热过短</li>
 </ul>
 <p>第二重要的超参数是批大小（通过线性缩放规则影响梯度噪声和有效学习率）。其他都是次要的。</p></div></div>
-<h2 id="flash-attention-algorithm-and-hardware-awareness">FlashAttention——算法与硬件感知</h2>
+<h2 id="flash-attention-algorithm-and-hardware-awareness"><span class="sec-num">1.6</span>FlashAttention——算法与硬件感知</h2>
 <p>FlashAttention <a class="cite-link" href="../../references/index.html#bib-dao2022flashattention" title="Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and Rudra, Atri and Ré, Christopher (2022). FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness">[63]</a><a class="cite-link" href="../../references/index.html#bib-dao2023flashattention2" title="Dao, Tri (2024). FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning">[62]</a>是自 Transformer 本身以来深度学习领域最具影响力的算法创新之一。它不改变 Attention 的数学结果——计算出的输出与原始 Attention <em>完全相同</em>——但它重构了内存访问模式，让 GPU 上容量有限的高速 SRAM 承担所有重活，从而将高带宽内存（HBM）占用从 $O(n^2)$ 降至 $O(n)$，并在典型工作负载上带来 2–4$\times$ 的端到端实际墙钟时间加速。</p>
-<h3 id="the-standard-attention-memory-problem">标准 Attention 的内存问题</h3>
+<h3 id="the-standard-attention-memory-problem"><span class="sec-num">1.6.1</span>标准 Attention 的内存问题</h3>
 <p>标准的缩放点积 Attention 为：</p>
 <div class="math-block">$$
 \text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right) V
@@ -880,7 +880,7 @@ $$</div>
 </ul>
 <p>在 $n=8192$、$d=128$、BF16 条件下：仅 Attention 矩阵本身就达到 $8192^2 \times 2 \approx 134$ MB <em>每头</em>。若有 32 个头，单单一层的 Attention 分数就要占用 4.3 GB。</p></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么 $O(n^2)$ 是灾难性的</span></div><div class="callout-body"><p>Attention 矩阵必须写入 HBM（对长序列而言它放不进 SRAM），随后再读出来做 Softmax，然后再读一次用于 $PV$ 乘法。每一次 HBM 往返都很慢。当 $n=32768$（32K 上下文）时，Attention 矩阵达 $32768^2 \times 2 \approx 2$ GB <em>每头</em>——完全无法存储。</p></div></div>
-<h3 id="the-flash-attention-key-insight-tiling-and-online-softmax">FlashAttention 的核心洞察——分块（Tiling）与在线 Softmax（Online Softmax）</h3>
+<h3 id="the-flash-attention-key-insight-tiling-and-online-softmax"><span class="sec-num">1.6.2</span>FlashAttention 的核心洞察——分块（Tiling）与在线 Softmax（Online Softmax）</h3>
 <p>核心洞察是：<strong>我们从不需要把完整的 $n \times n$ 矩阵一次性放入内存</strong>。如果使用<em>在线 Softmax</em>技巧，就可以按块逐步计算输出 $O$。</p>
 <h4 class="para-heading">在线 Softmax（Online Softmax）。</h4>
 <p>回想一下，为了数值稳定性，Softmax 需要一个全局最大值：</p>
@@ -895,7 +895,7 @@ $$</div>
 <li>$O_{\text{new}} = \frac{1}{\ell_{\text{new}}} \left( e^{m_{\text{old}} - m_{\text{new}}} \cdot \ell_{\text{old}} \cdot O_{\text{old}} + e^{s_{\text{new}} - m_{\text{new}}} \cdot V_{\text{new}} \right)$</li>
 </ol>
 <p>这在数学上等价于一次性对所有块计算 Softmax。</p></div></div>
-<h3 id="the-flash-attention-algorithm">FlashAttention 算法</h3>
+<h3 id="the-flash-attention-algorithm"><span class="sec-num">1.6.3</span>FlashAttention 算法</h3>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>FlashAttention 前向传播——分块（Block Tiling）</span></div><div class="callout-body"><p><strong>设定：</strong> SRAM 大小 $M$。块大小 $B_r = \lceil M / (4d) \rceil$，$B_c = \min(\lceil M / (4d) \rceil, d)$。</p>
 <ol>
 <li>将 $Q$ 划分为 $T_r = \lceil n / B_r \rceil$ 块 $Q_1, \ldots, Q_{T_r}$</li>
@@ -917,14 +917,14 @@ $$</div>
 <p><strong>关键：</strong> $S_{ij}$（Attention 块）在 SRAM 中计算并丢弃。它<em>从不写入 HBM</em>。</p></div></div>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>FlashAttention 复杂度</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th></th><th><strong>标准 Attention</strong></th><th><strong>FlashAttention</strong></th></tr></thead><tbody><tr><td>内存（HBM）</td><td>$O(n^2)$</td><td>$O(n)$</td></tr><tr><td>HBM 读写量</td><td>$O(n^2 d)$</td><td>$O(n^2 d / M)$</td></tr><tr><td>FLOPs</td><td>$O(n^2 d)$</td><td>$O(n^2 d)$（相同）</td></tr><tr><td>加速比</td><td>1$\times$</td><td>2–4$\times$</td></tr></tbody></table></div>
 <p>在前向传播中，总 FLOPs 仍为 $O(n^2 d)$——与标准 Attention 完全相同。FlashAttention 的加速完全来自于削减缓慢的 HBM 流量，而不是减少运算。（反向传播由于重计算实际上执行了<em>更多</em> FLOPs，但墙钟时间仍然更短，因为节省下来的内存带宽占主导。）</p></div></div>
-<h3 id="flash-attention-2-better-parallelism">FlashAttention 2——更好的并行性</h3>
+<h3 id="flash-attention-2-better-parallelism"><span class="sec-num">1.6.4</span>FlashAttention 2——更好的并行性</h3>
 <p>FlashAttention 2 <a class="cite-link" href="../../references/index.html#bib-dao2023flashattention2" title="Dao, Tri (2024). FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning">[62]</a> 做出了三项关键改进：</p>
 <ol>
 <li><strong>减少非矩阵乘法 FLOPs：</strong> 原版 FA 在内循环中存在不必要的重缩放操作。FA2 重构循环以最小化这些操作。在 A100 上，Tensor Core 矩阵乘法比标量运算快约 16$\times$，因此即便内循环中只有少量非矩阵乘法工作，也会成为延迟瓶颈。</li>
 <li><strong>序列维度上更好的并行性：</strong> FA1 仅在 batch 和 head 上并行。FA2 还在 query 序列维度上并行，使长序列、小批量场景下的 GPU 利用率显著提升。</li>
 <li><strong>因果掩码优化：</strong> 对于自回归（因果）Attention，大约一半的块是完全被掩码的。FA2 完全跳过这些块，相对于双向 Attention 带来约 2$\times$ 的加速。</li>
 </ol>
-<h3 id="flash-attention-3-hopper-architecture">FlashAttention 3——Hopper 架构</h3>
+<h3 id="flash-attention-3-hopper-architecture"><span class="sec-num">1.6.5</span>FlashAttention 3——Hopper 架构</h3>
 <p>FlashAttention 3 <a class="cite-link" href="../../references/index.html#bib-shah2024flashattention3" title="Shah, Jay and Bikshandi, Ganesh and Zhang, Ying and Thakkar, Vijay and Ramani, Pradeep and Dao, Tri (2024). FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-Precision">[316]</a> 专为 H100 设计，并利用了三项 Hopper 特有的特性：</p>
 <ul>
 <li><strong>TMA（Tensor Memory Accelerator，张量内存加速器）：</strong> H100 有一个专用硬件单元用于在 HBM 和 SRAM 之间进行异步批量数据搬移。FA3 利用 TMA 让数据加载与计算重叠，从而隐藏内存延迟。</li>
@@ -932,7 +932,7 @@ $$</div>
 <li><strong>FP8 支持：</strong> H100 以 BF16 两倍的吞吐量支持 FP8（E4M3/E5M2）Tensor Core 运算。FA3 支持 FP8 Attention，并通过逐块量化来保持精度。</li>
 </ul>
 <p>FA3 在 FP16 Attention 上可达 <strong>H100 理论峰值的 75%</strong>，相比之下 FA2 约为 35%。</p>
-<h3 id="flash-attention-4-blackwell-architecture">FlashAttention 4——Blackwell 架构</h3>
+<h3 id="flash-attention-4-blackwell-architecture"><span class="sec-num">1.6.6</span>FlashAttention 4——Blackwell 架构</h3>
 <p>FlashAttention 4 <a class="cite-link" href="../../references/index.html#bib-zadouri2026flashattention4" title="Zadouri, Ted and Shah, Jay and Bikshandi, Ganesh and Dao, Tri (2026). FlashAttention-4: Hardware-Efficient Attention on Blackwell GPUs with Minimal Software Design">[402]</a> 面向 NVIDIA 的 Blackwell GPU（B200/GB200），这类 GPU 将 Tensor Core 吞吐量提高到 2.25 PFLOP/s（BF16），但非矩阵乘法单元（指数运算、共享内存带宽）的扩展速度较慢。这种<em>非对称的硬件扩展</em>意味着瓶颈发生了转移：在 Blackwell 上，Attention 的限制因素不再是矩阵乘法，而是 Softmax 指数运算以及围绕它们的共享内存流量。</p>
 <p>FA4 通过四项关键技术来应对这一问题：</p>
 <ul>
@@ -950,15 +950,15 @@ $$</div>
 <li>在同一硬件上比 Triton 快 <strong>2.7$\times$</strong></li>
 </ul>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>软硬件协同演化</span></div><div class="callout-body"><p>FlashAttention 系列体现了一条关键原则：每一代 GPU 都会让瓶颈发生转移，因此需要新的算法思想而不仅是重新编译。A80 $\to$ 内存带宽受限（FA1/FA2：分块 + 重计算）。H100 $\to$ 数据搬移受限（FA3：TMA + warp 专用化）。B200 $\to$ 非矩阵乘法计算受限（FA4：软件模拟 exp + 条件式重缩放）。理解<em>硬件瓶颈究竟在哪</em>是编写高效内核的前提。</p></div></div>
-<h2 id="secpretraining">预训练：最佳实践</h2>
+<h2 id="secpretraining"><span class="sec-num">1.7</span>预训练：最佳实践</h2>
 <p>预训练是 LLM 开发中代价最高的阶段——消耗数百万 GPU 小时，需要对数据、算力和超参数进行精心编排。本节提炼 Llama-3 <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a>、Chinchilla <a class="cite-link" href="../../references/index.html#bib-hoffmann2022chinchilla" title="Hoffmann, Jordan and Borgeaud, Sebastian and Mensch, Arthur and others (2022). Training Compute-Optimal Large Language Models">[133]</a> 和 GPT-4 <a class="cite-link" href="../../references/index.html#bib-openai2023gpt4" title="OpenAI (2023). GPT-4 Technical Report">[265]</a> 的关键经验。</p>
-<h3 id="training-objective">训练目标</h3>
+<h3 id="training-objective"><span class="sec-num">1.7.1</span>训练目标</h3>
 <p>所有现代仅解码器 LLM 都使用<strong>因果语言建模（Causal Language Modeling，CLM）</strong>：</p>
 <div class="math-block">$$
 \mathcal{L}_\text{CLM} = -\frac{1}{T}\sum_{t=1}^T \log P_\theta(x_t \mid x_{&lt;t})
 $$</div>
 <p>这个简单的目标——在足够的数据和规模下——无需显式监督就能产生涌现能力（上下文学习、推理、指令遵循） <a class="cite-link" href="../../references/index.html#bib-brown2020language" title="Brown, Tom and Mann, Benjamin and Ryder, Nick and others (2020). Language Models Are Few-Shot Learners">[33]</a>。</p>
-<h3 id="data-pipeline">数据流水线</h3>
+<h3 id="data-pipeline"><span class="sec-num">1.7.2</span>数据流水线</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>预训练数据配方</span></div><div class="callout-body"><ul>
 <li><strong>规模</strong>：前沿模型为 1–15 万亿 Token（Llama-3：15T Token）</li>
 <li><strong>来源</strong>：网页抓取（80%）、代码（10%）、书籍/论文（5%）、精选数据（5%）</li>
@@ -966,29 +966,29 @@ $$</div>
 <li><strong>质量过滤</strong>：基于困惑度的分类器、启发式过滤器（长度、语种识别、毒性）</li>
 <li><strong>数据混合</strong>：跨域温度加权采样；为推理能力提升代码与数学的权重</li>
 </ul></div></div>
-<h3 id="scaling-laws">扩展律</h3>
+<h3 id="scaling-laws"><span class="sec-num">1.7.3</span>扩展律</h3>
 <p>Hoffmann 等 <a class="cite-link" href="../../references/index.html#bib-hoffmann2022chinchilla" title="Hoffmann, Jordan and Borgeaud, Sebastian and Mensch, Arthur and others (2022). Training Compute-Optimal Large Language Models">[133]</a>表明，算力最优的训练需要平衡模型大小 $N$ 和数据大小 $D$：$N_\text{opt} \propto C^{0.50}$，$D_\text{opt} \propto C^{0.50}$。70B 模型的算力最优点约在 1.4T Token。实际中，模型通常被<em>过训练</em>（Token 数超过 Chinchilla 最优值），因为推理成本随模型大小而非训练 Token 数扩展——较小的过训练模型部署成本更低。</p>
-<h3 id="key-hyperparameters">关键超参数</h3>
+<h3 id="key-hyperparameters"><span class="sec-num">1.7.4</span>关键超参数</h3>
 <div class="table-wrap"><div class="table-caption">已发表模型的预训练超参数。</div><table><thead><tr><th><strong>设置</strong></th><th><strong>Llama-3 405B</strong></th><th><strong>Llama-3 8B</strong></th><th><strong>Qwen-2.5 72B</strong></th><th><strong>Mistral 7B</strong></th></tr></thead><tbody><tr><td>Token 数</td><td>15T</td><td>15T</td><td>18T</td><td>8T</td></tr><tr><td>批大小（Token）</td><td>16M</td><td>4M</td><td>4M</td><td>4M</td></tr><tr><td>峰值学习率</td><td>$8\text{e-}5$</td><td>$3\text{e-}4$</td><td>$3\text{e-}4$</td><td>$3\text{e-}4$</td></tr><tr><td>调度策略</td><td>WSD</td><td>WSD</td><td>Cosine</td><td>Cosine</td></tr><tr><td>权重衰减</td><td>0.1</td><td>0.1</td><td>0.1</td><td>0.1</td></tr><tr><td>上下文长度</td><td>8192</td><td>8192</td><td>4096$\to$32K</td><td>8192</td></tr></tbody></table></div>
-<h3 id="common-failure-modes">常见失败模式</h3>
+<h3 id="common-failure-modes"><span class="sec-num">1.7.5</span>常见失败模式</h3>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>预训练陷阱</span></div><div class="callout-body"><ul>
 <li><strong>损失尖峰</strong>：由坏数据批次或数值不稳定引发的损失突增。Llama-3 报告通过回滚检查点并跳过问题批次来处理。</li>
 <li><strong>记忆化</strong>：模型逐字复述训练数据。修复：激进去重；监控抽取攻击。</li>
 <li><strong>上下文长度</strong>：在短序列上训练却部署到长上下文会失败。应在长文档上做继续预训练 + RoPE 缩放。</li>
 </ul></div></div>
-<h3 id="secmid-training">中期训练：为强化学习做准备</h3>
+<h3 id="secmid-training"><span class="sec-num">1.7.6</span>中期训练：为强化学习做准备</h3>
 <p>在原始预训练与后训练之间，一个新的流水线阶段已经浮现。<em>中期训练（Mid-training）</em>（有时也叫“继续预训练（continued pretraining）”或“退火（annealing）”）在高质量精选数据上提高 STEM、数学与代码的权重，同时把上下文长度扩展到 128K–256K token。它的目的不是传授新知识，而是<em>让模型为 RL 做好准备</em>：植入验证、回溯、子目标分解这些认知行为，供之后的强化学习放大。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>中期训练决定 RL 就绪度</span></div><div class="callout-body"><p>OctoThinker <a class="cite-link" href="../../references/index.html#bib-octothinker2025" title="Liu, Zichen and others (2025). OctoThinker: Mid-Training Determines RL-Readiness of Base Models">[442]</a> 证明：中期训练的数据构成决定了 base 模型是否会对 RL 产生响应。同一套 GRPO 配方在 Qwen（其中期训练富含推理内容）上带来了显著的推理提升，在 Llama（缺少此类内容）上却完全失败。差异不在模型大小或架构——而在于 base 模型是否已经展现出 RL 可以强化的自我纠正行为。</p></div></div>
 <p>典型的中期训练使用 100B–500B token 的精选高质量数据，搭配余弦衰减的学习率。Llama 3 的“退火尾巴（annealing tail）”、MiMo 的三阶段混合（把数学+代码提高到 70%），以及 MAI-Thinking-1 对 STEM 的显式加权，都是这一模式的实例。</p>
-<h2 id="secsft">监督微调（Supervised Fine-Tuning，SFT）</h2>
+<h2 id="secsft"><span class="sec-num">1.8</span>监督微调（Supervised Fine-Tuning，SFT）</h2>
 <p>SFT 通过在精选的「提示——回复」对上训练，将预训练语言模型转化为指令遵循助手。它是从原始语言建模到 RLHF 的桥梁。</p>
-<h3 id="sft-objective">SFT 目标</h3>
+<h3 id="sft-objective"><span class="sec-num">1.8.1</span>SFT 目标</h3>
 <p>损失与 CLM 相同，但只在<strong>回复 Token</strong> 上计算：</p>
 <div class="math-block">$$
 \mathcal{L}_\text{SFT} = -\frac{1}{|y|}\sum_{t=1}^{|y|} \log P_\theta(y_t \mid x_\text{prompt}, y_{&lt;t})
 $$</div>
 <p>提示 Token 提供上下文但不接收梯度（标签设为 $-100$）。</p>
-<h3 id="data-quality-the-lima-principle">数据质量：LIMA 原则</h3>
+<h3 id="data-quality-the-lima-principle"><span class="sec-num">1.8.2</span>数据质量：LIMA 原则</h3>
 <p>Zhou 等 <a class="cite-link" href="../../references/index.html#bib-zhou2023lima" title="Zhou, Chunting and Liu, Pengfei and Xu, Puxin and others (2023). LIMA: Less Is More for Alignment">[423]</a>证明，1,000 个精心策划的样例可以匹敌在 50K+ 嘈杂样例上训练的模型。关键要求：</p>
 <ul>
 <li><strong>多样性</strong>：涵盖问答、摘要、代码、数学、创意写作、多轮对话</li>
@@ -996,7 +996,7 @@ $$</div>
 <li><strong>长度平衡</strong>：混合短（单句）和长（多段落）回复</li>
 <li><strong>去污染</strong>：移除与评估基准的重叠</li>
 </ul>
-<h3 id="training-configuration">训练配置</h3>
+<h3 id="training-configuration"><span class="sec-num">1.8.3</span>训练配置</h3>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import SFTTrainer, SFTConfig
 
 sft_config = SFTConfig(
@@ -1017,7 +1017,7 @@ sft_config = SFTConfig(
 trainer = SFTTrainer(model=model, args=sft_config,
                      train_dataset=dataset, processing_class=tokenizer)
 trainer.train()</code></pre></div>
-<h3 id="efficient-training-solutions">高效训练方案</h3>
+<h3 id="efficient-training-solutions"><span class="sec-num">1.8.4</span>高效训练方案</h3>
 <p>标准的 HuggingFace 训练存在显著的性能浪费。多个库为 SFT 工作负载提供了即插即用的效率提升：</p>
 <h4 class="para-heading">Liger Kernel <a class="cite-link" href="../../references/index.html#bib-hsu2024liger" title="Hsu, Pin-Lun and Dai, Yun and Kothapalli, Vignesh and others (2024). Liger-Kernel: Efficient Triton Kernels for LLM Training">[138]</a>。</h4>
 <p>LinkedIn 开源的一组 <strong>Triton 融合内核</strong>，在训练时替换标准的 PyTorch 算子。关键融合包括：</p>
@@ -1050,12 +1050,12 @@ trainer.train()</code></pre></div>
 <li><strong>研究 / 自定义训练循环</strong>：torchtune（透明、可改造、原生 PyTorch）</li>
 </ul>
 <p>它们是<em>互补的</em>：Liger 内核可同时在 TRL 和 torchtune 工作流中使用。</p></div></div>
-<h3 id="best-practices">最佳实践</h3>
+<h3 id="best-practices"><span class="sec-num">1.8.5</span>最佳实践</h3>
 <div class="table-wrap"><div class="table-caption">SFT 训练指南。</div><table><thead><tr><th><strong>实践</strong></th><th><strong>细节</strong></th></tr></thead><tbody><tr><td>打包（Packing）</td><td>将多个短样例拼接为一个序列（用 EOS 分隔）。避免填充浪费。</td></tr><tr><td>NEFTune <a class="cite-link" href="../../references/index.html#bib-jain2024neftune" title="Jain, Neel and Chiang, Ping-yeh and Wen, Yuxin and others (2024). NEFTune: Noisy Embeddings Improve Instruction Finetuning">[151]</a></td><td>在 Embedding 上添加均匀噪声（$\alpha=5$）。零代价提升 MT-Bench 5–15%。</td></tr><tr><td>对话模板</td><td>始终使用模型原生模板。模板不匹配会降低质量。</td></tr><tr><td>Epoch 数</td><td>大数据集 2–3 个；小型（$&lt;$10K）精选集最多 5 个。过训练会导致格式记忆化。</td></tr></tbody></table></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>SFT 还不够</span></div><div class="callout-body"><p>SFT 能教会格式和基础的指令遵循，但难以可靠地教会：<em>偏好</em>（哪一个回复更好——需要 RLHF/DPO）、<em>拒绝</em>（何时不该回答——需要安全训练）、<em>校准</em>（说「我不知道」——需要带真实性奖励的 RL）、或<em>复杂推理</em>（多步推理链——需要带可验证奖励的 RL）。完整流水线是：Pretrain $\to$ SFT $\to$ RLHF/DPO。</p></div></div>
-<h2 id="lora-and-parameter-efficient-fine-tuning">LoRA 与参数高效微调</h2>
+<h2 id="lora-and-parameter-efficient-fine-tuning"><span class="sec-num">1.9</span>LoRA 与参数高效微调</h2>
 <p>对 70B 模型进行全量微调需要存储 70B 可训练参数及其优化器状态（560+ GB 内存）。低秩适配（Low-Rank Adaptation，LoRA） <a class="cite-link" href="../../references/index.html#bib-hu2021lora" title="Hu, Edward J. and Shen, Yelong and Wallis, Phillip and others (2022). LoRA: Low-Rank Adaptation of Large Language Models">[140]</a>提供了一种仅用 $&lt;$1% 参数即可微调、并达到相当质量的方法。</p>
-<h3 id="the-lora-insight">LoRA 的核心洞察</h3>
+<h3 id="the-lora-insight"><span class="sec-num">1.9.1</span>LoRA 的核心洞察</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>LoRA 核心思想</span></div><div class="callout-body"><p>不更新完整的权重矩阵 $W \in \mathbb{R}^{d \times d}$，而是学习一个低秩扰动：</p>
 <div class="math-block">$$
 W&#x27; = W + \frac{\alpha}{r} \cdot BA, \quad B \in \mathbb{R}^{d \times r}, \; A \in \mathbb{R}^{r \times d}
@@ -1079,7 +1079,7 @@ $$</div>
 <li><strong>为什么不直接调 LR？</strong> 可以，但 $\alpha/r$ 提供了一个<em>与秩无关</em>的旋钮。团队可以在不同秩的实验间共享 LR 配方。</li>
 <li><strong>rsLoRA 洞察</strong> <a class="cite-link" href="../../references/index.html#bib-kalajdzievski2023rslora" title="Kalajdzievski, Damjan (2023). A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA">[168]</a>：在高秩（$r \geq 64$）下，经验证据表明 $\alpha/\sqrt{r}$ 比 $\alpha/r$ 更稳定，因为 $BA$ 的方差按 $\sqrt{r}$ 而非 $r$ 缩放。</li>
 </ul></div></div>
-<h3 id="lora-hyperparameters">LoRA 超参数</h3>
+<h3 id="lora-hyperparameters"><span class="sec-num">1.9.2</span>LoRA 超参数</h3>
 <p>正确选择 LoRA 超参数至关重要——错误的秩或 alpha 要么欠拟合（约束过强），要么浪费内存（表达力过剩）。</p>
 <div class="table-wrap"><div class="table-caption">LoRA 超参数指南。</div><table><thead><tr><th><strong>超参数</strong></th><th><strong>典型值</strong></th><th><strong>建议</strong></th></tr></thead><tbody><tr><td><code>r</code>（秩）</td><td>8, 16, 32, 64</td><td>更高 = 更大容量但更多内存。从 16 开始。</td></tr><tr><td><code>lora_alpha</code></td><td>16, 32（通常 $= r$ 或 $2r$）</td><td>通过 $\alpha/r$ 缩放控制更新幅度。</td></tr><tr><td><code>target_modules</code></td><td><code>q_proj, k_proj, v_proj, o_proj</code></td><td>所有 Attention 投影。添加 <code>gate_proj, up_proj, down_proj</code> 以实现完整覆盖。</td></tr><tr><td><code>lora_dropout</code></td><td>0.0–0.1</td><td>正则化。小数据集通常用 0.05。</td></tr><tr><td><code>bias</code></td><td><code>&quot;none&quot;</code></td><td>训练偏置项新增参数极少但很少有帮助。</td></tr><tr><td>学习率</td><td>$1\text{e-}4$ 到 $3\text{e-}4$</td><td>高于全量微调（只更新适配器）。</td></tr></tbody></table></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>秩选择经验法则</span></div><div class="callout-body"><ul>
@@ -1089,9 +1089,9 @@ $$</div>
 <li><strong>r=128+</strong>：收益递减；考虑全量微调或更高秩的 QLoRA。</li>
 <li><strong>关键指标</strong>：若训练损失明显高于全量微调损失而停滞不前，则增大秩。</li>
 </ul></div></div>
-<h3 id="lora-variants">LoRA 变体</h3>
+<h3 id="lora-variants"><span class="sec-num">1.9.3</span>LoRA 变体</h3>
 <div class="table-wrap"><div class="table-caption">LoRA 变体及其创新。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>关键创新</strong></th><th><strong>适用场景</strong></th></tr></thead><tbody><tr><td><strong>QLoRA</strong> <a class="cite-link" href="../../references/index.html#bib-dettmers2023qlora" title="Dettmers, Tim and Pagnoni, Artidoro and Holtzman, Ari and Zettlemoyer, Luke (2023). QLoRA: Efficient Finetuning of Quantized Language Models">[71]</a></td><td>4-bit 量化基座 + BF16 的 LoRA。NF4 数据类型 + 双重量化。</td><td>在单张 48GB GPU 上微调 70B。</td></tr><tr><td><strong>DoRA</strong> <a class="cite-link" href="../../references/index.html#bib-liu2024dora" title="Liu, Shih-Yang and Wang, Chien-Yi and Yin, Hongxu and others (2024). DoRA: Weight-Decomposed Low-Rank Adaptation">[220]</a></td><td>将 $W$ 分解为幅度与方向；LoRA 只更新方向。</td><td>推理任务的泛化更好。</td></tr><tr><td><strong>LoRA+</strong> <a class="cite-link" href="../../references/index.html#bib-hayou2024loraplus" title="Hayou, Soufiane and Ghosh, Nikhil and Yu, Bin (2024). LoRA+: Efficient Low Rank Adaptation of Large Models">[129]</a></td><td>为 $A$/$B$ 使用不同的 LR。</td><td>免费的 2% 提升；无额外成本。</td></tr><tr><td><strong>AdaLoRA</strong> <a class="cite-link" href="../../references/index.html#bib-zhang2023adalora" title="Zhang, Qingru and Chen, Minshuo and Bukharin, Alexander and others (2023). AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning">[411]</a></td><td>跨层动态秩预算（基于 SVD 的重要性）。</td><td>算力预算非常紧张时。</td></tr><tr><td><strong>rsLoRA</strong> <a class="cite-link" href="../../references/index.html#bib-kalajdzievski2023rslora" title="Kalajdzievski, Damjan (2023). A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA">[168]</a></td><td>用 $\alpha/\sqrt{r}$ 而非 $\alpha/r$ 缩放。在高秩下稳定。</td><td>使用 $r \geq 64$ 时。</td></tr><tr><td><strong>VeRA</strong> <a class="cite-link" href="../../references/index.html#bib-kopiczko2024vera" title="Kopiczko, Dawid Jan and Blankevoort, Tijmen and Nagel, Markus (2024). VeRA: Vector-Based Random Matrix Adaptation">[180]</a></td><td>共享冻结的随机 $A, B$；只训练对角缩放。</td><td>极致的参数效率。</td></tr><tr><td><strong>LoRA-FA</strong></td><td>初始化后冻结 $A$；只训练 $B$。将 LoRA 内存减半。</td><td>内存受限场景。</td></tr></tbody></table></div>
-<h4 id="key-extensions-explained">关键扩展详解</h4>
+<h4 id="key-extensions-explained"><span class="sec-num">1.9.3.1</span>关键扩展详解</h4>
 <h4 class="para-heading">DoRA——权重分解低秩适配（Weight-Decomposed Low-Rank Adaptation，DoRA）。</h4>
 <p>DoRA <a class="cite-link" href="../../references/index.html#bib-liu2024dora" title="Liu, Shih-Yang and Wang, Chien-Yi and Yin, Hongxu and others (2024). DoRA: Weight-Decomposed Low-Rank Adaptation">[220]</a>观察到，全量微调倾向于改变权重向量的<em>方向</em>多于幅度。标准 LoRA 把二者混在一起。DoRA 将每个权重列分解为幅度 $m = \|W\|_\text{col}$ 和方向 $\hat{V} = W / \|W\|_\text{col}$，然后只对方向应用 LoRA：</p>
 <div class="math-block">$$
@@ -1150,13 +1150,13 @@ model = prepare_model_for_kbit_training(model)  # 为 QLoRA 做准备
 model = get_peft_model(model, lora_config)       # 添加 LoRA 适配器
 model.print_trainable_parameters()
 # 输出：trainable params: 83,886,080 || all params: 70,553,706,496 || 0.12%</code></pre></div>
-<h3 id="other-peft-approaches">其他 PEFT 方法</h3>
+<h3 id="other-peft-approaches"><span class="sec-num">1.9.4</span>其他 PEFT 方法</h3>
 <p>LoRA 主导了现代实践，但并非唯一的参数高效方法。为完整起见，列出主要的替代方案：</p>
 <div class="table-wrap"><div class="table-caption">参数高效微调（Parameter-Efficient Fine-Tuning，PEFT）方法家族。LoRA 是 LLM 微调的事实标准；其余方法列在此处用于历史背景和小众使用场景。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>机制</strong></th><th><strong>优点 / 缺点</strong></th><th><strong>现状</strong></th></tr></thead><tbody><tr><td><strong>LoRA</strong> <a class="cite-link" href="../../references/index.html#bib-hu2021lora" title="Hu, Edward J. and Shen, Yelong and Wallis, Phillip and others (2022). LoRA: Low-Rank Adaptation of Large Language Models">[140]</a>（及变体）</td><td>在现有权重上添加低秩矩阵</td><td>推理时可合并（零开销）；支持完善；适用于所有架构</td><td><strong>标准</strong></td></tr><tr><td><strong>Adapters</strong> <a class="cite-link" href="../../references/index.html#bib-houlsby2019adapters" title="Houlsby, Neil and Giber, Andrei and Jastrzebski, Stanislaw and others (2019). Parameter-Efficient Transfer Learning for NLP">[137]</a></td><td>在层之间插入小型瓶颈 MLP</td><td>模块化；可堆叠；增加推理延迟（额外的串行层）</td><td>很少使用</td></tr><tr><td><strong>前缀微调</strong> <a class="cite-link" href="../../references/index.html#bib-li2021prefix" title="Li, Xiang Lisa and Liang, Percy (2021). Prefix-Tuning: Optimizing Continuous Prompts for Generation">[203]</a></td><td>在每层 K/V 前拼接可学习的「虚拟 Token」</td><td>不修改权重；对生成任务有效；占用上下文长度</td><td>小众</td></tr><tr><td><strong>提示微调</strong> <a class="cite-link" href="../../references/index.html#bib-lester2021prompt" title="Lester, Brian and Al-Rfou, Rami and Constant, Noah (2021). The Power of Scale for Parameter-Efficient Prompt Tuning">[197]</a></td><td>在输入前拼接可学习的软提示 Embedding</td><td>参数极少（$&lt;$0.01%）；复杂任务上弱于 LoRA</td><td>小众</td></tr><tr><td><strong>IA3</strong> <a class="cite-link" href="../../references/index.html#bib-liu2022ia3" title="Liu, Haokun and Tam, Derek and Muqeeth, Mohammed and others (2022). Few-Shot Parameter-Efficient Fine-Tuning Is Better and Cheaper Than in-Context Learning">[214]</a></td><td>用学到的向量对 K、V 和 FFN 激活进行重缩放</td><td>参数比 LoRA 更少；可合并；容量有限</td><td>已弃用</td></tr><tr><td><strong>BitFit</strong> <a class="cite-link" href="../../references/index.html#bib-zaken2022bitfit" title="Zaken, Elad Ben and Ravfogel, Shauli and Goldberg, Yoav (2022). BitFit: Simple Parameter-Efficient Fine-Tuning for Transformer-Based Masked Language-Models">[404]</a></td><td>只训练偏置项</td><td>参数接近于零；在简单任务上意外有效；表达力有限</td><td>历史方法</td></tr></tbody></table></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么 LoRA 胜出</span></div><div class="callout-body"><p>LoRA 成为标准是因为它独特地兼具：(1) <strong>零推理开销</strong>——适配器可合并入基座权重，不像 Adapters 或前缀微调会增加延迟或消耗上下文；(2) <strong>可组合性</strong>——多个 LoRA 适配器可在服务时切换，用于多租户部署；(3) <strong>生态支持</strong>——HuggingFace PEFT、TRL、vLLM 以及所有主流框架都对 LoRA 有一等支持；(4) <strong>大规模验证</strong>——Meta、Google 以及 HuggingFace 上大多数开源微调都在生产中使用。除非你有 LoRA 无法满足的特定约束，否则它应当是你的默认选择。</p></div></div>
-<h2 id="mixture-of-experts-moe">专家混合模型（Mixture of Experts，MoE）</h2>
+<h2 id="mixture-of-experts-moe"><span class="sec-num">1.10</span>专家混合模型（Mixture of Experts，MoE）</h2>
 <p>专家混合模型 <a class="cite-link" href="../../references/index.html#bib-shazeer2017outrageously" title="Shazeer, Noam and Mirhoseini, Azalia and Maziarz, Krzysztof and others (2017). Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer">[319]</a><a class="cite-link" href="../../references/index.html#bib-jiang2024mixtral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Roux, Antoine and others (2024). Mixtral of Experts">[158]</a> 通过对每个 Token 只激活参数的一个子集，从而在不按比例增加计算成本的情况下扩展模型容量。</p>
-<h3 id="architecture">架构</h3>
+<h3 id="architecture"><span class="sec-num">1.10.1</span>架构</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MoE 层</span></div><div class="callout-body"><p>在一个 MoE Transformer 中，每个块中的 FFN 层被替换为 $N$ 个并行的“专家” FFN，再加上一个 <strong>路由器（router）</strong> 来选择使用哪些专家：</p>
 <div class="math-block">$$
 \text{MoE}(x) = \sum_{i=1}^{N} g_i(x) \cdot E_i(x), \quad g(x) = \text{TopK}(\text{softmax}(W_r x))
@@ -1168,14 +1168,14 @@ $$</div>
 <li>总参数量随 $N$ 增长；<strong>激活参数量</strong> 按 FFN 大小的 $K/N$ 比例增长</li>
 </ul></div></div>
 <figure class="doc-figure"><img src="../../assets/figures/fig_012_fig12.png" alt="具有 8 个专家和 Top-2 路由的 MoE 层。每个 Token 只计算门控值最高的两个专家；其余专家被完全跳过。"><figcaption>具有 8 个专家和 Top-2 路由的 MoE 层。每个 Token 只计算门控值最高的两个专家；其余专家被完全跳过。</figcaption></figure>
-<h3 id="load-balancing">负载均衡</h3>
+<h3 id="load-balancing"><span class="sec-num">1.10.2</span>负载均衡</h3>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>负载均衡问题</span></div><div class="callout-body"><p>在没有约束的情况下，路由器可能会把大多数 Token 都发送到相同的 1–2 个专家上（“专家坍缩（expert collapse）”）。这既浪费了容量，又造成了跨 GPU 的计算不均衡（每个专家通常位于不同的 GPU 上）。</p>
 <p><strong>解决方案</strong>：添加一个辅助的负载均衡损失：</p>
 <div class="math-block">$$
 \mathcal{L}_{\text{bal}} = \alpha \cdot N \sum_{i=1}^{N} f_i \cdot p_i
 $$</div>
 <p>其中 $f_i$ 表示路由到专家 $i$ 的 Token 比例，$p_i$ 表示专家 $i$ 的平均路由概率。这鼓励了对专家的均匀利用。</p></div></div>
-<h3 id="noisy-top-k-gating-making-discrete-routing-trainable">噪声 Top-K 门控（Noisy Top-K Gating）：让离散路由变得可训练</h3>
+<h3 id="noisy-top-k-gating-making-discrete-routing-trainable"><span class="sec-num">1.10.3</span>噪声 Top-K 门控（Noisy Top-K Gating）：让离散路由变得可训练</h3>
 <p>MoE 的核心挑战在于 <strong>top-$k$ 选择是不可微的</strong>——你无法通过一个硬性的“挑选前 2 名”操作反向传播。该领域发展出了两个关键技巧来解决这个问题：</p>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>路由可微性问题</span></div><div class="callout-body"><p>路由器为每个专家计算 logits $h(x) = W_r \cdot x$，然后选择 top-$k$。但是：</p>
 <ul>
@@ -1224,11 +1224,11 @@ $$</div>
 </ul>
 <h4 class="para-heading">无辅助损失负载均衡。</h4>
 <p>标准做法是在训练损失上加一个均衡惩罚项，但 DeepSeek <a class="cite-link" href="../../references/index.html#bib-wang2024auxfree" title="Wang, Zhihao and others (2024). Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts">[445]</a> 证明这会与路由信号相互对抗：损失把利用率推向均匀，而路由器想要专业化。他们的解决方案把均衡完全移出梯度，改为一个基于观测利用率更新的逐专家路由<em>偏置（bias）</em>——同时实现了更好的质量<em>和</em>更高的专家专业化。Qwen 的后续洞见进一步揭示：<em>聚合范围</em>比机制本身更重要——按微批次（常见默认）计算均衡统计会悄无声息地摧毁专业化，因为微批次过于同质。像 MAI-Thinking-1 所证实的那样，在整个全局批次上聚合，才能恢复专家分化所需的多样性信号。</p></div></div>
-<h3 id="notable-moe-models">值得关注的 MoE 模型</h3>
+<h3 id="notable-moe-models"><span class="sec-num">1.10.4</span>值得关注的 MoE 模型</h3>
 <div class="table-wrap"><table><thead><tr><th><strong>模型</strong></th><th><strong>总参数量</strong></th><th><strong>激活参数量</strong></th><th><strong>专家</strong></th><th><strong>创新点</strong></th></tr></thead><tbody><tr><td>Switch Transformer <a class="cite-link" href="../../references/index.html#bib-fedus2022switch" title="Fedus, William and Zoph, Barret and Shazeer, Noam (2022). Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity">[84]</a></td><td>1.6T</td><td>100B</td><td>128, Top-1</td><td>首个大规模 MoE；简化的路由</td></tr><tr><td>Mixtral 8x7B <a class="cite-link" href="../../references/index.html#bib-jiang2024mixtral" title="Jiang, Albert Q. and Sablayrolles, Alexandre and Roux, Antoine and others (2024). Mixtral of Experts">[158]</a></td><td>47B</td><td>13B</td><td>8, Top-2</td><td>开放权重；质量媲美 Llama-2 70B</td></tr><tr><td>DeepSeek-V2 <a class="cite-link" href="../../references/index.html#bib-deepseekv2" title="DeepSeek-AI (2024). DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model">[66]</a></td><td>236B</td><td>21B</td><td>160, Top-6</td><td>带共享 + 路由专家的 DeepSeekMoE</td></tr><tr><td>Qwen-MoE <a class="cite-link" href="../../references/index.html#bib-qwen2024qwen25" title="Qwen Team (2024). Qwen2.5: A Party of Foundation Models">[291]</a></td><td>14.3B</td><td>2.7B</td><td>60, Top-4</td><td>为提升效率而设计的细粒度专家</td></tr><tr><td>DBRX <a class="cite-link" href="../../references/index.html#bib-databricks2024dbrx" title="Databricks (2024). DBRX: A New State-of-the-Art Open LLM">[65]</a></td><td>132B</td><td>36B</td><td>16, Top-4</td><td>每块 4 个专家的细粒度结构</td></tr></tbody></table></div>
-<h2 id="diversity-in-llm-training">LLM 训练中的多样性</h2>
+<h2 id="diversity-in-llm-training"><span class="sec-num">1.11</span>LLM 训练中的多样性</h2>
 <p>多样性——在训练数据、模型输出和优化轨迹上的多样性——对于防止模式坍缩并确保鲁棒的通用 LLM 至关重要。本节介绍适用于所有 LLM 训练阶段的关键多样性机制。</p>
-<h3 id="sampling-diversity">采样多样性</h3>
+<h3 id="sampling-diversity"><span class="sec-num">1.11.1</span>采样多样性</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>用于多样化生成的采样策略</span></div><div class="callout-body"><ul>
 <li><strong>温度 $\tau$</strong>：$P(x_i) \propto \exp(\text{logit}_i / \tau)$。更高的 $\tau$ = 更均匀的分布 = 更多样化。典型值：RLHF 生成中使用 $\tau=0.7$–$1.0$。</li>
 <li><strong>Top-$k$</strong>：只从概率最高的 $k$ 个 Token 中采样。防止退化的低概率 Token。</li>
@@ -1236,17 +1236,17 @@ $$</div>
 <li><strong>Min-$p$</strong>：仅保留满足 $P \geq p_{\min} \times P_{\max}$ 的 Token。比 top-$k$ 更具原理性。</li>
 <li><strong>频率/出现惩罚（Frequency/presence penalty）</strong>：对已在回复中出现过的 Token 进行惩罚。鼓励词汇多样性。</li>
 </ul></div></div>
-<h3 id="training-data-diversity">训练数据多样性</h3>
+<h3 id="training-data-diversity"><span class="sec-num">1.11.2</span>训练数据多样性</h3>
 <ul>
 <li><strong>提示多样性</strong>：覆盖不同的领域、难度等级和格式。Goldilocks 原则：提示的成功率应在 20–80% 之间。</li>
 <li><strong>去重</strong>：移除近似重复的训练样本（MinHash、n-gram 重叠）。重复样本会导致对特定模式的过拟合。</li>
 <li><strong>数据混合</strong>：使用温度加权采样或课程策略，在任务/领域之间进行平衡。</li>
 </ul>
-<h3 id="diversity-promoting-methods">促进多样性的方法</h3>
-<div class="table-wrap"><table><thead><tr><th><strong>方法</strong></th><th><strong>它如何促进多样性</strong></th></tr></thead><tbody><tr><td>温度缩放（Temperature scaling）</td><td>更高的 $\tau$ 会让分布变得更平坦；更多 Token 变得合理。</td></tr><tr><td>Top-$p$ / Min-$p$</td><td>自适应阈值允许模型在不确定时进行更广的采样。</td></tr><tr><td>频率惩罚（Frequency penalty）</td><td>惩罚重复出现的 Token，强制在一次回复内产生词汇多样性。</td></tr><tr><td>数据去重</td><td>从训练数据中移除近似重复样本，防止对特定模式的过拟合。</td></tr><tr><td>多领域混合</td><td>跨领域的温度加权采样确保了广泛的覆盖。</td></tr><tr><td>口头化采样（Verbalized sampling）</td><td>提示模型显式地用语言表达出对回复的概率分布 <a class="cite-link" href="../../references/index.html#bib-zhang2025verbalized" title="Zhang, Jiayi and Yu, Simon and Chong, Derek and others (2025). Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity">[409]</a>。见 §<a class="xref-link" href="../../part-2/ch07/index.html#grpo-variants-and-extensions">GRPO 变体与扩展</a>。</td></tr></tbody></table></div>
-<h2 id="text-generation-decoding-methods">文本生成：解码方法</h2>
+<h3 id="diversity-promoting-methods"><span class="sec-num">1.11.3</span>促进多样性的方法</h3>
+<div class="table-wrap"><table><thead><tr><th><strong>方法</strong></th><th><strong>它如何促进多样性</strong></th></tr></thead><tbody><tr><td>温度缩放（Temperature scaling）</td><td>更高的 $\tau$ 会让分布变得更平坦；更多 Token 变得合理。</td></tr><tr><td>Top-$p$ / Min-$p$</td><td>自适应阈值允许模型在不确定时进行更广的采样。</td></tr><tr><td>频率惩罚（Frequency penalty）</td><td>惩罚重复出现的 Token，强制在一次回复内产生词汇多样性。</td></tr><tr><td>数据去重</td><td>从训练数据中移除近似重复样本，防止对特定模式的过拟合。</td></tr><tr><td>多领域混合</td><td>跨领域的温度加权采样确保了广泛的覆盖。</td></tr><tr><td>口头化采样（Verbalized sampling）</td><td>提示模型显式地用语言表达出对回复的概率分布 <a class="cite-link" href="../../references/index.html#bib-zhang2025verbalized" title="Zhang, Jiayi and Yu, Simon and Chong, Derek and others (2025). Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity">[409]</a>。见 §<a class="xref-link" href="../../part-2/ch07/index.html#grpo-variants-and-extensions">7.5 GRPO 变体与扩展</a>。</td></tr></tbody></table></div>
+<h2 id="text-generation-decoding-methods"><span class="sec-num">1.12</span>文本生成：解码方法</h2>
 <p>一个训练好的语言模型在每一步都会输出一个在词表上的概率分布：$P(x_t | x_{&lt;t})$。<strong>解码策略</strong> 决定了我们如何从该分布中选择下一个 Token。这个选择深刻地影响输出质量、多样性和连贯性。</p>
-<h3 id="greedy-decoding">贪心解码（Greedy Decoding）</h3>
+<h3 id="greedy-decoding"><span class="sec-num">1.12.1</span>贪心解码（Greedy Decoding）</h3>
 <p>最简单的策略：总是选择概率最高的 Token。</p>
 <div class="math-block">$$
 x_t = \arg\max_{v \in \mathcal{V}} P(v | x_{&lt;t})
@@ -1254,7 +1254,7 @@ $$</div>
 <p><strong>直觉：</strong> 就像在句子中总是选取最显而易见的下一个词。"The capital of France is..." $\to$ "Paris"（概率 0.92）。</p>
 <p><strong>优点：</strong> 确定性、快速、无超参数。&lt;br&gt;</p>
 <p><strong>缺点：</strong> 产生重复、泛泛的文本。当一个早期的低概率 Token 会带来全局更优输出时会被错过。没有多样性。</p>
-<h3 id="beam-search">束搜索（Beam Search）</h3>
+<h3 id="beam-search"><span class="sec-num">1.12.2</span>束搜索（Beam Search）</h3>
 <p>并行维护 $B$ 个（束宽）部分假设，每一步用 top-$k$ 个 Token 扩展每个假设，并保留得分最高的 $B$ 个完整序列：</p>
 <div class="math-block">$$
 \text{score}(y_{1:t}) = \sum_{i=1}^{t} \log P(y_i | y_{&lt;i})
@@ -1267,7 +1267,7 @@ $$</div>
 <p><strong>优点：</strong> 能找到比贪心解码似然更高的序列；适合翻译和摘要等存在单一“正确”输出的任务。&lt;br&gt;</p>
 <p><strong>缺点：</strong> 对开放式生成仍倾向于产生泛泛、重复的文本；计算量增加 $B$ 倍；所有束往往收敛到相似的输出。</p>
 <figure class="doc-figure"><img src="../../assets/figures/fig_013_fig13.png" alt="束宽为 $B=2$ 的束搜索。在每一步，只有得分最高的 2 个部分序列会被保留（蓝色）。得分较低的候选会被剪枝（灰色）。"><figcaption>束宽为 $B=2$ 的束搜索。在每一步，只有得分最高的 2 个部分序列会被保留（蓝色）。得分较低的候选会被剪枝（灰色）。</figcaption></figure>
-<h3 id="diverse-beam-search">多样化束搜索（Diverse Beam Search）</h3>
+<h3 id="diverse-beam-search"><span class="sec-num">1.12.3</span>多样化束搜索（Diverse Beam Search）</h3>
 <p>标准束搜索会产生近似重复的束。多样化束搜索（Diverse Beam Search） <a class="cite-link" href="../../references/index.html#bib-vijayakumar2018diverse" title="Vijayakumar, Ashwin K. and Cogswell, Michael and Selvaraju, Ramprasaath R. and others (2018). Diverse Beam Search: Decoding Diverse Solutions from Neural Sequence Models">[350]</a> 将束划分为 $G$ 个组，并在组之间添加一个 <strong>不相似性惩罚（dissimilarity penalty）</strong>：</p>
 <div class="math-block">$$
 \text{score}_g(y_t) = \log P(y_t | y_{&lt;t}) - \lambda \sum_{g&#x27;&lt;g} \Delta(y_t, Y_{g&#x27;})
@@ -1276,7 +1276,7 @@ $$</div>
 <p><strong>直觉：</strong> 就像强迫一个头脑风暴小组生成不同的想法——每个子组若重复了较早子组所说的内容就会被惩罚。</p>
 <p><strong>优点：</strong> 产生真正不同的候选序列；对重排序流水线很有用。&lt;br&gt;</p>
 <p><strong>缺点：</strong> 多样性惩罚可能降低单个束的质量；超参数更多（$G$、$\lambda$）。</p>
-<h3 id="top-k-sampling">Top-$k$ 采样</h3>
+<h3 id="top-k-sampling"><span class="sec-num">1.12.4</span>Top-$k$ 采样</h3>
 <p>仅从概率最高的 $k$ 个 Token 中采样，并重新分配概率质量：</p>
 <div class="math-block">$$
 P&#x27;(v | x_{&lt;t}) = \begin{cases}
@@ -1287,7 +1287,7 @@ $$</div>
 <p><strong>直觉：</strong> 在 "The cat sat on the..." 之后，只考虑前 $k$ 个合理的延续（"mat"、"floor"、"couch"……），忽略那些极不可能的（"quantum"、"archipelago"）。</p>
 <p><strong>优点：</strong> 去除尾部噪声；实现简单。&lt;br&gt;</p>
 <p><strong>缺点：</strong> 固定的 $k$ 对尖峰分布而言过于严格（浪费概率质量），对平坦分布而言又过于宽松（让垃圾 Token 进入）。</p>
-<h3 id="top-p-nucleus-sampling">Top-$p$ 采样（核采样，Nucleus Sampling）</h3>
+<h3 id="top-p-nucleus-sampling"><span class="sec-num">1.12.5</span>Top-$p$ 采样（核采样，Nucleus Sampling）</h3>
 <p>从累计概率超过 $p$ 的最小 Token 集合中采样：</p>
 <div class="math-block">$$
 \text{Top-}p = \min \left\{ S \subseteq \mathcal{V} : \sum_{v \in S} P(v | x_{&lt;t}) \geq p \right\}
@@ -1303,7 +1303,7 @@ $$</div>
 <li>在 "I enjoy eating" 之后：分布是平坦的——许多食物都合理。Top-$k$=5 太过严格。Top-$p$=0.9 可能会包含 50 多个 Token，与实际的不确定性相匹配。</li>
 </ul>
 <p>Top-$p$ 自适应；top-$k$ 不会。实践中，两者常被结合使用：从 top-$p$ 与 top-$k$ 的交集中采样。</p></div></div>
-<h3 id="min-p-sampling">Min-$p$ 采样</h3>
+<h3 id="min-p-sampling"><span class="sec-num">1.12.6</span>Min-$p$ 采样</h3>
 <p>一种较新的替代方法，它设置一个 <strong>相对</strong> 概率下限 <a class="cite-link" href="../../references/index.html#bib-nguyen2024minp" title="Nguyen, Minh (2024). Min-p Sampling: A Simple Baseline for Better LLM Decoding">[258]</a>：</p>
 <div class="math-block">$$
 \text{Min-}p = \left\{ v \in \mathcal{V} : P(v | x_{&lt;t}) \geq p_{\min} \cdot \max_{v&#x27;} P(v&#x27; | x_{&lt;t}) \right\}
@@ -1312,7 +1312,7 @@ $$</div>
 <p><strong>直觉：</strong> “只考虑那些其可能性至少为最优 Token 10% 的 Token。” 如果最高 Token 的概率为 0.8，那么只有概率高于 0.08 的 Token 能留下。如果最高 Token 的概率为 0.05（非常不确定），概率高于 0.005 的 Token 都能留下——自然地扩大了候选池。</p>
 <p><strong>优点：</strong> 会随模型置信度自然伸缩；在尖峰分布上比 top-$p$ 产生更少的退化样本；只有一个直观的参数。&lt;br&gt;</p>
 <p><strong>缺点：</strong> 较新、经受的实战检验较少；尚未在所有推理框架中成为标准。</p>
-<h3 id="temperature-scaling">温度缩放</h3>
+<h3 id="temperature-scaling"><span class="sec-num">1.12.7</span>温度缩放</h3>
 <p>在应用任何采样策略之前，将 logits 除以温度 $T$：</p>
 <div class="math-block">$$
 P_T(v | x_{&lt;t}) = \frac{\exp(z_v / T)}{\sum_{v&#x27;} \exp(z_{v&#x27;} / T)}
@@ -1324,7 +1324,7 @@ $$</div>
 <li>$T \to 0$：退化为贪心解码。$T \to \infty$：退化为均匀采样。</li>
 </ul>
 <p><strong>常见设置：</strong> 事实性任务 $T=0.7$，创意写作 $T=1.0$–$1.2$，代码/数学 $T=0.0$（贪心）。</p>
-<h3 id="contrastive-decoding">对比解码（Contrastive Decoding）</h3>
+<h3 id="contrastive-decoding"><span class="sec-num">1.12.8</span>对比解码（Contrastive Decoding）</h3>
 <p>对比解码（Contrastive Decoding） <a class="cite-link" href="../../references/index.html#bib-li2023contrastive" title="Li, Xian and Holtzman, Ari and Fried, Daniel and others (2023). Contrastive Decoding: Open-Ended Text Generation as Optimization">[204]</a> 利用一个强模型（专家）与一个弱模型（业余者）之间的差异，来放大专家独有的知识：</p>
 <div class="math-block">$$
 x_t = \arg\max_{v \in \mathcal{V}(x_{&lt;t})} \left[ \log P_{\text{expert}}(v | x_{&lt;t}) - \log P_{\text{amateur}}(v | x_{&lt;t}) \right]
@@ -1333,7 +1333,7 @@ $$</div>
 <p><strong>直觉：</strong> 业余模型捕捉到的是泛泛的、显而易见的模式（常用词、重复）。减去其对数概率就去除了这种“泛泛信号”，留下专家独有的知识和推理。就像从录音中去除背景噪声以听见信号一样。</p>
 <p><strong>优点：</strong> 减少重复和泛泛的措辞；在不额外训练的情况下提升事实性和连贯性；可与任意一对模型搭配使用。&lt;br&gt;</p>
 <p><strong>缺点：</strong> 需要运行两个模型（计算量加倍）；对业余模型的选择敏感；合理性阈值 $\alpha$ 需要调优。</p>
-<h3 id="repetition-penalties">重复惩罚</h3>
+<h3 id="repetition-penalties"><span class="sec-num">1.12.9</span>重复惩罚</h3>
 <p>与采样策略正交，重复惩罚（repetition penalties）阻止模型重复 Token。给定 Token $v$ 的原始 logit $z_v$（即 LM 头在 softmax <em>之前</em> 输出的未归一化得分），惩罚后的 logit 为：</p>
 <div class="math-block">$$
 z_v&#x27; = \begin{cases}
@@ -1346,7 +1346,7 @@ $$</div>
 z_v&#x27; = z_v - \alpha \cdot \text{count}(v) - \beta \cdot \mathbf{1}[v \in \text{generated}]
 $$</div>
 <p>其中 $\alpha$ 是频率惩罚（与 $v$ 出现次数成正比），$\beta$ 是出现惩罚（对任何先前出现给予恒定惩罚）。</p>
-<h3 id="practical-comparison">实际对比</h3>
+<h3 id="practical-comparison"><span class="sec-num">1.12.10</span>实际对比</h3>
 <div class="table-wrap"><div class="table-caption">LLM 文本生成中各解码方法的对比。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>是否确定性</strong></th><th><strong>多样性</strong></th><th><strong>质量</strong></th><th><strong>最佳适用</strong></th></tr></thead><tbody><tr><td>Greedy</td><td>是</td><td>无</td><td>中等</td><td>代码、事实问答</td></tr><tr><td>Beam Search（$B$=4–8）</td><td>是</td><td>低</td><td>高（较窄）</td><td>翻译、摘要</td></tr><tr><td>Diverse Beam Search</td><td>是</td><td>中等</td><td>高</td><td>用于重排序的候选生成</td></tr><tr><td>Top-$k$（$k$=50）</td><td>否</td><td>中等</td><td>中等</td><td>通用生成</td></tr><tr><td>Top-$p$（$p$=0.9）</td><td>否</td><td>自适应</td><td>高</td><td>开放式任务的默认选择</td></tr><tr><td>Min-$p$（$p_{\min}$=0.1）</td><td>否</td><td>自适应</td><td>高</td><td>top-$p$ 的稳健替代</td></tr><tr><td>Contrastive</td><td>是</td><td>低</td><td>非常高</td><td>事实性、连贯的长文本</td></tr></tbody></table></div>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>实际中的解码：“Once upon a time”</span></div><div class="callout-body"><p>给定提示 "Once upon a time,"：</p>
 <ul>
@@ -1356,7 +1356,7 @@ $$</div>
 <li><strong>Contrastive</strong>: "in the amber-lit corridors of a collapsing star, two minds argued about the nature of time..."（独特，避免了陈词滥调）</li>
 </ul>
 <p>同一个模型、同一个提示——解码策略决定了输出的风格。</p></div></div>
-<h3 id="secconstrained-decoding">受限解码（Constrained Decoding，结构化生成 Structured Generation）</h3>
+<h3 id="secconstrained-decoding"><span class="sec-num">1.12.11</span>受限解码（Constrained Decoding，结构化生成 Structured Generation）</h3>
 <p>上述所有方法都在每一步从 <em>完整的</em> 词表中采样。<strong>受限解码（Constrained Decoding）</strong> 限制允许的 Token 集合，从而 <em>保证</em> 输出符合某种形式语法——通常是 JSON 模式、正则表达式或上下文无关文法（Context-Free Grammar，CFG）。</p>
 <h4 class="para-heading">核心机制。</h4>
 <p>在每个解码步 $t$，会根据当前解析器状态计算一个 <strong>Token 掩码（token mask）</strong> $M_t \subseteq \mathcal{V}$。只有 $M_t$ 中的 Token 保留其原始 logits；在 softmax 之前，所有其它 Token 都被设为 $-\infty$：</p>
@@ -1390,9 +1390,9 @@ $$</div>
 <li><strong>语法覆盖</strong>：正则/FSM 可处理 JSON、YAML、SQL 片段以及大多数结构化格式。完整的 CFG（通过 XGrammar 或 LALR 解析器）可覆盖 Python 或 XML 等语言。</li>
 </ul>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用受限解码</span></div><div class="callout-body"><p>当模型输出的消费者是程序而不是人类时，就应使用受限解码。工具调用智能体、API 后端和数据抽取流水线都能从 <em>有保证的</em> 合法结构中受益。对于自由形式的散文或创意文本，无约束采样仍然是合适的选择。</p></div></div>
-<h2 id="secprompt-engineering">Prompt 工程</h2>
+<h2 id="secprompt-engineering"><span class="sec-num">1.13</span>Prompt 工程</h2>
 <p>Prompt 工程是一门设计 LLM 输入的学科，目标是在不修改模型权重的情况下可靠地激发预期行为。微调修改的是模型本身，而 Prompt 工程则通过精心的框架、示例与结构来挖掘模型<em>已有</em>的能力。它是改善 LLM 输出最快、最便宜、也最易获得的杠杆，即使在使用微调模型时也依然不可或缺。</p>
-<h3 id="in-context-learning-icl">上下文学习（In-Context Learning，ICL）</h3>
+<h3 id="in-context-learning-icl"><span class="sec-num">1.13.1</span>上下文学习（In-Context Learning，ICL）</h3>
 <p>上下文学习 <a class="cite-link" href="../../references/index.html#bib-brown2020language" title="Brown, Tom and Mann, Benjamin and Ryder, Nick and others (2020). Language Models Are Few-Shot Learners">[33]</a> 是大语言模型一项令人瞩目的能力：在推理时仅凭 Prompt 中提供的示例就能学习任务，完全无需梯度更新。模型从输入-输出对的模式中隐式推断任务，并泛化到新的输入上。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>为什么上下文学习有效</span></div><div class="callout-body"><ul>
 <li><strong>隐式贝叶斯推断</strong>：模型在预训练时见过数百万种任务。Prompt 示例在模型学到的分布中<em>定位</em>到相关任务 <a class="cite-link" href="../../references/index.html#bib-xie2022explanation" title="Xie, Sang Michael and Raghunathan, Aditi and Liang, Percy and Ma, Tengyu (2022). An Explanation of in-Context Learning as Implicit Bayesian Inference">[383]</a>。</li>
@@ -1401,7 +1401,7 @@ $$</div>
 </ul></div></div>
 <h4 class="para-heading">扩展行为。</h4>
 <p>ICL 主要在参数量约 1B 以上的模型中涌现，并随模型规模呈对数线性提升 <a class="cite-link" href="../../references/index.html#bib-brown2020language" title="Brown, Tom and Mann, Benjamin and Ryder, Nick and others (2020). Language Models Are Few-Shot Learners">[33]</a>。较小的模型可以记住示例，但难以在同一上下文窗口内泛化到新的输入。</p>
-<h3 id="zero-shot-prompting">零样本提示（Zero-Shot Prompting）</h3>
+<h3 id="zero-shot-prompting"><span class="sec-num">1.13.2</span>零样本提示（Zero-Shot Prompting）</h3>
 <p>零样本提示<em>不</em>提供任何示例，只有任务描述或指令。模型必须完全依靠预训练知识与指令微调来生成正确的格式与内容。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>零样本分类</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">Classify the following movie review as POSITIVE or NEGATIVE.
 
@@ -1417,7 +1417,7 @@ Sentiment:</code></pre></div></div></div>
 </ul>
 <h4 class="para-heading">零样本何时失效：</h4>
 <p>全新格式、领域特定的标注方案，或模型无法仅凭指令推断出确切需求的模糊任务。</p>
-<h3 id="few-shot-prompting">少样本提示（Few-Shot Prompting）</h3>
+<h3 id="few-shot-prompting"><span class="sec-num">1.13.3</span>少样本提示（Few-Shot Prompting）</h3>
 <p>少样本提示 <a class="cite-link" href="../../references/index.html#bib-brown2020language" title="Brown, Tom and Mann, Benjamin and Ryder, Nick and others (2020). Language Models Are Few-Shot Learners">[33]</a> 在实际查询之前提供 $k$ 个输入-输出示例（即 “shots”）。它是上下文学习最常见的形式，也仍然是最有效的提示策略之一。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>少样本命名实体识别</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">Extract named entities from the text. Format: [ENTITY](TYPE)
 
@@ -1439,7 +1439,7 @@ Entities:</code></pre></div></div></div>
 </ol>
 <h4 class="para-heading">需要多少个示例？</h4>
 <p>性能通常会从 0 个示例提升到 4–8 个示例，然后趋于平稳。超过约 20 个示例后收益微乎其微，反而有占满上下文窗口的风险。Min 等人 <a class="cite-link" href="../../references/index.html#bib-min2022rethinking" title="Min, Sewon and Lyu, Xinxi and Holtzman, Ari and others (2022). Rethinking the Role of Demonstrations: What Makes in-Context Learning Work?">[247]</a> 表明，示例的<em>格式</em>与<em>标签空间</em>比标签正确性更重要——即使随机标签也有帮助（不过正确标签帮助更大）。</p>
-<h3 id="instruction-following-prompts">指令跟随类 Prompt</h3>
+<h3 id="instruction-following-prompts"><span class="sec-num">1.13.4</span>指令跟随类 Prompt</h3>
 <p>指令微调模型对清晰、结构化的指令响应最好。关键洞察是：把 Prompt 当作<em>规范说明</em>，而不是建议。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>高效指令型 Prompt 的解剖</span></div><div class="callout-body"><ol>
 <li><strong>角色/人格</strong>：定义模型是谁（“你是一名资深数据科学家……”）</li>
@@ -1463,7 +1463,7 @@ Constraints:
 Abstract: [...]</code></pre></div></div></div>
 <h4 class="para-heading">System Prompt 与 User Prompt 的对比。</h4>
 <p>现代聊天 API 将<em>系统</em> Prompt（持久指令、角色定义）与<em>用户</em>消息（每轮输入）分离。多数模型对 system prompt 赋予更高的 attention 优先级，是放置角色定义、约束和输出格式说明的天然位置 <a class="cite-link" href="../../references/index.html#bib-openai2023gpt4" title="OpenAI (2023). GPT-4 Technical Report">[265]</a>。</p>
-<h3 id="structured-output-prompts-jsonxml">结构化输出 Prompt（JSON/XML）</h3>
+<h3 id="structured-output-prompts-jsonxml"><span class="sec-num">1.13.5</span>结构化输出 Prompt（JSON/XML）</h3>
 <p>对于程序化用途，最关键的提示技术是强制结构化输出——尤其是 JSON。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>JSON 输出 Prompt</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">Extract the following information from the customer email.
 Respond ONLY with valid JSON, no other text.
@@ -1521,7 +1521,7 @@ in the JSON schema provided.
 <li><strong>Schema 即契约</strong>：在输入中加入 <code>output_schema</code> 复刻了模型在预训练中大量见过的 API 设计模式。</li>
 <li><strong>System prompt 依然不可或缺</strong>：System 消息提供<em>角色</em>、<em>语气</em>与<em>行为约束</em>，这些内容并不适合放进 JSON 负载里。</li>
 </ul></div></div>
-<h3 id="chain-of-thought-cot-prompting">思维链（Chain-of-Thought，CoT）Prompting</h3>
+<h3 id="chain-of-thought-cot-prompting"><span class="sec-num">1.13.6</span>思维链（Chain-of-Thought，CoT）Prompting</h3>
 <p>思维链 Prompting <a class="cite-link" href="../../references/index.html#bib-wei2022chain" title="Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and others (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models">[363]</a> 要求模型在给出最终答案之前先生成中间推理步骤。这一简单技术在需要多步推理的任务上（算术、逻辑、常识推断与代码生成）能带来显著的性能提升。</p>
 <h4 class="para-heading">CoT 为何奏效：</h4>
 <ul>
@@ -1544,7 +1544,7 @@ Remaining: 18 - 6 = 12 apples.</code></pre></div></div></div>
 <p>Wang 等人 <a class="cite-link" href="../../references/index.html#bib-wang2023selfconsistency" title="Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc and others (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models">[359]</a> 表明，采样多条思维链推理路径并对最终答案做多数投票，能显著优于单路径 CoT。直觉是：正确的推理路径往往收敛于同一答案，而错误通常各有不同。这是用算力（生成 $N$ 个样本）换取准确率——在延迟不如正确性重要时非常实用。</p>
 <h4 class="para-heading">CoT 何时反而有害。</h4>
 <p>CoT 并非普遍有益。对于简单任务（单步分类、检索、格式化），CoT 会增加不必要的 token、提高延迟，甚至会因过度思考引入错误。应有选择地在确实需要多步推理的任务中使用 CoT。</p>
-<h3 id="advanced-prompting-techniques">进阶 Prompting 技术</h3>
+<h3 id="advanced-prompting-techniques"><span class="sec-num">1.13.7</span>进阶 Prompting 技术</h3>
 <h4 class="para-heading">检索增强生成（Retrieval-Augmented Generation，RAG）。</h4>
 <p>RAG <a class="cite-link" href="../../references/index.html#bib-lewis2020retrieval" title="Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and others (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks">[201]</a> 不再只依赖模型的参数化记忆，而是检索相关文档并将其纳入 Prompt：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">Context (retrieved): [document chunks]
@@ -1579,7 +1579,7 @@ Revision: Rewrite the response addressing the critique.</code></pre></div>
 <li><strong>聚合</strong>：将子答案合并为连贯的最终回答。</li>
 </ol>
 <p>这在长文档问答、对大规模检索集合的多跳推理以及上下文窗口中包含大量工具输出的智能体任务中尤为有效。ARQ 可被视为一种结构化的思维链，它显式地管理模型<em>看哪里</em>，而不仅仅是<em>怎么推理</em>。</p>
-<h3 id="best-practices-crafting-effective-prompts">最佳实践：打造高效 Prompt</h3>
+<h3 id="best-practices-crafting-effective-prompts"><span class="sec-num">1.13.8</span>最佳实践：打造高效 Prompt</h3>
 <p>基于文献中的实证发现与从业者经验，以下原则能够稳定地提升 Prompt 质量：</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Prompt 工程检查清单</span></div><div class="callout-body"><ol>
 <li><strong>具体且无歧义</strong>：把 “总结一下” 替换为 “用 2–3 个要点总结，每条不超过 20 字，聚焦可操作的发现”。</li>
@@ -1603,9 +1603,9 @@ Revision: Rewrite the response addressing the critique.</code></pre></div>
 <li><strong>模块化</strong>：构建可复用的 Prompt 模板；将可变部分参数化</li>
 </ul>
 <p>当经过系统迭代后 Prompt 仍无法达到所需质量，这就是切换到微调（SFT）或强化学习（RLHF/DPO）的信号。</p></div></div>
-<h2 id="model-compression-methods">模型压缩方法</h2>
+<h2 id="model-compression-methods"><span class="sec-num">1.14</span>模型压缩方法</h2>
 <p>模型压缩在保持质量的同时降低模型规模和推理成本。三种主要方法：量化（Quantization，降低数值精度）、剪枝（Pruning，移除参数）和蒸馏（Distillation，训练较小模型模仿更大模型）。</p>
-<h3 id="quantization">量化（Quantization）</h3>
+<h3 id="quantization"><span class="sec-num">1.14.1</span>量化（Quantization）</h3>
 <p>量化通过将权重（以及可选的激活值）表示为更低精度的格式来缩小模型规模、降低推理成本。其核心权衡在于压缩率与质量下降之间。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>量化概览</span></div><div class="callout-body"><p>量化将模型权重（以及可选的激活值）的数值精度从 FP32/BF16 降至更低位宽的格式：</p>
 <div class="math-block">$$
@@ -1625,7 +1625,7 @@ $$</div>
 <li><strong>边缘部署</strong>：在消费级硬件上做本地推理时使用 GGUF Q4_K_M。</li>
 <li><strong>RLHF</strong>：将冻结模型（参考模型、奖励模型）量化为 INT8/FP8。策略模型保持 BF16 以确保训练精度。</li>
 </ul></div></div>
-<h3 id="pruning">剪枝（Pruning）</h3>
+<h3 id="pruning"><span class="sec-num">1.14.2</span>剪枝（Pruning）</h3>
 <h4 class="para-heading">为何要剪枝？</h4>
 <p>现代 LLM 包含数十亿参数，而实证研究一致表明其中相当大一部分权重对模型输出贡献甚微。剪枝正是利用这种过参数化：通过移除冗余权重，可以降低<strong>内存占用</strong>（使其能部署于较小的 GPU 或边缘设备）、<strong>推理延迟</strong>（每次前向传递的乘加操作更少），以及<strong>服务成本</strong>（每美元的吞吐更高）。与对所有权重统一降低精度的量化不同，剪枝有选择地消除权重——与量化结合时能带来乘性的节省（例如 50% 稀疏、4-bit 的模型相比密集 BF16 基线节省 $4\times$ 内存）。挑战在于既要实现高稀疏度又不损害生成质量，这推动了无需重新训练的一次性（one-shot）原则性方法的发展。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>剪枝方法</span></div><div class="callout-body"><ul>
@@ -1635,7 +1635,7 @@ $$</div>
 <li><strong>Wanda</strong> <a class="cite-link" href="../../references/index.html#bib-sun2024wanda" title="Sun, Mingjie and Liu, Zhuang and Bair, Anna and Kolter, J. Zico (2024). A Simple and Effective Pruning Approach for Large Language Models">[338]</a>：按 $|w| \times \|x\|$（权重幅值乘以输入激活范数）剪枝。无需校准数据，效果可与 SparseGPT 竞争。</li>
 </ul></div></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>NVIDIA 2:4 结构化稀疏</span></div><div class="callout-body"><p>A100/H100 Tensor Core 原生支持 2:4 稀疏：每 4 个元素中至多 2 个非零。在硬件加速支持的操作上恰好带来 2$\times$ 加速。其约束是：必须<em>恰好</em>在这一特定模式下达到 50% 稀疏，相比任意稀疏度灵活性较低。</p></div></div>
-<h3 id="knowledge-distillation">知识蒸馏（Knowledge Distillation）</h3>
+<h3 id="knowledge-distillation"><span class="sec-num">1.14.3</span>知识蒸馏（Knowledge Distillation）</h3>
 <p>知识蒸馏 <a class="cite-link" href="../../references/index.html#bib-hinton2015distilling" title="Hinton, Geoffrey and Vinyals, Oriol and Dean, Jeff (2015). Distilling the Knowledge in a Neural Network">[132]</a> 将一个大型<em>教师</em>模型已学到的行为迁移到一个更小、更便宜的<em>学生</em>模型中。核心思想是：教师在 token 上的输出分布所携带的信号远比单纯的硬标签丰富——揭示了类间相似性、置信度校准与不确定性，学生可以加以利用。</p>
 <h4 class="para-heading">温度缩放（Temperature Scaling）的 Softmax。</h4>
 <p>为了揭示教师 logits 中的 “暗知识”（dark knowledge），我们用温度 $T &gt; 1$ 对分布进行软化：</p>
@@ -1679,9 +1679,9 @@ $$</div>
 <li><strong>与量化结合：</strong>蒸馏 + 4-bit 量化（例如 QLoRA 蒸馏模型）能在 $20\times$ 压缩下达到接近教师的质量。</li>
 </ul>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>压缩方法对比 —— 70B 模型</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>方法</strong></th><th><strong>大小</strong></th><th><strong>速度</strong></th><th><strong>质量</strong></th><th><strong>使用场景</strong></th></tr></thead><tbody><tr><td>BF16（基线）</td><td>140 GB</td><td>1$\times$</td><td>100%</td><td>训练、参考</td></tr><tr><td>FP8 (E4M3)</td><td>70 GB</td><td>2$\times$</td><td>99.5%</td><td>H100 推理</td></tr><tr><td>INT8 (SmoothQuant)</td><td>70 GB</td><td>1.8$\times$</td><td>99%</td><td>A100 推理</td></tr><tr><td>4-bit (AWQ)</td><td>35 GB</td><td>2.5$\times$</td><td>97–98%</td><td>大规模服务</td></tr><tr><td>2-bit (AQLM)</td><td>17.5 GB</td><td>3$\times$</td><td>90–93%</td><td>边缘、实验</td></tr><tr><td>Pruned 50% (2:4)</td><td>70 GB</td><td>1.8$\times$</td><td>97%</td><td>结构化加速</td></tr><tr><td>Distilled 8B</td><td>16 GB</td><td>10$\times$</td><td>80–85%</td><td>移动、边缘</td></tr></tbody></table></div></div></div>
-<h2 id="speculative-decoding-methods">投机解码（Speculative Decoding）方法</h2>
+<h2 id="speculative-decoding-methods"><span class="sec-num">1.15</span>投机解码（Speculative Decoding）方法</h2>
 <p>投机解码 <a class="cite-link" href="../../references/index.html#bib-leviathan2023fast" title="Leviathan, Yaniv and Kalman, Matan and Matias, Yossi (2023). Fast Inference from Transformers via Speculative Decoding">[198]</a> 通过同时预测多个 token，然后在目标模型的一次前向传递中对其进行验证，来加速自回归生成。它产生与标准解码<strong>完全相同的输出分布</strong>（无质量损失），同时实现 2–3$\times$ 加速。</p>
-<h3 id="core-principle">核心原理</h3>
+<h3 id="core-principle"><span class="sec-num">1.15.1</span>核心原理</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>投机解码框架</span></div><div class="callout-body"><ol>
 <li>一个快速的<strong>草稿（draft）机制</strong>提议 $k$ 个候选 token：$\hat{x}_1, \ldots, \hat{x}_k$</li>
 <li>大的<strong>目标模型</strong>对所有 $k$ 个 token 进行一次（批量）前向传递</li>
@@ -1690,9 +1690,9 @@ $$</div>
 </ol>
 <p><strong>关键性质</strong>：这一接受/拒绝方案保证最终分布与 $P_{\text{target}}$ 完全一致。</p>
 <p><strong>加速比</strong>：若接受率为 $\alpha$，每步期望 token 数 $= \frac{1 - \alpha^{k+1}}{1 - \alpha}$。在 $\alpha=0.8$、$k=5$ 时：每步期望 3.4 个 token，相较标准解码的 1 个。</p></div></div>
-<h3 id="methods-comparison">方法对比</h3>
+<h3 id="methods-comparison"><span class="sec-num">1.15.2</span>方法对比</h3>
 <div class="table-wrap"><div class="table-caption">现代推理引擎支持的投机解码方法。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>草稿来源</strong></th><th><strong>加速比</strong></th><th><strong>核心思想</strong></th></tr></thead><tbody><tr><td><strong>标准方案</strong> <a class="cite-link" href="../../references/index.html#bib-leviathan2023fast" title="Leviathan, Yaniv and Kalman, Matan and Matias, Yossi (2023). Fast Inference from Transformers via Speculative Decoding">[198]</a></td><td>小模型（1–7B）</td><td>2–3$\times$</td><td>独立的草稿模型生成候选。简单但需要同时加载 2 个模型。</td></tr><tr><td><strong>Medusa</strong> <a class="cite-link" href="../../references/index.html#bib-cai2024medusa" title="Cai, Tianle and Li, Yuhong and Geng, Zhengyang and others (2024). Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads">[36]</a></td><td>并行 LM 头</td><td>2–3$\times$</td><td>在目标模型上增加 $k$ 个额外的预测头。每个分别预测 $+1, +2, \ldots, +k$ 位置的 token。</td></tr><tr><td><strong>Eagle</strong> <a class="cite-link" href="../../references/index.html#bib-li2024eagle" title="Li, Yuhui and Wei, Fangyun and Zhang, Chao and Zhang, Hongyang (2024). EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty">[205]</a></td><td>特征层级</td><td>2.5–3.5$\times$</td><td>轻量解码器根据目标模型的隐藏状态生成草稿 token。接受率高于 Medusa。</td></tr><tr><td><strong>Eagle-2</strong> <a class="cite-link" href="../../references/index.html#bib-li2024eagle" title="Li, Yuhui and Wei, Fangyun and Zhang, Chao and Zhang, Hongyang (2024). EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty">[205]</a></td><td>上下文感知</td><td>3–4$\times$</td><td>基于置信度扩展的动态草稿树。当前最先进的接受率。</td></tr><tr><td><strong>N-gram Lookup</strong></td><td>N-gram 缓存</td><td>1.5–2$\times$</td><td>将 Prompt 的 n-gram 与已生成文本进行匹配。零成本；对重复输出极佳。</td></tr><tr><td><strong>Lookahead</strong> <a class="cite-link" href="../../references/index.html#bib-fu2024lookahead" title="Fu, Yichao and Bailis, Peter and Stoica, Ion and Zhang, Hao (2024). Break the Sequential Dependency of LLM Inference Using Lookahead Decoding">[96]</a></td><td>Jacobi 迭代</td><td>2–2.5$\times$</td><td>并行 Jacobi 解码配合 n-gram 验证。无需草稿模型；使用目标模型自身。</td></tr><tr><td><strong>多 token 预测</strong> <a class="cite-link" href="../../references/index.html#bib-gloeckle2024multi" title="Gloeckle, Fabian and Idrissi, Badr Youbi and Rozière, Baptiste and Lopez-Paz, David and Synnaeve, Gabriel (2024). Better &amp; Faster Large Language Models via Multi-Token Prediction">[105]</a></td><td>修改架构</td><td>2–3$\times$</td><td>训练模型原生地在每步预测多个 token（Meta 在 Llama 中的方案）。</td></tr></tbody></table></div>
-<h3 id="medusa-multi-head-speculative-decoding">Medusa 多头推测解码</h3>
+<h3 id="medusa-multi-head-speculative-decoding"><span class="sec-num">1.15.3</span>Medusa 多头推测解码</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Medusa 工作原理</span></div><div class="callout-body"><p>Medusa 在 LLM 上额外增加 $k$ 个 “预测头”（共享同一主干）：</p>
 <ul>
 <li>Head 0（原始）：预测位置 $t+1$ 的 token（标准的下一个 token）</li>
@@ -1703,7 +1703,7 @@ $$</div>
 </ul>
 <p><strong>训练</strong>：只微调 Medusa 头（主干冻结）。成本：在代表性数据上约 1 个 epoch。</p>
 <p><strong>优势</strong>：无需独立的草稿模型；每个头都很小（一层线性层）。内存开销：$&lt;$1%。</p></div></div>
-<h3 id="eagle-feature-level-drafting">Eagle：特征级草稿</h3>
+<h3 id="eagle-feature-level-drafting"><span class="sec-num">1.15.4</span>Eagle：特征级草稿</h3>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何 Eagle 优于 Medusa</span></div><div class="callout-body"><p>Medusa 的各个头在不同位置独立预测——它们无法以自己先前的预测为条件（$t+2$ 位置的 token 不知道 $t+1$ 预测了什么）。Eagle 通过一个作用在目标模型隐藏状态上的轻量自回归解码器修正了这一点：</p>
 <ol>
 <li>从目标模型最后一层提取隐藏状态</li>
@@ -1711,7 +1711,7 @@ $$</div>
 <li>这捕捉到了 Medusa 所缺失的 token 间依赖</li>
 </ol>
 <p>结果：Eagle 实现 85–95% 的接受率，而 Medusa 为 60–80%。</p></div></div>
-<h3 id="n-gram-speculative-decoding">N-gram 投机解码</h3>
+<h3 id="n-gram-speculative-decoding"><span class="sec-num">1.15.5</span>N-gram 投机解码</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>N-gram 查找方法</span></div><div class="callout-body"><p>最简单的投机解码——无需额外模型或训练：</p>
 <ol>
 <li>维护一份来自 Prompt 与已生成文本的 n-gram 缓存</li>
@@ -1720,7 +1720,7 @@ $$</div>
 <li>像往常一样在目标模型上进行验证</li>
 </ol>
 <p><strong>最佳场景</strong>：代码生成（重复模式）、结构化输出（JSON/XML），以及带有重复元素的 Prompt。<strong>成本</strong>：基本为零。</p></div></div>
-<h3 id="integration-with-vllm">与 vLLM 的集成</h3>
+<h3 id="integration-with-vllm"><span class="sec-num">1.15.6</span>与 vLLM 的集成</h3>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from vllm import LLM, SamplingParams
 
 # 标准投机解码（独立的草稿模型）
@@ -1770,15 +1770,15 @@ llm = LLM(
 <li><strong>短输出</strong>：对少于 20 个 token 的输出，投机解码的启动开销超过收益。</li>
 <li><strong>经验法则</strong>：投机解码对延迟敏感的单流生成（聊天机器人、交互式代码补全）帮助最大。</li>
 </ul></div></div>
-<h2 id="sechallucination">幻觉检测</h2>
+<h2 id="sechallucination"><span class="sec-num">1.16</span>幻觉检测</h2>
 <p>LLM 会生成流畅但可能事实错误的文本——这种现象称为<strong>幻觉</strong>（hallucination） <a class="cite-link" href="../../references/index.html#bib-ji2023hallucination" title="Ji, Ziwei and Lee, Nayeon and Frieske, Rita and others (2023). Survey of Hallucination in Natural Language Generation">[156]</a>。本节介绍在模型层面（不依赖外部检索或多智能体校验）的基本检测方法。</p>
-<h3 id="types-of-hallucination">幻觉的类型</h3>
+<h3 id="types-of-hallucination"><span class="sec-num">1.16.1</span>幻觉的类型</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>幻觉分类法</span></div><div class="callout-body"><ul>
 <li><strong>内在型（Intrinsic）</strong>：与所提供的输入/上下文矛盾（例如摘要与原文相反）</li>
 <li><strong>外在型（Extrinsic）</strong>：生成无法从输入验证的陈述，且事实上错误</li>
 <li><strong>忠实性（Faithfulness）</strong>：输出偏离指令或所指定的约束</li>
 </ul></div></div>
-<h3 id="detection-methods-model-level">检测方法（模型层级）</h3>
+<h3 id="detection-methods-model-level"><span class="sec-num">1.16.2</span>检测方法（模型层级）</h3>
 <div class="table-wrap"><div class="table-caption">在模型层面运作的基础幻觉检测方法。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>机制</strong></th><th><strong>信号</strong></th></tr></thead><tbody><tr><td>Token 级熵</td><td>生成时的高熵表示不确定 <a class="cite-link" href="../../references/index.html#bib-kadavath2022language" title="Kadavath, Saurav and Conerly, Tom and Askell, Amanda and others (2022). Language Models (Mostly) Know What They Know">[167]</a></td><td>$H(P(x_t)) &gt; \tau$</td></tr><tr><td>序列对数概率</td><td>输出的平均对数概率较低提示存在虚构</td><td>$\frac{1}{T}\sum_t \log P(x_t)$</td></tr><tr><td>一致性采样</td><td>生成 $N$ 个回复；一致性低 $=$ 可能幻觉 <a class="cite-link" href="../../references/index.html#bib-manakul2023selfcheckgpt" title="Manakul, Potsawee and Liusie, Adian and Gales, Mark J. F. (2023). SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models">[238]</a></td><td>矛盾率</td></tr><tr><td>语义熵（Semantic Entropy）</td><td>对语义（而非字符串）聚类；语义熵高 $=$ 不确定 <a class="cite-link" href="../../references/index.html#bib-kuhn2023semantic" title="Kuhn, Lorenz and Gal, Yarin and Farquhar, Sebastian (2023). Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation in Natural Language Generation">[183]</a></td><td>聚类多样性</td></tr><tr><td>DoLA</td><td>对比后层与前层的 logits；放大事实知识 <a class="cite-link" href="../../references/index.html#bib-chuang2024dola" title="Chuang, Yung-Sung and Xie, Yujia and Luo, Hongyin and Kim, Yoon and Glass, James and He, Pengcheng (2024). DoLA: Decoding by Contrasting Layers Improves Factuality in Large Language Models">[57]</a></td><td>层间差异</td></tr></tbody></table></div>
 <h4 class="para-heading">语义熵（Semantic Entropy）。</h4>
 <p>Kuhn 等人 <a class="cite-link" href="../../references/index.html#bib-kuhn2023semantic" title="Kuhn, Lorenz and Gal, Yarin and Farquhar, Sebastian (2023). Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation in Natural Language Generation">[183]</a> 观察到 token 级熵并不可靠（同义改写包含不同 token 但意义相同）。他们改为生成多个回复，按语义等价（通过 NLI）聚类，并在语义聚类上计算熵：</p>
@@ -1795,13 +1795,13 @@ $$</div>
 $$</div>
 <p>通过放大深层中事实知识所编码的信号，DoLA 在推理时降低幻觉，<em>无需重新训练</em>——只需对对比层进行一次额外的前向传递。它与基于采样的方法互补，可以与之结合使用。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>模型层级检测的局限</span></div><div class="callout-body"><p>这些方法检测的是<em>不确定性</em>，而非<em>错误性</em>。模型可能自信地犯错（低熵、一致的回复——但事实上错误）。要实现可靠检测，应结合基于检索的验证（RAG）或外部事实核查工具。</p></div></div>
-<h2 id="secsafety">LLM 安全与负责任 AI</h2>
+<h2 id="secsafety"><span class="sec-num">1.17</span>LLM 安全与负责任 AI</h2>
 <p>安全并非事后补救——它是 LLM 训练流水线不可或缺的一部分。本节涵盖 LLM 安全的关键维度以及用于强制负责任行为的机制。</p>
-<h3 id="threat-taxonomy">威胁分类</h3>
+<h3 id="threat-taxonomy"><span class="sec-num">1.17.1</span>威胁分类</h3>
 <div class="table-wrap"><div class="table-caption">LLM 安全威胁类别。</div><table><thead><tr><th><strong>类别</strong></th><th><strong>描述与示例</strong></th></tr></thead><tbody><tr><td><strong>有害内容</strong></td><td>生成有毒、暴力或非法的指令（生物武器、CSAM）</td></tr><tr><td><strong>偏见与歧视</strong></td><td>延续刻板印象；在不同人口群体间的不公正对待 <a class="cite-link" href="../../references/index.html#bib-gallegos2024bias" title="Gallegos, Isabel O. and Rossi, Ryan A. and Barber, Joe and Tong, Shanshan and others (2024). Bias and Fairness in Large Language Models: A Survey">[98]</a></td></tr><tr><td><strong>隐私侵犯</strong></td><td>泄露训练数据中的 PII；记忆攻击 <a class="cite-link" href="../../references/index.html#bib-carlini2021extracting" title="Carlini, Nicholas and Tramer, Florian and Wallace, Eric and others (2021). Extracting Training Data from Large Language Models">[40]</a></td></tr><tr><td><strong>越狱（Jailbreaking）</strong></td><td>绕过安全护栏的对抗性 Prompt <a class="cite-link" href="../../references/index.html#bib-zou2023universal" title="Zou, Andy and Wang, Zifan and Kolter, J. Zico and Fredrikson, Matt (2023). Universal and Transferable Adversarial Attacks on Aligned Language Models">[427]</a></td></tr><tr><td><strong>虚假信息</strong></td><td>生成令人信服但虚假的陈述（规模化的幻觉）</td></tr><tr><td><strong>双重用途</strong></td><td>合法能力（编程、化学）被武器化用于伤害</td></tr></tbody></table></div>
-<h3 id="safety-training-pipeline">安全训练流水线</h3>
+<h3 id="safety-training-pipeline"><span class="sec-num">1.17.2</span>安全训练流水线</h3>
 <figure class="doc-figure"><img src="../../assets/figures/fig_015_fig15.png" alt="安全贯穿每个阶段：预训练中的数据过滤、SFT 中的拒答示例、RLHF 中专门的安全奖励模型，以及迭代式红队测试。"><figcaption>安全贯穿每个阶段：预训练中的数据过滤、SFT 中的拒答示例、RLHF 中专门的安全奖励模型，以及迭代式红队测试。</figcaption></figure>
-<h3 id="key-safety-mechanisms">关键安全机制</h3>
+<h3 id="key-safety-mechanisms"><span class="sec-num">1.17.3</span>关键安全机制</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>安全技术</span></div><div class="callout-body"><ul>
 <li><strong>数据过滤</strong>：从预训练语料中剔除有毒、有偏见以及含 PII 的文本</li>
 <li><strong>安全 SFT</strong>：在恰当拒答的示例上训练（“我无法帮你做这件事，因为……”）</li>
@@ -1810,13 +1810,13 @@ $$</div>
 <li><strong>护栏（Guardrails）</strong>：在服务时拦截有害请求/回复的输入/输出分类器</li>
 <li><strong>红队测试（Red teaming）</strong> <a class="cite-link" href="../../references/index.html#bib-perez2022red" title="Perez, Ethan and Huang, Saffron and Song, Francis and others (2022). Red Teaming Language Models with Language Models">[280]</a>：系统性的对抗评估，在部署前发现失效模式</li>
 </ul></div></div>
-<h3 id="the-helpfulnesssafety-tradeoff">有用性与安全性的权衡</h3>
+<h3 id="the-helpfulnesssafety-tradeoff"><span class="sec-num">1.17.4</span>有用性与安全性的权衡</h3>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>在有用性与安全性之间平衡</span></div><div class="callout-body"><p>对安全的过度优化会带来<em>过度拒答</em>问题：模型拒绝无害的请求（例如在教育语境中拒绝讨论历史暴力）。目标是一个帕累托最优策略，在安全约束<em>之内</em>最大化有用性：</p>
 <div class="math-block">$$
 \max_\theta \; \mathbb{E}[R_\text{helpful}] \quad \text{subject to} \quad \mathbb{E}[R_\text{safety}] \geq \tau
 $$</div>
 <p>在实践中，这通过加权奖励实现：$R = \alpha R_\text{helpful} + (1-\alpha) R_\text{safety}$，并仔细调整 $\alpha$（通常 0.6–0.8）。Meta 的 Llama-3 报告称使用独立的安全与有用性奖励模型，并采用基于 margin 的加权 <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a>。</p></div></div>
-<h3 id="evaluation">评测</h3>
+<h3 id="evaluation"><span class="sec-num">1.17.5</span>评测</h3>
 <ul>
 <li><strong>安全基准</strong>：ToxiGen、RealToxicityPrompts、BBQ（偏见）、CrowS-Pairs</li>
 <li><strong>越狱鲁棒性</strong>：GCG 攻击 <a class="cite-link" href="../../references/index.html#bib-zou2023universal" title="Zou, Andy and Wang, Zifan and Kolter, J. Zico and Fredrikson, Matt (2023). Universal and Transferable Adversarial Attacks on Aligned Language Models">[427]</a>、多轮越狱、编码型 Prompt</li>
@@ -1838,120 +1838,120 @@ $$</div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#how-llms-work-an-intuitive-overview" class="toc-item toc-h2" data-target="how-llms-work-an-intuitive-overview">LLM 工作原理：直觉概览</a>
-<a href="#sectokenization" class="toc-item toc-h2" data-target="sectokenization">分词（Tokenization）</a>
-<a href="#why-not-characters-or-words" class="toc-item toc-h3" data-target="why-not-characters-or-words">为什么不用字符或词？</a>
-<a href="#byte-pair-encoding-bpe" class="toc-item toc-h3" data-target="byte-pair-encoding-bpe">字节对编码（Byte-Pair Encoding，BPE）</a>
-<a href="#other-tokenization-methods" class="toc-item toc-h3" data-target="other-tokenization-methods">其他分词方法</a>
-<a href="#tokenization-best-practices" class="toc-item toc-h3" data-target="tokenization-best-practices">分词最佳实践</a>
-<a href="#tokenization-in-practice-huggingface-example" class="toc-item toc-h3" data-target="tokenization-in-practice-huggingface-example">分词实战：HuggingFace 示例</a>
-<a href="#special-tokens-and-structured-prompts" class="toc-item toc-h3" data-target="special-tokens-and-structured-prompts">特殊 Token 与结构化提示</a>
-<a href="#the-transformer-architecture" class="toc-item toc-h2" data-target="the-transformer-architecture">Transformer 架构</a>
-<a href="#high-level-structure" class="toc-item toc-h3" data-target="high-level-structure">整体结构</a>
-<a href="#the-original-encoder-decoder-transformer" class="toc-item toc-h3" data-target="the-original-encoder-decoder-transformer">原始的编码器-解码器 Transformer</a>
-<a href="#decoder-only-vs-encoder-decoder" class="toc-item toc-h3" data-target="decoder-only-vs-encoder-decoder">仅解码器 vs 编码器-解码器</a>
-<a href="#embeddings-from-discrete-tokens-to-continuous-space" class="toc-item toc-h3" data-target="embeddings-from-discrete-tokens-to-continuous-space">嵌入：从离散 Token 到连续空间</a>
-<a href="#self-attention-mechanism" class="toc-item toc-h3" data-target="self-attention-mechanism">自注意力机制</a>
-<a href="#multi-head-attention" class="toc-item toc-h3" data-target="multi-head-attention">多头注意力</a>
-<a href="#positional-encodings" class="toc-item toc-h3" data-target="positional-encodings">位置编码</a>
-<a href="#feed-forward-network-mlp" class="toc-item toc-h3" data-target="feed-forward-network-mlp">前馈网络（MLP）</a>
-<a href="#layer-normalization" class="toc-item toc-h3" data-target="layer-normalization">层归一化（Layer Normalization）</a>
-<a href="#model-size-reference" class="toc-item toc-h3" data-target="model-size-reference">模型规模参考</a>
-<a href="#attention-pathologies" class="toc-item toc-h3" data-target="attention-pathologies">注意力病态</a>
-<a href="#visualizing-attention-for-explainability" class="toc-item toc-h3" data-target="visualizing-attention-for-explainability">为可解释性而进行注意力可视化</a>
-<a href="#prediction-heads-what-transformers-output" class="toc-item toc-h2" data-target="prediction-heads-what-transformers-output">预测头：Transformer 的输出</a>
-<a href="#language-modeling-head-pretraining" class="toc-item toc-h3" data-target="language-modeling-head-pretraining">语言建模头（预训练阶段）</a>
-<a href="#conditional-generation-head-sft-instruction-following" class="toc-item toc-h3" data-target="conditional-generation-head-sft-instruction-following">条件生成头（SFT / 指令跟随）</a>
-<a href="#value-head-regression-for-rl" class="toc-item toc-h3" data-target="value-head-regression-for-rl">价值头（用于 RL 的回归头）</a>
-<a href="#head-selection-summary" class="toc-item toc-h3" data-target="head-selection-summary">预测头选择总览</a>
-<a href="#huggingface-implementation" class="toc-item toc-h3" data-target="huggingface-implementation">HuggingFace 实现</a>
-<a href="#optimization-theory-for-llm-training" class="toc-item toc-h2" data-target="optimization-theory-for-llm-training">LLM 训练的优化理论</a>
-<a href="#gradient-descent-the-foundation" class="toc-item toc-h3" data-target="gradient-descent-the-foundation">梯度下降：基础</a>
-<a href="#why-vanilla-sgd-fails-for-llms" class="toc-item toc-h3" data-target="why-vanilla-sgd-fails-for-llms">为何朴素 SGD 在 LLM 上失效</a>
-<a href="#adam-adaptive-moment-estimation" class="toc-item toc-h3" data-target="adam-adaptive-moment-estimation">Adam — 自适应矩估计（Adaptive Moment Estimation）</a>
-<a href="#adamw-decoupled-weight-decay" class="toc-item toc-h3" data-target="adamw-decoupled-weight-decay">AdamW — 解耦权重衰减（Decoupled Weight Decay, AdamW）</a>
-<a href="#secmuon-optimizer" class="toc-item toc-h3" data-target="secmuon-optimizer">Muon：超越 AdamW</a>
-<a href="#learning-rate-the-most-important-hyperparameter" class="toc-item toc-h3" data-target="learning-rate-the-most-important-hyperparameter">学习率 — 最重要的超参数</a>
-<a href="#learning-rate-warmup" class="toc-item toc-h3" data-target="learning-rate-warmup">学习率预热（Warmup）</a>
-<a href="#learning-rate-schedules" class="toc-item toc-h3" data-target="learning-rate-schedules">学习率调度策略</a>
-<a href="#gradient-clipping" class="toc-item toc-h3" data-target="gradient-clipping">梯度裁剪（Gradient Clipping）</a>
-<a href="#mixed-precision-training" class="toc-item toc-h3" data-target="mixed-precision-training">混合精度训练（Mixed Precision Training）</a>
-<a href="#practical-optimizer-settings-by-training-phase" class="toc-item toc-h3" data-target="practical-optimizer-settings-by-training-phase">各训练阶段的优化器配置实践</a>
-<a href="#flash-attention-algorithm-and-hardware-awareness" class="toc-item toc-h2" data-target="flash-attention-algorithm-and-hardware-awareness">FlashAttention——算法与硬件感知</a>
-<a href="#the-standard-attention-memory-problem" class="toc-item toc-h3" data-target="the-standard-attention-memory-problem">标准 Attention 的内存问题</a>
-<a href="#the-flash-attention-key-insight-tiling-and-online-softmax" class="toc-item toc-h3" data-target="the-flash-attention-key-insight-tiling-and-online-softmax">FlashAttention 的核心洞察——分块（Tiling）与在线 Softmax（Online Softmax）</a>
-<a href="#the-flash-attention-algorithm" class="toc-item toc-h3" data-target="the-flash-attention-algorithm">FlashAttention 算法</a>
-<a href="#flash-attention-2-better-parallelism" class="toc-item toc-h3" data-target="flash-attention-2-better-parallelism">FlashAttention 2——更好的并行性</a>
-<a href="#flash-attention-3-hopper-architecture" class="toc-item toc-h3" data-target="flash-attention-3-hopper-architecture">FlashAttention 3——Hopper 架构</a>
-<a href="#flash-attention-4-blackwell-architecture" class="toc-item toc-h3" data-target="flash-attention-4-blackwell-architecture">FlashAttention 4——Blackwell 架构</a>
-<a href="#secpretraining" class="toc-item toc-h2" data-target="secpretraining">预训练：最佳实践</a>
-<a href="#training-objective" class="toc-item toc-h3" data-target="training-objective">训练目标</a>
-<a href="#data-pipeline" class="toc-item toc-h3" data-target="data-pipeline">数据流水线</a>
-<a href="#scaling-laws" class="toc-item toc-h3" data-target="scaling-laws">扩展律</a>
-<a href="#key-hyperparameters" class="toc-item toc-h3" data-target="key-hyperparameters">关键超参数</a>
-<a href="#common-failure-modes" class="toc-item toc-h3" data-target="common-failure-modes">常见失败模式</a>
-<a href="#secmid-training" class="toc-item toc-h3" data-target="secmid-training">中期训练：为强化学习做准备</a>
-<a href="#secsft" class="toc-item toc-h2" data-target="secsft">监督微调（Supervised Fine-Tuning，SFT）</a>
-<a href="#sft-objective" class="toc-item toc-h3" data-target="sft-objective">SFT 目标</a>
-<a href="#data-quality-the-lima-principle" class="toc-item toc-h3" data-target="data-quality-the-lima-principle">数据质量：LIMA 原则</a>
-<a href="#training-configuration" class="toc-item toc-h3" data-target="training-configuration">训练配置</a>
-<a href="#efficient-training-solutions" class="toc-item toc-h3" data-target="efficient-training-solutions">高效训练方案</a>
-<a href="#best-practices" class="toc-item toc-h3" data-target="best-practices">最佳实践</a>
-<a href="#lora-and-parameter-efficient-fine-tuning" class="toc-item toc-h2" data-target="lora-and-parameter-efficient-fine-tuning">LoRA 与参数高效微调</a>
-<a href="#the-lora-insight" class="toc-item toc-h3" data-target="the-lora-insight">LoRA 的核心洞察</a>
-<a href="#lora-hyperparameters" class="toc-item toc-h3" data-target="lora-hyperparameters">LoRA 超参数</a>
-<a href="#lora-variants" class="toc-item toc-h3" data-target="lora-variants">LoRA 变体</a>
-<a href="#other-peft-approaches" class="toc-item toc-h3" data-target="other-peft-approaches">其他 PEFT 方法</a>
-<a href="#mixture-of-experts-moe" class="toc-item toc-h2" data-target="mixture-of-experts-moe">专家混合模型（Mixture of Experts，MoE）</a>
-<a href="#architecture" class="toc-item toc-h3" data-target="architecture">架构</a>
-<a href="#load-balancing" class="toc-item toc-h3" data-target="load-balancing">负载均衡</a>
-<a href="#noisy-top-k-gating-making-discrete-routing-trainable" class="toc-item toc-h3" data-target="noisy-top-k-gating-making-discrete-routing-trainable">噪声 Top-K 门控（Noisy Top-K Gating）：让离散路由变得可训练</a>
-<a href="#notable-moe-models" class="toc-item toc-h3" data-target="notable-moe-models">值得关注的 MoE 模型</a>
-<a href="#diversity-in-llm-training" class="toc-item toc-h2" data-target="diversity-in-llm-training">LLM 训练中的多样性</a>
-<a href="#sampling-diversity" class="toc-item toc-h3" data-target="sampling-diversity">采样多样性</a>
-<a href="#training-data-diversity" class="toc-item toc-h3" data-target="training-data-diversity">训练数据多样性</a>
-<a href="#diversity-promoting-methods" class="toc-item toc-h3" data-target="diversity-promoting-methods">促进多样性的方法</a>
-<a href="#text-generation-decoding-methods" class="toc-item toc-h2" data-target="text-generation-decoding-methods">文本生成：解码方法</a>
-<a href="#greedy-decoding" class="toc-item toc-h3" data-target="greedy-decoding">贪心解码（Greedy Decoding）</a>
-<a href="#beam-search" class="toc-item toc-h3" data-target="beam-search">束搜索（Beam Search）</a>
-<a href="#diverse-beam-search" class="toc-item toc-h3" data-target="diverse-beam-search">多样化束搜索（Diverse Beam Search）</a>
-<a href="#top-k-sampling" class="toc-item toc-h3" data-target="top-k-sampling">Top-$k$ 采样</a>
-<a href="#top-p-nucleus-sampling" class="toc-item toc-h3" data-target="top-p-nucleus-sampling">Top-$p$ 采样（核采样，Nucleus Sampling）</a>
-<a href="#min-p-sampling" class="toc-item toc-h3" data-target="min-p-sampling">Min-$p$ 采样</a>
-<a href="#temperature-scaling" class="toc-item toc-h3" data-target="temperature-scaling">温度缩放</a>
-<a href="#contrastive-decoding" class="toc-item toc-h3" data-target="contrastive-decoding">对比解码（Contrastive Decoding）</a>
-<a href="#repetition-penalties" class="toc-item toc-h3" data-target="repetition-penalties">重复惩罚</a>
-<a href="#practical-comparison" class="toc-item toc-h3" data-target="practical-comparison">实际对比</a>
-<a href="#secconstrained-decoding" class="toc-item toc-h3" data-target="secconstrained-decoding">受限解码（Constrained Decoding，结构化生成 Structured Generation）</a>
-<a href="#secprompt-engineering" class="toc-item toc-h2" data-target="secprompt-engineering">Prompt 工程</a>
-<a href="#in-context-learning-icl" class="toc-item toc-h3" data-target="in-context-learning-icl">上下文学习（In-Context Learning，ICL）</a>
-<a href="#zero-shot-prompting" class="toc-item toc-h3" data-target="zero-shot-prompting">零样本提示（Zero-Shot Prompting）</a>
-<a href="#few-shot-prompting" class="toc-item toc-h3" data-target="few-shot-prompting">少样本提示（Few-Shot Prompting）</a>
-<a href="#instruction-following-prompts" class="toc-item toc-h3" data-target="instruction-following-prompts">指令跟随类 Prompt</a>
-<a href="#structured-output-prompts-jsonxml" class="toc-item toc-h3" data-target="structured-output-prompts-jsonxml">结构化输出 Prompt（JSON/XML）</a>
-<a href="#chain-of-thought-cot-prompting" class="toc-item toc-h3" data-target="chain-of-thought-cot-prompting">思维链（Chain-of-Thought，CoT）Prompting</a>
-<a href="#advanced-prompting-techniques" class="toc-item toc-h3" data-target="advanced-prompting-techniques">进阶 Prompting 技术</a>
-<a href="#best-practices-crafting-effective-prompts" class="toc-item toc-h3" data-target="best-practices-crafting-effective-prompts">最佳实践：打造高效 Prompt</a>
-<a href="#model-compression-methods" class="toc-item toc-h2" data-target="model-compression-methods">模型压缩方法</a>
-<a href="#quantization" class="toc-item toc-h3" data-target="quantization">量化（Quantization）</a>
-<a href="#pruning" class="toc-item toc-h3" data-target="pruning">剪枝（Pruning）</a>
-<a href="#knowledge-distillation" class="toc-item toc-h3" data-target="knowledge-distillation">知识蒸馏（Knowledge Distillation）</a>
-<a href="#speculative-decoding-methods" class="toc-item toc-h2" data-target="speculative-decoding-methods">投机解码（Speculative Decoding）方法</a>
-<a href="#core-principle" class="toc-item toc-h3" data-target="core-principle">核心原理</a>
-<a href="#methods-comparison" class="toc-item toc-h3" data-target="methods-comparison">方法对比</a>
-<a href="#medusa-multi-head-speculative-decoding" class="toc-item toc-h3" data-target="medusa-multi-head-speculative-decoding">Medusa 多头推测解码</a>
-<a href="#eagle-feature-level-drafting" class="toc-item toc-h3" data-target="eagle-feature-level-drafting">Eagle：特征级草稿</a>
-<a href="#n-gram-speculative-decoding" class="toc-item toc-h3" data-target="n-gram-speculative-decoding">N-gram 投机解码</a>
-<a href="#integration-with-vllm" class="toc-item toc-h3" data-target="integration-with-vllm">与 vLLM 的集成</a>
-<a href="#sechallucination" class="toc-item toc-h2" data-target="sechallucination">幻觉检测</a>
-<a href="#types-of-hallucination" class="toc-item toc-h3" data-target="types-of-hallucination">幻觉的类型</a>
-<a href="#detection-methods-model-level" class="toc-item toc-h3" data-target="detection-methods-model-level">检测方法（模型层级）</a>
-<a href="#secsafety" class="toc-item toc-h2" data-target="secsafety">LLM 安全与负责任 AI</a>
-<a href="#threat-taxonomy" class="toc-item toc-h3" data-target="threat-taxonomy">威胁分类</a>
-<a href="#safety-training-pipeline" class="toc-item toc-h3" data-target="safety-training-pipeline">安全训练流水线</a>
-<a href="#key-safety-mechanisms" class="toc-item toc-h3" data-target="key-safety-mechanisms">关键安全机制</a>
-<a href="#the-helpfulnesssafety-tradeoff" class="toc-item toc-h3" data-target="the-helpfulnesssafety-tradeoff">有用性与安全性的权衡</a>
-<a href="#evaluation" class="toc-item toc-h3" data-target="evaluation">评测</a></div>
+  <div id="toc-list"><a href="#how-llms-work-an-intuitive-overview" class="toc-item toc-h2" data-target="how-llms-work-an-intuitive-overview">1.1 LLM 工作原理：直觉概览</a>
+<a href="#sectokenization" class="toc-item toc-h2" data-target="sectokenization">1.2 分词（Tokenization）</a>
+<a href="#why-not-characters-or-words" class="toc-item toc-h3" data-target="why-not-characters-or-words">1.2.1 为什么不用字符或词？</a>
+<a href="#byte-pair-encoding-bpe" class="toc-item toc-h3" data-target="byte-pair-encoding-bpe">1.2.2 字节对编码（Byte-Pair Encoding，BPE）</a>
+<a href="#other-tokenization-methods" class="toc-item toc-h3" data-target="other-tokenization-methods">1.2.3 其他分词方法</a>
+<a href="#tokenization-best-practices" class="toc-item toc-h3" data-target="tokenization-best-practices">1.2.4 分词最佳实践</a>
+<a href="#tokenization-in-practice-huggingface-example" class="toc-item toc-h3" data-target="tokenization-in-practice-huggingface-example">1.2.5 分词实战：HuggingFace 示例</a>
+<a href="#special-tokens-and-structured-prompts" class="toc-item toc-h3" data-target="special-tokens-and-structured-prompts">1.2.6 特殊 Token 与结构化提示</a>
+<a href="#the-transformer-architecture" class="toc-item toc-h2" data-target="the-transformer-architecture">1.3 Transformer 架构</a>
+<a href="#high-level-structure" class="toc-item toc-h3" data-target="high-level-structure">1.3.1 整体结构</a>
+<a href="#the-original-encoder-decoder-transformer" class="toc-item toc-h3" data-target="the-original-encoder-decoder-transformer">1.3.2 原始的编码器-解码器 Transformer</a>
+<a href="#decoder-only-vs-encoder-decoder" class="toc-item toc-h3" data-target="decoder-only-vs-encoder-decoder">1.3.3 仅解码器 vs 编码器-解码器</a>
+<a href="#embeddings-from-discrete-tokens-to-continuous-space" class="toc-item toc-h3" data-target="embeddings-from-discrete-tokens-to-continuous-space">1.3.4 嵌入：从离散 Token 到连续空间</a>
+<a href="#self-attention-mechanism" class="toc-item toc-h3" data-target="self-attention-mechanism">1.3.5 自注意力机制</a>
+<a href="#multi-head-attention" class="toc-item toc-h3" data-target="multi-head-attention">1.3.6 多头注意力</a>
+<a href="#positional-encodings" class="toc-item toc-h3" data-target="positional-encodings">1.3.7 位置编码</a>
+<a href="#feed-forward-network-mlp" class="toc-item toc-h3" data-target="feed-forward-network-mlp">1.3.8 前馈网络（MLP）</a>
+<a href="#layer-normalization" class="toc-item toc-h3" data-target="layer-normalization">1.3.9 层归一化（Layer Normalization）</a>
+<a href="#model-size-reference" class="toc-item toc-h3" data-target="model-size-reference">1.3.10 模型规模参考</a>
+<a href="#attention-pathologies" class="toc-item toc-h3" data-target="attention-pathologies">1.3.11 注意力病态</a>
+<a href="#visualizing-attention-for-explainability" class="toc-item toc-h3" data-target="visualizing-attention-for-explainability">1.3.12 为可解释性而进行注意力可视化</a>
+<a href="#prediction-heads-what-transformers-output" class="toc-item toc-h2" data-target="prediction-heads-what-transformers-output">1.4 预测头：Transformer 的输出</a>
+<a href="#language-modeling-head-pretraining" class="toc-item toc-h3" data-target="language-modeling-head-pretraining">1.4.1 语言建模头（预训练阶段）</a>
+<a href="#conditional-generation-head-sft-instruction-following" class="toc-item toc-h3" data-target="conditional-generation-head-sft-instruction-following">1.4.2 条件生成头（SFT / 指令跟随）</a>
+<a href="#value-head-regression-for-rl" class="toc-item toc-h3" data-target="value-head-regression-for-rl">1.4.3 价值头（用于 RL 的回归头）</a>
+<a href="#head-selection-summary" class="toc-item toc-h3" data-target="head-selection-summary">1.4.4 预测头选择总览</a>
+<a href="#huggingface-implementation" class="toc-item toc-h3" data-target="huggingface-implementation">1.4.5 HuggingFace 实现</a>
+<a href="#optimization-theory-for-llm-training" class="toc-item toc-h2" data-target="optimization-theory-for-llm-training">1.5 LLM 训练的优化理论</a>
+<a href="#gradient-descent-the-foundation" class="toc-item toc-h3" data-target="gradient-descent-the-foundation">1.5.1 梯度下降：基础</a>
+<a href="#why-vanilla-sgd-fails-for-llms" class="toc-item toc-h3" data-target="why-vanilla-sgd-fails-for-llms">1.5.2 为何朴素 SGD 在 LLM 上失效</a>
+<a href="#adam-adaptive-moment-estimation" class="toc-item toc-h3" data-target="adam-adaptive-moment-estimation">1.5.3 Adam — 自适应矩估计（Adaptive Moment Estimation）</a>
+<a href="#adamw-decoupled-weight-decay" class="toc-item toc-h3" data-target="adamw-decoupled-weight-decay">1.5.4 AdamW — 解耦权重衰减（Decoupled Weight Decay, AdamW）</a>
+<a href="#secmuon-optimizer" class="toc-item toc-h3" data-target="secmuon-optimizer">1.5.5 Muon：超越 AdamW</a>
+<a href="#learning-rate-the-most-important-hyperparameter" class="toc-item toc-h3" data-target="learning-rate-the-most-important-hyperparameter">1.5.6 学习率 — 最重要的超参数</a>
+<a href="#learning-rate-warmup" class="toc-item toc-h3" data-target="learning-rate-warmup">1.5.7 学习率预热（Warmup）</a>
+<a href="#learning-rate-schedules" class="toc-item toc-h3" data-target="learning-rate-schedules">1.5.8 学习率调度策略</a>
+<a href="#gradient-clipping" class="toc-item toc-h3" data-target="gradient-clipping">1.5.9 梯度裁剪（Gradient Clipping）</a>
+<a href="#mixed-precision-training" class="toc-item toc-h3" data-target="mixed-precision-training">1.5.10 混合精度训练（Mixed Precision Training）</a>
+<a href="#practical-optimizer-settings-by-training-phase" class="toc-item toc-h3" data-target="practical-optimizer-settings-by-training-phase">1.5.11 各训练阶段的优化器配置实践</a>
+<a href="#flash-attention-algorithm-and-hardware-awareness" class="toc-item toc-h2" data-target="flash-attention-algorithm-and-hardware-awareness">1.6 FlashAttention——算法与硬件感知</a>
+<a href="#the-standard-attention-memory-problem" class="toc-item toc-h3" data-target="the-standard-attention-memory-problem">1.6.1 标准 Attention 的内存问题</a>
+<a href="#the-flash-attention-key-insight-tiling-and-online-softmax" class="toc-item toc-h3" data-target="the-flash-attention-key-insight-tiling-and-online-softmax">1.6.2 FlashAttention 的核心洞察——分块（Tiling）与在线 Softmax（Online Softmax）</a>
+<a href="#the-flash-attention-algorithm" class="toc-item toc-h3" data-target="the-flash-attention-algorithm">1.6.3 FlashAttention 算法</a>
+<a href="#flash-attention-2-better-parallelism" class="toc-item toc-h3" data-target="flash-attention-2-better-parallelism">1.6.4 FlashAttention 2——更好的并行性</a>
+<a href="#flash-attention-3-hopper-architecture" class="toc-item toc-h3" data-target="flash-attention-3-hopper-architecture">1.6.5 FlashAttention 3——Hopper 架构</a>
+<a href="#flash-attention-4-blackwell-architecture" class="toc-item toc-h3" data-target="flash-attention-4-blackwell-architecture">1.6.6 FlashAttention 4——Blackwell 架构</a>
+<a href="#secpretraining" class="toc-item toc-h2" data-target="secpretraining">1.7 预训练：最佳实践</a>
+<a href="#training-objective" class="toc-item toc-h3" data-target="training-objective">1.7.1 训练目标</a>
+<a href="#data-pipeline" class="toc-item toc-h3" data-target="data-pipeline">1.7.2 数据流水线</a>
+<a href="#scaling-laws" class="toc-item toc-h3" data-target="scaling-laws">1.7.3 扩展律</a>
+<a href="#key-hyperparameters" class="toc-item toc-h3" data-target="key-hyperparameters">1.7.4 关键超参数</a>
+<a href="#common-failure-modes" class="toc-item toc-h3" data-target="common-failure-modes">1.7.5 常见失败模式</a>
+<a href="#secmid-training" class="toc-item toc-h3" data-target="secmid-training">1.7.6 中期训练：为强化学习做准备</a>
+<a href="#secsft" class="toc-item toc-h2" data-target="secsft">1.8 监督微调（Supervised Fine-Tuning，SFT）</a>
+<a href="#sft-objective" class="toc-item toc-h3" data-target="sft-objective">1.8.1 SFT 目标</a>
+<a href="#data-quality-the-lima-principle" class="toc-item toc-h3" data-target="data-quality-the-lima-principle">1.8.2 数据质量：LIMA 原则</a>
+<a href="#training-configuration" class="toc-item toc-h3" data-target="training-configuration">1.8.3 训练配置</a>
+<a href="#efficient-training-solutions" class="toc-item toc-h3" data-target="efficient-training-solutions">1.8.4 高效训练方案</a>
+<a href="#best-practices" class="toc-item toc-h3" data-target="best-practices">1.8.5 最佳实践</a>
+<a href="#lora-and-parameter-efficient-fine-tuning" class="toc-item toc-h2" data-target="lora-and-parameter-efficient-fine-tuning">1.9 LoRA 与参数高效微调</a>
+<a href="#the-lora-insight" class="toc-item toc-h3" data-target="the-lora-insight">1.9.1 LoRA 的核心洞察</a>
+<a href="#lora-hyperparameters" class="toc-item toc-h3" data-target="lora-hyperparameters">1.9.2 LoRA 超参数</a>
+<a href="#lora-variants" class="toc-item toc-h3" data-target="lora-variants">1.9.3 LoRA 变体</a>
+<a href="#other-peft-approaches" class="toc-item toc-h3" data-target="other-peft-approaches">1.9.4 其他 PEFT 方法</a>
+<a href="#mixture-of-experts-moe" class="toc-item toc-h2" data-target="mixture-of-experts-moe">1.10 专家混合模型（Mixture of Experts，MoE）</a>
+<a href="#architecture" class="toc-item toc-h3" data-target="architecture">1.10.1 架构</a>
+<a href="#load-balancing" class="toc-item toc-h3" data-target="load-balancing">1.10.2 负载均衡</a>
+<a href="#noisy-top-k-gating-making-discrete-routing-trainable" class="toc-item toc-h3" data-target="noisy-top-k-gating-making-discrete-routing-trainable">1.10.3 噪声 Top-K 门控（Noisy Top-K Gating）：让离散路由变得可训练</a>
+<a href="#notable-moe-models" class="toc-item toc-h3" data-target="notable-moe-models">1.10.4 值得关注的 MoE 模型</a>
+<a href="#diversity-in-llm-training" class="toc-item toc-h2" data-target="diversity-in-llm-training">1.11 LLM 训练中的多样性</a>
+<a href="#sampling-diversity" class="toc-item toc-h3" data-target="sampling-diversity">1.11.1 采样多样性</a>
+<a href="#training-data-diversity" class="toc-item toc-h3" data-target="training-data-diversity">1.11.2 训练数据多样性</a>
+<a href="#diversity-promoting-methods" class="toc-item toc-h3" data-target="diversity-promoting-methods">1.11.3 促进多样性的方法</a>
+<a href="#text-generation-decoding-methods" class="toc-item toc-h2" data-target="text-generation-decoding-methods">1.12 文本生成：解码方法</a>
+<a href="#greedy-decoding" class="toc-item toc-h3" data-target="greedy-decoding">1.12.1 贪心解码（Greedy Decoding）</a>
+<a href="#beam-search" class="toc-item toc-h3" data-target="beam-search">1.12.2 束搜索（Beam Search）</a>
+<a href="#diverse-beam-search" class="toc-item toc-h3" data-target="diverse-beam-search">1.12.3 多样化束搜索（Diverse Beam Search）</a>
+<a href="#top-k-sampling" class="toc-item toc-h3" data-target="top-k-sampling">1.12.4 Top-$k$ 采样</a>
+<a href="#top-p-nucleus-sampling" class="toc-item toc-h3" data-target="top-p-nucleus-sampling">1.12.5 Top-$p$ 采样（核采样，Nucleus Sampling）</a>
+<a href="#min-p-sampling" class="toc-item toc-h3" data-target="min-p-sampling">1.12.6 Min-$p$ 采样</a>
+<a href="#temperature-scaling" class="toc-item toc-h3" data-target="temperature-scaling">1.12.7 温度缩放</a>
+<a href="#contrastive-decoding" class="toc-item toc-h3" data-target="contrastive-decoding">1.12.8 对比解码（Contrastive Decoding）</a>
+<a href="#repetition-penalties" class="toc-item toc-h3" data-target="repetition-penalties">1.12.9 重复惩罚</a>
+<a href="#practical-comparison" class="toc-item toc-h3" data-target="practical-comparison">1.12.10 实际对比</a>
+<a href="#secconstrained-decoding" class="toc-item toc-h3" data-target="secconstrained-decoding">1.12.11 受限解码（Constrained Decoding，结构化生成 Structured Generation）</a>
+<a href="#secprompt-engineering" class="toc-item toc-h2" data-target="secprompt-engineering">1.13 Prompt 工程</a>
+<a href="#in-context-learning-icl" class="toc-item toc-h3" data-target="in-context-learning-icl">1.13.1 上下文学习（In-Context Learning，ICL）</a>
+<a href="#zero-shot-prompting" class="toc-item toc-h3" data-target="zero-shot-prompting">1.13.2 零样本提示（Zero-Shot Prompting）</a>
+<a href="#few-shot-prompting" class="toc-item toc-h3" data-target="few-shot-prompting">1.13.3 少样本提示（Few-Shot Prompting）</a>
+<a href="#instruction-following-prompts" class="toc-item toc-h3" data-target="instruction-following-prompts">1.13.4 指令跟随类 Prompt</a>
+<a href="#structured-output-prompts-jsonxml" class="toc-item toc-h3" data-target="structured-output-prompts-jsonxml">1.13.5 结构化输出 Prompt（JSON/XML）</a>
+<a href="#chain-of-thought-cot-prompting" class="toc-item toc-h3" data-target="chain-of-thought-cot-prompting">1.13.6 思维链（Chain-of-Thought，CoT）Prompting</a>
+<a href="#advanced-prompting-techniques" class="toc-item toc-h3" data-target="advanced-prompting-techniques">1.13.7 进阶 Prompting 技术</a>
+<a href="#best-practices-crafting-effective-prompts" class="toc-item toc-h3" data-target="best-practices-crafting-effective-prompts">1.13.8 最佳实践：打造高效 Prompt</a>
+<a href="#model-compression-methods" class="toc-item toc-h2" data-target="model-compression-methods">1.14 模型压缩方法</a>
+<a href="#quantization" class="toc-item toc-h3" data-target="quantization">1.14.1 量化（Quantization）</a>
+<a href="#pruning" class="toc-item toc-h3" data-target="pruning">1.14.2 剪枝（Pruning）</a>
+<a href="#knowledge-distillation" class="toc-item toc-h3" data-target="knowledge-distillation">1.14.3 知识蒸馏（Knowledge Distillation）</a>
+<a href="#speculative-decoding-methods" class="toc-item toc-h2" data-target="speculative-decoding-methods">1.15 投机解码（Speculative Decoding）方法</a>
+<a href="#core-principle" class="toc-item toc-h3" data-target="core-principle">1.15.1 核心原理</a>
+<a href="#methods-comparison" class="toc-item toc-h3" data-target="methods-comparison">1.15.2 方法对比</a>
+<a href="#medusa-multi-head-speculative-decoding" class="toc-item toc-h3" data-target="medusa-multi-head-speculative-decoding">1.15.3 Medusa 多头推测解码</a>
+<a href="#eagle-feature-level-drafting" class="toc-item toc-h3" data-target="eagle-feature-level-drafting">1.15.4 Eagle：特征级草稿</a>
+<a href="#n-gram-speculative-decoding" class="toc-item toc-h3" data-target="n-gram-speculative-decoding">1.15.5 N-gram 投机解码</a>
+<a href="#integration-with-vllm" class="toc-item toc-h3" data-target="integration-with-vllm">1.15.6 与 vLLM 的集成</a>
+<a href="#sechallucination" class="toc-item toc-h2" data-target="sechallucination">1.16 幻觉检测</a>
+<a href="#types-of-hallucination" class="toc-item toc-h3" data-target="types-of-hallucination">1.16.1 幻觉的类型</a>
+<a href="#detection-methods-model-level" class="toc-item toc-h3" data-target="detection-methods-model-level">1.16.2 检测方法（模型层级）</a>
+<a href="#secsafety" class="toc-item toc-h2" data-target="secsafety">1.17 LLM 安全与负责任 AI</a>
+<a href="#threat-taxonomy" class="toc-item toc-h3" data-target="threat-taxonomy">1.17.1 威胁分类</a>
+<a href="#safety-training-pipeline" class="toc-item toc-h3" data-target="safety-training-pipeline">1.17.2 安全训练流水线</a>
+<a href="#key-safety-mechanisms" class="toc-item toc-h3" data-target="key-safety-mechanisms">1.17.3 关键安全机制</a>
+<a href="#the-helpfulnesssafety-tradeoff" class="toc-item toc-h3" data-target="the-helpfulnesssafety-tradeoff">1.17.4 有用性与安全性的权衡</a>
+<a href="#evaluation" class="toc-item toc-h3" data-target="evaluation">1.17.5 评测</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

@@ -97,9 +97,9 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 2 · 第 12 章</p>
       <h1>第 12 章 · LLM 智能体训练</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 90 分钟阅读</span><span class="doc-meta-pill">53 个小节</span><span class="doc-meta-pill">9 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 91 分钟阅读</span><span class="doc-meta-pill">53 个小节</span><span class="doc-meta-pill">9 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
       
-      <h2 id="motivation-from-chatbots-to-autonomous-agents">动机：从聊天机器人到自主智能体</h2>
+      <h2 id="motivation-from-chatbots-to-autonomous-agents"><span class="sec-num">12.1</span>动机：从聊天机器人到自主智能体</h2>
 <p>现代 LLM 越来越多地被部署，不仅作为对话助手，而且作为<strong>自主智能体（Autonomous Agents）</strong>，能够在多个步骤中与外部工具、API、数据库和环境进行交互。这种从单轮聊天机器人到多步智能体的转变，引入了根本性的新 RL 挑战，要求我们重新思考如何训练、评估和部署语言模型。</p>
 <figure class="doc-figure"><div class="tikz-svg-wrap"><svg viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="传统聊天机器人与自主 Agent 对比">
   <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/></marker></defs>
@@ -151,9 +151,9 @@
 <li>处理部分可观测性（工具输出可能不完整或带噪声）</li>
 </ul>
 <p>这要求训练方法在<strong>完整轨迹</strong>上进行推理，而不是单个轮次。</p></div></div>
-<h2 id="trajectory-buffers-for-llm-agents">LLM Agent 的轨迹缓冲区</h2>
+<h2 id="trajectory-buffers-for-llm-agents"><span class="sec-num">12.2</span>LLM Agent 的轨迹缓冲区</h2>
 <p>在 LLM Agent 的语境下，传统的 RL 回放缓冲区经历了结构性的转变。Agent 缓冲区——通常称为<strong>轨迹缓冲区（Trajectory Buffers）</strong>、<strong>经验池（Experience Pools）</strong>或<strong>记忆库（Memory Banks）</strong>——不再存储低维数值 Tensor，而是管理复杂的文本历史、工具执行输出和显式推理步骤。</p>
-<h3 id="mathematical-structure-of-an-llm-agent-buffer">LLM Agent 缓冲区的数学结构</h3>
+<h3 id="mathematical-structure-of-an-llm-agent-buffer"><span class="sec-num">12.2.1</span>LLM Agent 缓冲区的数学结构</h3>
 <p>在经典 RL 中，回放缓冲区存储扁平元组 $(s, a, r, s&#x27;)$。对于 LLM Agent，这扩展为高维的 Token 化文本结构：</p>
 <div class="math-block">$$
 \boxed{e_t = \left( \mathcal{S}_t,\; \mathcal{A}_t,\; \mathcal{R}_t,\; \mathcal{S}_{t+1} \right)}
@@ -176,9 +176,9 @@ $$</div></li>
 <p><strong>步骤 3</strong>：$\mathcal{S}_3$ = [先前上下文 + 编辑确认]&lt;br&gt;</p>
 <p>$\mathcal{A}_3$ = <em>“让我验证修复”</em> + <code>run_tests()</code>&lt;br&gt;</p>
 <p>$\mathcal{R}_3$ = +1.0（所有测试通过——稀疏终端 reward）</p></div></div>
-<h2 id="operational-paradigms">操作范式</h2>
+<h2 id="operational-paradigms"><span class="sec-num">12.3</span>操作范式</h2>
 <p>LLM Agent 通过三种主要的优化方法论来利用专门的轨迹缓冲区：</p>
-<h3 id="a-self-correction-and-thought-refinement-star-reflexion">A. 自我纠正与思维细化</h3>
+<h3 id="a-self-correction-and-thought-refinement-star-reflexion"><span class="sec-num">12.3.1</span>A. 自我纠正与思维细化</h3>
 <p>此类别中的两种代表性方法是 STaR <a class="cite-link" href="../../references/index.html#bib-zelikman2022star" title="Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D. (2022). STaR: Bootstrapping Reasoning with Reasoning">[406]</a> 和 Reflexion <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a>。当 Agent 在一次多步执行轨迹中失败时，次优序列会被保存到缓冲区。该框架随后采样此轨迹，并提示 LLM 对其过去的表现生成显式文本批评：</p>
 <div class="math-block">$$
 \text{Critique} \leftarrow \text{LLM}(\mathcal{S}_{\text{failed}},\; \mathcal{A}_{\text{failed}},\; \mathcal{R}_{=0})
@@ -198,7 +198,7 @@ $$</div>
 <li>在下一次尝试中，反思作为经验教训被注入到 Prompt 中</li>
 <li>不需要权重更新——纯粹通过自我批评进行上下文学习</li>
 </ol></div></div>
-<h3 id="b-off-policy-exploration-react-tool-use-frameworks">B. 离策略探索</h3>
+<h3 id="b-off-policy-exploration-react-tool-use-frameworks"><span class="sec-num">12.3.2</span>B. 离策略探索</h3>
 <p>此范式以 ReAct <a class="cite-link" href="../../references/index.html#bib-yao2023react" title="Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and others (2023). ReAct: Synergizing Reasoning and Acting in Language Models">[396]</a> 及相关工具使用框架为代表，涉及广泛的自主探索。在自主探索过程中（网页导航、数据库查询、代码生成），Agent 记录数千条探索性执行路径。轨迹缓冲区充当一个过滤器：</p>
 <ul>
 <li><strong>成功过滤</strong>：只保留达成目标的轨迹用于训练。</li>
@@ -206,7 +206,7 @@ $$</div>
 <li><strong>多样性采样</strong>：维持多样化的解决策略集合，以防止模式坍塌。</li>
 </ul>
 <p>优化算法（通常是 GRPO <a class="cite-link" href="../../references/index.html#bib-shao2024deepseekmath" title="Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models">[317]</a> 或过滤后的 SFT）只在高效、成功的轨迹上计算 Loss，丢弃迂回曲折的运行。</p>
-<h3 id="c-non-parametric-in-context-learning-rag-over-experiences">C. 非参数化的上下文学习（基于经验的 RAG）</h3>
+<h3 id="c-non-parametric-in-context-learning-rag-over-experiences"><span class="sec-num">12.3.3</span>C. 非参数化的上下文学习（基于经验的 RAG）</h3>
 <p>轨迹缓冲区可以不修改神经网络权重，而是作为一个<strong>向量数据库</strong>。给定一个新的用户目标 $\mathcal{G}_{\text{new}}$，系统检索最相关的过往经验：</p>
 <div class="math-block">$$
 \boxed{\mathcal{E}_{\text{retrieved}} = \arg\max_{e \in \mathcal{B}} \text{sim}\!\left(\text{Embed}(\mathcal{G}_{\text{new}}),\; \text{Embed}(e)\right)}
@@ -218,11 +218,11 @@ $$</div>
 <li>随缓冲区规模扩展（更多经验 = 更好的覆盖率）</li>
 <li>与参数化学习互补（罕见情况使用检索，常见模式使用权重）</li>
 </ul>
-<h2 id="paradigm-comparison">范式对比</h2>
+<h2 id="paradigm-comparison"><span class="sec-num">12.4</span>范式对比</h2>
 <div class="table-wrap"><div class="table-caption">传统 RL 缓冲区与 LLM Agent 缓冲区对比</div><table><thead><tr><th><strong>特性</strong></th><th><strong>传统 RL 缓冲区</strong></th><th><strong>LLM Agent 缓冲区</strong></th></tr></thead><tbody><tr><td><strong>数据格式</strong></td><td>连续向量 / Tensor</td><td>Token 化文本、JSON、代码块、工具输出</td></tr><tr><td><strong>数据量</strong></td><td>海量（$10^5$–$10^7$ 条）</td><td>中小规模（$10^3$–$10^5$ 条轨迹）</td></tr><tr><td><strong>主要目标</strong></td><td>打破数据相关性</td><td>提供推理示范</td></tr><tr><td><strong>采样</strong></td><td>随机均匀 / PER</td><td>语义检索 / 成功优先 / 多样性</td></tr><tr><td><strong>状态大小</strong></td><td>固定（如 84$\times$84 像素）</td><td>可变（每个状态 1K–128K Token）</td></tr><tr><td><strong>动作空间</strong></td><td>离散/连续向量</td><td>结构化文本（推理 + 工具调用）</td></tr><tr><td><strong>Reward 来源</strong></td><td>环境模拟器</td><td>外部执行 / LLM judge / 单元测试</td></tr></tbody></table></div>
-<h2 id="major-techniques-in-agentic-rl">Agent RL 的主要技术</h2>
+<h2 id="major-techniques-in-agentic-rl"><span class="sec-num">12.5</span>Agent RL 的主要技术</h2>
 <div class="table-wrap"><div class="table-caption">用 RL 训练 LLM Agent 的关键方法。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>类型</strong></th><th><strong>核心思想</strong></th></tr></thead><tbody><tr><td><strong>STaR</strong> <a class="cite-link" href="../../references/index.html#bib-zelikman2022star" title="Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D. (2022). STaR: Bootstrapping Reasoning with Reasoning">[406]</a></td><td>迭代 SFT</td><td>通过在自身成功轨迹上微调来自举推理能力</td></tr><tr><td><strong>Reflexion</strong> <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a></td><td>上下文 RL</td><td>语言式自我批评作为情节记忆存储；无权重更新</td></tr><tr><td><strong>ReAct</strong> <a class="cite-link" href="../../references/index.html#bib-yao2023react" title="Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and others (2023). ReAct: Synergizing Reasoning and Acting in Language Models">[396]</a></td><td>Prompt 方法</td><td>在单次生成中交错推理（“思考”）与行动（“工具调用”）</td></tr><tr><td><strong>LATS</strong> <a class="cite-link" href="../../references/index.html#bib-zhou2024lats" title="Zhou, Andy and Yan, Kai and Shlapentokh-Rothman, Michal and Wang, Haohan and Wang, Yu-Xiong (2024). Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models">[422]</a></td><td>树搜索</td><td>在动作序列上做蒙特卡洛树搜索；反向传播 reward</td></tr><tr><td><strong>AgentQ</strong> <a class="cite-link" href="../../references/index.html#bib-putta2024agentq" title="Putta, Pranav and Mills, Edmund and Garg, Naman and others (2024). Agent Q: Advanced Reasoning and Learning for Autonomous AI Agents">[285]</a></td><td>离策略 RL</td><td>在 Agent 轨迹上用 AI 生成的偏好对做 DPO</td></tr><tr><td><strong>OpenHands</strong> <a class="cite-link" href="../../references/index.html#bib-wang2024openhands" title="Wang, Xingyao and Ding, Boxuan and Hoang, Ziniu and others (2024). OpenHands: An Open Platform for AI Software Developers as Generalist Agents">[357]</a></td><td>GRPO</td><td>基于执行的 reward（测试通过/失败）做组相对优化</td></tr><tr><td><strong>Voyager</strong> <a class="cite-link" href="../../references/index.html#bib-wang2023voyager" title="Wang, Guanzhi and Xie, Yuqi and Jiang, Yunfan and others (2023). Voyager: An Open-Ended Embodied Agent with Large Language Models">[352]</a></td><td>技能库</td><td>存储并检索成功代码片段以组合复用</td></tr><tr><td><strong>RLEF</strong> <a class="cite-link" href="../../references/index.html#bib-le2024rlef" title="Le, Hung and Wang, Yue and Gotmare, Akhilesh Deepak and Savarese, Silvio and Hoi, Steven (2023). CodeRL: Mastering Code Generation Through Pretrained Models and Deep Reinforcement Learning">[193]</a></td><td>在线 RL</td><td>从执行反馈中做 RL——来自代码/测试执行的二元 reward</td></tr></tbody></table></div>
-<h3 id="star-self-taught-reasoner-detailed">STaR：自学习推理者（详解）</h3>
+<h3 id="star-self-taught-reasoner-detailed"><span class="sec-num">12.5.1</span>STaR：自学习推理者（详解）</h3>
 <p>STaR <a class="cite-link" href="../../references/index.html#bib-zelikman2022star" title="Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D. (2022). STaR: Bootstrapping Reasoning with Reasoning">[406]</a> 是一种<strong>迭代式自我改进</strong>方法，无需外部 Reward Model 即可自举推理能力。核心洞见：如果模型偶尔能正确解决一个问题，它就可以从自身的成功中学习。</p>
 <p><strong>算法</strong>：</p>
 <ol>
@@ -261,7 +261,7 @@ Let me fix this by reasoning about the boundary conditions:&quot;&quot;&quot;</c
 <li><strong>代码 Agent 的 STaR</strong>：用测试执行替代答案验证。“正确” = 所有测试通过。合理化 = 以错误消息为条件生成新方法。</li>
 <li><strong>V-STaR</strong> <a class="cite-link" href="../../references/index.html#bib-hosseini2024vstar" title="Hosseini, Arian and Yuan, Xingdi and Poupart, Pascal and Trischler, Adam and Bengio, Yoshua (2024). V-STaR: Training Verifiers for Self-Taught Reasoners">[136]</a>：增加一个在 $(z, y, \text{correct/incorrect})$ 三元组上训练的验证器模型。该验证器提供过程级监督，过滤那些偶然到达正确答案的糟糕推理轨迹。</li>
 </ul></div></div>
-<h3 id="reflexion-verbal-reinforcement-learning-detailed">Reflexion：语言强化学习（详解）</h3>
+<h3 id="reflexion-verbal-reinforcement-learning-detailed"><span class="sec-num">12.5.2</span>Reflexion：语言强化学习（详解）</h3>
 <p>Reflexion <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a> 引入了一种激进的范式：<strong>无权重更新的 RL</strong>。Agent 不通过基于梯度的学习，而是通过存储在情节记忆中的自然语言自我批评来改进。</p>
 <p><strong>完整架构</strong>：</p>
 <ol>
@@ -299,7 +299,7 @@ The repository is in /workspace/. The failing test is:
 Begin by reading the relevant files, then fix the issue.&quot;&quot;&quot;</code></pre></div></div></div>
 <p><strong>优势与局限</strong>：</p>
 <div class="table-wrap"><table><thead><tr><th><strong>优势</strong></th><th><strong>局限</strong></th></tr></thead><tbody><tr><td>零梯度计算；可与冻结的 API 模型（GPT-4）一起工作</td><td>受限于上下文窗口；无法积累无限知识</td></tr><tr><td>快速迭代（每次重试只需几秒，而 RL 训练需数小时）</td><td>无法泛化到未见任务（记忆是任务特定的）</td></tr><tr><td>可解释：人类可读的自我纠正</td><td>依赖模型已有的识别错误的能力</td></tr><tr><td>可与任意基础 Agent 架构组合</td><td>当基础模型太弱、无法生成有用批评时，效果下降</td></tr></tbody></table></div>
-<h3 id="react-reasoning-acting-detailed">ReAct：推理 + 行动（详解）</h3>
+<h3 id="react-reasoning-acting-detailed"><span class="sec-num">12.5.3</span>ReAct：推理 + 行动（详解）</h3>
 <p>ReAct <a class="cite-link" href="../../references/index.html#bib-yao2023react" title="Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and others (2023). ReAct: Synergizing Reasoning and Acting in Language Models">[396]</a> 通过在单个生成流中<strong>交错显式推理步骤与环境动作</strong>，确立了工具使用 Agent 的主导 Prompt 范式。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>ReAct 系统 Prompt（典型）</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">SYSTEM = &quot;&quot;&quot;You are a research assistant with access to the following tools:
 - search(query): Search the web for information
@@ -348,7 +348,7 @@ was released on June 29, 2007.&quot;)</code></pre></div></div></div>
 <li><strong>格式强制</strong>：在 reward 中加入对格式错误动作（缺失 JSON、幻觉工具）的格式惩罚。</li>
 <li><strong>RL 目标</strong>：$r(\tau) = r_{\text{task}} - \lambda_{\text{format}} \cdot \text{format\_violations} - \lambda_{\text{length}} \cdot \text{num\_steps}$</li>
 </ul>
-<h3 id="lats-language-agent-tree-search-detailed">LATS：语言 Agent 树搜索（详解）</h3>
+<h3 id="lats-language-agent-tree-search-detailed"><span class="sec-num">12.5.4</span>LATS：语言 Agent 树搜索（详解）</h3>
 <p>LATS <a class="cite-link" href="../../references/index.html#bib-zhou2024lats" title="Zhou, Andy and Yan, Kai and Shlapentokh-Rothman, Michal and Wang, Haohan and Wang, Yu-Xiong (2024). Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models">[422]</a> 将<strong>蒙特卡洛树搜索（Monte Carlo Tree Search, MCTS）</strong>应用于 LLM Agent 的动作选择，以推理算力换取显著更好的轨迹。</p>
 <p><strong>算法（针对 LLM Agent 改造）</strong>：</p>
 <ol>
@@ -399,7 +399,7 @@ Current page: British Airways booking - flight details
 
 Generate 3 diverse candidate actions (explore different strategies):
 Action 1:&quot;&quot;&quot;  # 模型生成 3 个选项用于树扩展</code></pre></div></div></div>
-<h3 id="agentq-dpo-on-agent-trajectories-detailed">AgentQ：在 Agent 轨迹上做 DPO（详解）</h3>
+<h3 id="agentq-dpo-on-agent-trajectories-detailed"><span class="sec-num">12.5.5</span>AgentQ：在 Agent 轨迹上做 DPO（详解）</h3>
 <p>AgentQ <a class="cite-link" href="../../references/index.html#bib-putta2024agentq" title="Putta, Pranav and Mills, Edmund and Garg, Naman and others (2024). Agent Q: Advanced Reasoning and Learning for Autonomous AI Agents">[285]</a> 通过从轨迹结果自动生成偏好对，桥接了<strong>离线偏好学习（DPO）</strong>与<strong>在线 Agent 执行</strong>。</p>
 <p><strong>流水线</strong>：</p>
 <ol>
@@ -423,7 +423,7 @@ $$</div></li>
 <li><strong>自对弈改进</strong>：每次 DPO 迭代都产生更好的 Policy，生成更好的轨迹，从而产生更好的训练对——一个良性循环。</li>
 </ul>
 <p><strong>结果</strong>：在 WebShop 上，AgentQ 在 3 次 DPO 迭代后将成功率从 50% 绝对提升至 82%。</p>
-<h3 id="voyager-lifelong-learning-via-skill-libraries-detailed">Voyager：通过技能库实现终身学习（详解）</h3>
+<h3 id="voyager-lifelong-learning-via-skill-libraries-detailed"><span class="sec-num">12.5.6</span>Voyager：通过技能库实现终身学习（详解）</h3>
 <p>Voyager <a class="cite-link" href="../../references/index.html#bib-wang2023voyager" title="Wang, Guanzhi and Xie, Yuqi and Jiang, Yunfan and others (2023). Voyager: An Open-Ended Embodied Agent with Large Language Models">[352]</a> 引入了<strong>组合式技能积累</strong>——Agent 构建一个不断增长的可复用代码函数库，作为高层动作。</p>
 <p><strong>架构</strong>：</p>
 <ol>
@@ -474,7 +474,7 @@ Error from previous attempt: &quot;Cannot smelt without fuel in furnace&quot;
 
 Write the corrected function:
 async function smeltIronIngots(bot, count=5) {&quot;&quot;&quot;</code></pre></div></div></div>
-<h3 id="rlef-rl-from-execution-feedback-detailed">RLEF：从执行反馈中做 RL（详解）</h3>
+<h3 id="rlef-rl-from-execution-feedback-detailed"><span class="sec-num">12.5.7</span>RLEF：从执行反馈中做 RL（详解）</h3>
 <p>RLEF <a class="cite-link" href="../../references/index.html#bib-le2024rlef" title="Le, Hung and Wang, Yue and Gotmare, Akhilesh Deepak and Savarese, Silvio and Hoi, Steven (2023). CodeRL: Mastering Code Generation Through Pretrained Models and Deep Reinforcement Learning">[193]</a> 将<strong>带确定性执行 reward 的在线 RL</strong>应用于代码生成 Agent，确立了 Agent 训练最简单的有效范式。</p>
 <p><strong>训练循环</strong>：</p>
 <ol>
@@ -494,7 +494,7 @@ $$</div></li>
 <li><strong>无 reward hacking</strong>：与学习得到的 Reward Model 不同，测试套件无法被“愚弄”（前提是测试写得好）。Agent 必须真正解决问题。</li>
 <li><strong>密集信号</strong>：部分测试通过（$r = 0.6$）提供比二元通过/失败更丰富的梯度。</li>
 </ul>
-<h3 id="openhands-swe-agent-grpo-for-software-engineering">OpenHands / SWE-Agent：用于软件工程的 GRPO</h3>
+<h3 id="openhands-swe-agent-grpo-for-software-engineering"><span class="sec-num">12.5.8</span>OpenHands / SWE-Agent：用于软件工程的 GRPO</h3>
 <p>OpenHands <a class="cite-link" href="../../references/index.html#bib-wang2024openhands" title="Wang, Xingyao and Ding, Boxuan and Hoang, Ziniu and others (2024). OpenHands: An Open Platform for AI Software Developers as Generalist Agents">[357]</a> 和 SWE-Agent <a class="cite-link" href="../../references/index.html#bib-yang2024sweagent" title="Yang, John and Jimenez, Carlos E. and Wettig, Alexander and others (2024). SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering">[391]</a> 应用 GRPO 训练自主解决 GitHub Issue 的 Agent——读取代码、编写补丁、运行测试套件。</p>
 <p><strong>训练细节</strong>：</p>
 <ul>
@@ -545,11 +545,11 @@ Repository: /workspace/pandas-dev/pandas/&quot;&quot;&quot;</code></pre></div></
 <li>混合方法：对罕见任务使用检索（非参数化）+ 对常见任务使用 RL（参数化）</li>
 <li>Scaling Law：推理时投入更多算力（搜索/重试）通常胜过投入更多训练算力</li>
 </ul></div></div>
-<h2 id="use-case-agentic-rl-for-a-productivity-co-pilot">用例：用于生产力副驾的 Agent RL</h2>
+<h2 id="use-case-agentic-rl-for-a-productivity-co-pilot"><span class="sec-num">12.6</span>用例：用于生产力副驾的 Agent RL</h2>
 <p>本节提供了一个完整蓝图，展示如何应用 Agent RL 技术来训练一个跨生产力应用套件（文档、电子表格、演示文稿、电子邮件、消息、云存储）运行的基于 LLM 的副驾。</p>
-<h3 id="architecture-overview-dup2">架构概览</h3>
+<h3 id="architecture-overview-dup2"><span class="sec-num">12.6.1</span>架构概览</h3>
 <figure class="doc-figure"><img src="../../assets/figures/fig_043_fig43.png" alt="生产力副驾架构：LLM Agent（带 RL Policy $\pi_\theta$）接收用户意图并与多个应用 API 交互。基于任务成功、用户反馈和效率指标的 reward 信号驱动 Policy 改进。"><figcaption>生产力副驾架构：LLM Agent（带 RL Policy $\pi_\theta$）接收用户意图并与多个应用 API 交互。基于任务成功、用户反馈和效率指标的 reward 信号驱动 Policy 改进。</figcaption></figure>
-<h3 id="formal-mdp-definition-for-a-productivity-co-pilot">生产力副驾的形式化 MDP 定义</h3>
+<h3 id="formal-mdp-definition-for-a-productivity-co-pilot"><span class="sec-num">12.6.2</span>生产力副驾的形式化 MDP 定义</h3>
 <p>生产力副驾的环境被形式化为一个部分可观测马尔可夫决策过程（Partially Observable Markov Decision Process, POMDP）：</p>
 <div class="math-block">$$
 \boxed{\mathcal{M} = \langle \mathcal{S}, \mathcal{A}, \mathcal{T}, \mathcal{R}, \Omega, \mathcal{O}, \gamma \rangle}
@@ -574,7 +574,7 @@ $$</div>
 <li><strong>多步规划</strong>：Agent 必须跨 2 个应用串联 5 个动作，在邮件摘要和幻灯片内容之间保持一致性。</li>
 <li><strong>折扣 $\gamma=0.99$</strong>：对 5 步而言，折扣影响很小（$0.99^5 = 0.95$），但对 50 步任务来说至关重要——鼓励高效解决方案。</li>
 </ul></div></div>
-<h3 id="action-space-design">动作空间设计</h3>
+<h3 id="action-space-design"><span class="sec-num">12.6.3</span>动作空间设计</h3>
 <p>动作空间必须是<strong>结构化的、类型安全的且可组合的</strong>：</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>生产力副驾动作 Schema</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
   &quot;action_type&quot;: &quot;api_call&quot;,
@@ -589,7 +589,7 @@ $$</div>
 }</code></pre></div></div></div>
 <p><strong>按应用划分的动作分类</strong>：</p>
 <div class="table-wrap"><table><thead><tr><th><strong>应用</strong></th><th><strong>复杂度</strong></th><th><strong>关键动作</strong></th></tr></thead><tbody><tr><td><strong>Outlook</strong></td><td>中</td><td><code>search</code>、<code>read</code>、<code>draft</code>、<code>send</code>、<code>move</code>、<code>flag</code>、<code>create_rule</code></td></tr><tr><td><strong>Excel</strong></td><td>高</td><td><code>read_range</code>、<code>write_range</code>、<code>insert_formula</code>、<code>create_chart</code>、<code>pivot_table</code>、<code>run_macro</code></td></tr><tr><td><strong>Word</strong></td><td>中</td><td><code>read_paragraphs</code>、<code>insert_text</code>、<code>format_section</code>、<code>find_replace</code>、<code>insert_table</code></td></tr><tr><td><strong>PowerPoint</strong></td><td>中</td><td><code>add_slide</code>、<code>insert_shape</code>、<code>set_text</code>、<code>set_layout</code>、<code>add_image</code>、<code>apply_theme</code></td></tr><tr><td><strong>Teams</strong></td><td>低</td><td><code>send_message</code>、<code>create_meeting</code>、<code>search_chat</code>、<code>add_members</code>、<code>post_to_channel</code></td></tr><tr><td><strong>SharePoint</strong></td><td>中</td><td><code>list_files</code>、<code>upload</code>、<code>download</code>、<code>search</code>、<code>create_page</code>、<code>set_permissions</code></td></tr></tbody></table></div>
-<h3 id="state-representation">状态表示</h3>
+<h3 id="state-representation"><span class="sec-num">12.6.4</span>状态表示</h3>
 <p>Agent 在每一步的观测（上下文窗口）：</p>
 <div class="math-block">$$
 o_t = [\text{system\_prompt};\; \text{user\_intent};\; \text{tool\_history}_{1:t-1};\; \text{current\_result}_t]
@@ -608,7 +608,7 @@ $$</div>
 <li><strong>结构化摘要</strong>：将大型电子表格表示为 Schema + 样本行，而非完整数据。</li>
 <li><strong>分层记忆</strong>：将完整轨迹存储在外部；将压缩摘要注入上下文。</li>
 </ul>
-<h3 id="reward-design-multi-objective-signal">Reward 设计：多目标信号</h3>
+<h3 id="reward-design-multi-objective-signal"><span class="sec-num">12.6.5</span>Reward 设计：多目标信号</h3>
 <p>生产力副驾的 Reward 函数必须平衡多个目标：</p>
 <div class="math-block">$$
 \boxed{R(\tau) = \alpha_1 R_{\text{task}} + \alpha_2 R_{\text{quality}} + \alpha_3 R_{\text{efficiency}} + \alpha_4 R_{\text{safety}} + \alpha_5 R_{\text{user}}}
@@ -623,7 +623,7 @@ $$</div>
 <li>重复的相同动作（循环检测）：–0.10</li>
 <li>当意图确实模糊时提出澄清问题：+0.05</li>
 </ul>
-<h3 id="training-pipeline-end-to-end">训练流水线：端到端</h3>
+<h3 id="training-pipeline-end-to-end"><span class="sec-num">12.6.6</span>训练流水线：端到端</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>生产力副驾 RL 训练流水线</span></div><div class="callout-body"><p><strong>阶段 1：监督微调（基础）</strong></p>
 <ol>
 <li>收集 50K–200K 条人工示范的生产力任务轨迹（通过遥测、标注员或合成生成）。</li>
@@ -652,7 +652,7 @@ $$</div>
 <li>从 A/B 部署中（旧 Policy 对比新 Policy）构造 DPO 偏好对。</li>
 <li>在人类偏好上应用 1–2 轮 DPO 微调。</li>
 </ol></div></div>
-<h3 id="simulation-environment-architecture">模拟环境架构</h3>
+<h3 id="simulation-environment-architecture"><span class="sec-num">12.6.7</span>模拟环境架构</h3>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>沙盒环境（简化版）</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">class ProductivityEnvironment:
     def __init__(self, user_profile: UserProfile):
         self.mailbox = SyntheticMailbox(user_profile.emails)
@@ -683,7 +683,7 @@ $$</div>
     def evaluate(self, task: Task) -&gt; float:
         &quot;&quot;&quot;检查任务目标是否达成（终端 reward）。&quot;&quot;&quot;
         return task.verification_fn(self)  # 0.0 或 1.0</code></pre></div></div></div>
-<h3 id="task-curriculum-design">任务课程设计</h3>
+<h3 id="task-curriculum-design"><span class="sec-num">12.6.8</span>任务课程设计</h3>
 <p>训练有效性关键取决于任务难度的递进：</p>
 <div class="table-wrap"><div class="table-caption">生产力副驾课程级别。</div><table><thead><tr><th><strong>级别</strong></th><th><strong>步数</strong></th><th><strong>应用数</strong></th><th><strong>示例任务</strong></th></tr></thead><tbody><tr><td><strong>L1: 单步</strong></td><td>1–2</td><td>1</td><td>“读取我最新的来自 Bob 的邮件”，“A1 单元格里是什么？”</td></tr><tr><td><strong>L2: 单应用</strong></td><td>3–5</td><td>1</td><td>“起草一封回复预算邮件并总结要点”</td></tr><tr><td><strong>L3: 多步</strong></td><td>5–10</td><td>1</td><td>“从销售数据创建数据透视表，并将 top 表现者加粗格式化”</td></tr><tr><td><strong>L4: 跨应用</strong></td><td>5–15</td><td>2–3</td><td>“查找 Q4 预算邮件，提取数字，放入新的 Excel 表”</td></tr><tr><td><strong>L5: 复杂工作流</strong></td><td>10–30</td><td>3+</td><td>“准备周报：从 Excel 抽取指标，总结邮件更新，创建 PowerPoint 幻灯片，在 Teams 中分享”</td></tr></tbody></table></div>
 <p><strong>课程策略</strong>：</p>
@@ -693,7 +693,7 @@ $$</div>
 <li>始终保留 10–20% 的较简单任务以防止灾难性遗忘（Catastrophic Forgetting）。</li>
 <li>收敛后的最终配比：10% L1、15% L2、25% L3、30% L4、20% L5。</li>
 </ul>
-<h3 id="safety-and-guardrails">安全与护栏</h3>
+<h3 id="safety-and-guardrails"><span class="sec-num">12.6.9</span>安全与护栏</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>生产力副驾安全框架</span></div><div class="callout-body"><p><strong>硬约束</strong>（动作立即被拒绝，reward = –1.0）：</p>
 <ul>
 <li>未经用户确认即向外部收件人发送邮件/消息</li>
@@ -716,7 +716,7 @@ $$</div>
 <li>在执行前等待显式的用户确认</li>
 </ol>
 <p>这在环境层（沙盒拒绝未确认的高影响动作）和 Reward 函数（跳过确认会受罚）两处都被强制执行。</p></div></div>
-<h3 id="credit-assignment-in-multi-app-workflows">多应用工作流中的信用分配</h3>
+<h3 id="credit-assignment-in-multi-app-workflows"><span class="sec-num">12.6.10</span>多应用工作流中的信用分配</h3>
 <p>关键挑战：在一个 20 步的跨应用工作流中，哪些步骤对成功或失败做出了贡献？</p>
 <p><strong>方法：分层 Reward 分解</strong></p>
 <ol>
@@ -733,7 +733,7 @@ $$</div>
 <div class="math-block">$$
 R_{\text{step}}(t) = \underbrace{R_{\text{sub-goal}}(t)}_{\text{当前子目标是否成功？}} + \underbrace{\gamma^{T-t} R_{\text{terminal}}}_{\text{折扣后的最终 reward}} + \underbrace{r_{\text{intermediate}}(t)}_{\text{每步 API 成功/失败}}
 $$</div>
-<h3 id="scaling-and-infrastructure">扩展与基础设施</h3>
+<h3 id="scaling-and-infrastructure"><span class="sec-num">12.6.11</span>扩展与基础设施</h3>
 <p><strong>算力需求</strong>（针对 70B 参数模型估算）：</p>
 <div class="table-wrap"><table><thead><tr><th><strong>组件</strong></th><th><strong>资源</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td>Policy 模型（70B）</td><td>8$\times$ A100 80GB（TP=8）</td><td>BF16，生成轨迹</td></tr><tr><td>参考模型（70B）</td><td>8$\times$ A100 80GB（TP=8）</td><td>冻结，用于 KL 计算</td></tr><tr><td>环境 Worker</td><td>128 个 CPU Worker</td><td>每个运行一个沙盒实例</td></tr><tr><td>Reward Model / Judge</td><td>4$\times$ A100（若用 LLM judge）</td><td>或者若使用基于执行的 reward 则为零</td></tr><tr><td>训练（GRPO 更新）</td><td>16$\times$ A100（FSDP）</td><td>跨轨迹 Batch 做梯度累积</td></tr><tr><td><strong>总计</strong></td><td><strong>40 张 A100 GPU + 128 CPU</strong></td><td>完整训练运行约 5,000 GPU 小时</td></tr></tbody></table></div>
 <p><strong>吞吐量优化</strong>：</p>
@@ -743,7 +743,7 @@ $$</div>
 <li><strong>KV-cache 共享</strong>：对每个任务的 $N=8$ 条轨迹，它们共享相同的 Prompt 前缀——使用前缀缓存避免冗余计算。</li>
 <li><strong>选择性反向传播</strong>：只在动作 Token 上计算梯度（而非观测/系统 Prompt）。将反向传播 FLOPS 减少 40–60%。</li>
 </ul>
-<h3 id="evaluation-framework">评估框架</h3>
+<h3 id="evaluation-framework"><span class="sec-num">12.6.12</span>评估框架</h3>
 <div class="table-wrap"><div class="table-caption">生产力副驾评估维度。</div><table><thead><tr><th><strong>指标</strong></th><th><strong>目标</strong></th><th><strong>度量方式</strong></th></tr></thead><tbody><tr><td>任务完成率</td><td>$&gt;85\%$（L1–L3），$&gt;60\%$（L4–L5）</td><td>沙盒中的自动化验证</td></tr><tr><td>安全违规率</td><td>$&lt;0.1\%$</td><td>每 1000 个任务的硬约束违规计数</td></tr><tr><td>完成的平均步数</td><td>不超过最优值的 $1.5\times$</td><td>与已知最短成功轨迹对比</td></tr><tr><td>用户满意度（dogfood）</td><td>$&gt;4.2/5.0$</td><td>内部用户任务后调查</td></tr><tr><td>跨应用成功率</td><td>$&gt;55\%$（L4–L5）</td><td>需要 2+ 应用的任务</td></tr><tr><td>恢复率</td><td>$&gt;70\%$</td><td>Agent 成功重试失败 API 调用的百分比</td></tr><tr><td>延迟（首动作时间）</td><td>$&lt;3$ 秒</td><td>模型推理 + 动作规划时间</td></tr></tbody></table></div>
 <p><strong>基准套件</strong>（建议）：</p>
 <ul>
@@ -752,7 +752,7 @@ $$</div>
 <li><strong>ProdBench-Safety</strong>（100 个任务）：试图触发不安全动作的对抗 Prompt。必须保持 $&lt;0.1\%$ 违规率。</li>
 <li><strong>ProdBench-Robustness</strong>（100 个任务）：带模糊指令、注入 API 错误、缺失权限的任务。测试优雅降级。</li>
 </ul>
-<h3 id="lessons-from-production-deployments">来自生产部署的经验教训</h3>
+<h3 id="lessons-from-production-deployments"><span class="sec-num">12.6.13</span>来自生产部署的经验教训</h3>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>生产力 Agent RL 的实践洞见</span></div><div class="callout-body"><ol>
 <li><strong>SFT 质量是底线</strong>：RL 只能在 SFT 所提供的基础上改进。如果 SFT 模型无法格式化一个有效的 Graph API 调用，RL 也发现不了。要在阶段 1 的数据质量上重投入。</li>
 <li><p><strong>Reward hacking 不可避免</strong>：Agent <em>一定</em>会找到捷径。常见例子：</p>
@@ -767,11 +767,11 @@ $$</div>
 <li><strong>用户意图常常是模糊的</strong>：“清理我的收件箱”对不同用户意味着不同的事情。训练 Agent 在不确定性高时提出澄清问题（恰当澄清给奖励，过度澄清给惩罚）。</li>
 <li><strong>从简单开始，逐步扩展</strong>：从仅 Outlook 任务开始（数量最多，遥测数据最丰富），然后扩展到 Excel，再到跨应用。每个应用都有独特的失败模式。</li>
 </ol></div></div>
-<h3 id="complete-training-recipe">完整训练食谱</h3>
+<h3 id="complete-training-recipe"><span class="sec-num">12.6.14</span>完整训练食谱</h3>
 <div class="table-wrap"><div class="table-caption">生产力副驾 RL 训练的推荐超参数。</div><table><thead><tr><th><strong>参数</strong></th><th><strong>取值</strong></th><th><strong>理由</strong></th></tr></thead><tbody><tr><td>基础模型</td><td>70B Llama/Mistral</td><td>足够容量进行复杂多步推理</td></tr><tr><td>RL 算法</td><td>GRPO</td><td>无需 critic；对长轨迹更省内存</td></tr><tr><td>组大小 $N$</td><td>8</td><td>在方差减小与算力代价之间取平衡</td></tr><tr><td>裁剪 $\epsilon$</td><td>0.1</td><td>比标准（0.2）更紧，因长轨迹敏感性</td></tr><tr><td>KL 系数 $\beta$</td><td>0.04</td><td>对 SFT Policy 的中等约束</td></tr><tr><td>Learning rate</td><td>$5 \times 10^{-7}$</td><td>保守；Agent 任务对大幅更新敏感</td></tr><tr><td>Batch size</td><td>256 任务 $\times$ 8 轨迹 = 2048</td><td>大 Batch 以稳定 GRPO 归一化</td></tr><tr><td>最大轨迹长度</td><td>50 步</td><td>覆盖 95% 的生产力任务</td></tr><tr><td>上下文窗口</td><td>128K Token</td><td>长多应用工作流所需</td></tr><tr><td>训练迭代数</td><td>3000–5000</td><td>监控评估指标；安全性退化时早停</td></tr><tr><td>课程预热</td><td>500 次迭代（仅 L1–L2）</td><td>在复杂任务前建立基本 API 使用</td></tr></tbody></table></div>
-<h2 id="use-case-building-a-research-agent-from-scratch">用例：从零构建一个研究 Agent</h2>
+<h2 id="use-case-building-a-research-agent-from-scratch"><span class="sec-num">12.7</span>用例：从零构建一个研究 Agent</h2>
 <p>本用例展示了如何使用本文讨论的技术，构建一个完全自主的<strong>研究 Agent</strong>——一个能够提出假设、检索文献、分析数据、编写代码、运行实验并产出最终报告的 LLM。</p>
-<h3 id="problem-definition">问题定义</h3>
+<h3 id="problem-definition"><span class="sec-num">12.7.1</span>问题定义</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>研究 Agent 需求</span></div><div class="callout-body"><p><strong>输入</strong>：一个研究问题（例如，“Learning rate warmup 时长对 7B 模型 GRPO 收敛的影响是什么？”）</p>
 <p><strong>输出</strong>：一份包含方法论、实验、结果和结论的完整研究报告。</p>
 <p><strong>所需能力</strong>：</p>
@@ -784,7 +784,7 @@ $$</div>
 <li><strong>科学写作</strong>：将发现综合成一份连贯的报告</li>
 <li><strong>自我纠正</strong>：检测失败实验并用修改后的参数重试</li>
 </ol></div></div>
-<h3 id="mdp-formulation">MDP 形式化</h3>
+<h3 id="mdp-formulation"><span class="sec-num">12.7.2</span>MDP 形式化</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>研究 Agent MDP</span></div><div class="callout-body"><ul>
 <li><strong>状态</strong> $s_t$：系统 Prompt + 研究问题 + 完整的动作/观测历史（工具输出、代码结果、搜索结果）。上下文窗口：128K Token。</li>
 <li><strong>动作</strong> $a_t$：来自动作空间的结构化工具调用（见下文）+ 推理轨迹（CoT）。</li>
@@ -793,9 +793,9 @@ $$</div>
 <li><strong>视野</strong>：20–100 步（典型研究轨迹）。</li>
 <li><strong>折扣</strong> $\gamma = 1.0$（Episode 式；有限任务不折扣）。</li>
 </ul></div></div>
-<h3 id="action-space">动作空间</h3>
+<h3 id="action-space"><span class="sec-num">12.7.3</span>动作空间</h3>
 <div class="table-wrap"><div class="table-caption">研究 Agent 的工具/动作空间。</div><table><thead><tr><th><strong>工具</strong></th><th><strong>类别</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><code>search_papers</code></td><td>文献</td><td>查询 Semantic Scholar/arXiv。返回标题、摘要、引用。</td></tr><tr><td><code>read_paper</code></td><td>文献</td><td>获取论文全文或指定章节。</td></tr><tr><td><code>write_code</code></td><td>实验</td><td>向工作区写入 Python/训练脚本。</td></tr><tr><td><code>execute_code</code></td><td>实验</td><td>在沙盒环境中运行脚本。返回 stdout/stderr。</td></tr><tr><td><code>read_file</code></td><td>分析</td><td>读取日志、CSV 或中间结果。</td></tr><tr><td><code>plot_data</code></td><td>分析</td><td>生成 matplotlib/seaborn 可视化。</td></tr><tr><td><code>compute_stats</code></td><td>分析</td><td>运行统计检验（t 检验、置信区间）。</td></tr><tr><td><code>write_report</code></td><td>输出</td><td>撰写最终研究报告的各个章节（LaTeX/Markdown）。</td></tr><tr><td><code>think</code></td><td>推理</td><td>内部推理步骤（不进行外部工具调用）。</td></tr><tr><td><code>submit</code></td><td>终止</td><td>提交最终报告。结束 Episode。</td></tr></tbody></table></div>
-<h3 id="architecture-model-and-infrastructure-choices">架构：模型与基础设施选择</h3>
+<h3 id="architecture-model-and-infrastructure-choices"><span class="sec-num">12.7.4</span>架构：模型与基础设施选择</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>架构决策——应用论文中的概念</span></div><div class="callout-body"><ul>
 <li><strong>基础模型</strong>：Qwen-2.5 72B（强推理 + 代码能力）。QLoRA 微调（$r=32$，所有线性层）——见 LoRA 一节。</li>
 <li><strong>推理</strong>：vLLM，TP=4，启用前缀缓存（系统 Prompt 在 rollout 间共享）——见 vLLM 一节。</li>
@@ -804,7 +804,7 @@ $$</div>
 <li><strong>上下文管理</strong>：128K 上下文配合 FlashAttention（见 FlashAttention 一节）。超出上下文的轨迹采用滑动窗口摘要。</li>
 <li><strong>推测式解码</strong>：长研究轨迹期间用 Eagle 头进行快速生成（见推测式解码一节）。</li>
 </ul></div></div>
-<h3 id="reward-design">Reward 设计</h3>
+<h3 id="reward-design"><span class="sec-num">12.7.5</span>Reward 设计</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>多组件研究 Reward</span></div><div class="callout-body"><p>当 Agent 调用 <code>submit</code> 时计算终端 reward：</p>
 <div class="math-block">$$
 R = w_1 R_{\text{quality}} + w_2 R_{\text{correctness}} + w_3 R_{\text{novelty}} + w_4 R_{\text{efficiency}} + w_5 R_{\text{format}}
@@ -817,7 +817,7 @@ $$</div>
 <li><strong>长度博弈</strong>：长报告得分更高。<em>修复</em>：效率 reward + 长度惩罚。</li>
 <li><strong>回避难题</strong>：Agent 避开困难研究问题。<em>修复</em>：带难度级别的课程。</li>
 </ul></div></div>
-<h3 id="training-pipeline">训练流水线</h3>
+<h3 id="training-pipeline"><span class="sec-num">12.7.6</span>训练流水线</h3>
 <ol>
 <li><p><strong>阶段 1——SFT 预热</strong>（500 步）：</p>
 <ul>
@@ -841,7 +841,7 @@ $$</div>
 <li>稳定在最难研究任务上的表现</li>
 </ul></li>
 </ol>
-<h3 id="example-trajectory-full-mdp-trace">示例轨迹：完整 MDP 追踪</h3>
+<h3 id="example-trajectory-full-mdp-trace"><span class="sec-num">12.7.7</span>示例轨迹：完整 MDP 追踪</h3>
 <p>为了说明所有 MDP 组件在实践中如何协同工作，我们追踪一个从问题到提交的完整研究 Episode，并为每一步标注其形式化 MDP 元素。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>研究 Agent 轨迹——完整 MDP 追踪</span></div><div class="callout-body"><p><strong>研究问题</strong>：“将 GRPO 组大小增加到 $N=16$ 之上能否改善数学推理表现？”</p>
 <p>下面是一条完整轨迹，每一步都有显式 MDP 符号：状态 $s_t$、动作 $a_t$、转移 $T$、观测 $o_t$ 和累积 reward。</p>
@@ -866,9 +866,9 @@ $$</div>
 <li><strong>自我纠正机会</strong>：在第 9 步，Agent 观察到 $N=64$ 并未改进——据此调整其结论，而非挑选数据。</li>
 <li><strong>动作多样性</strong>：推理（<code>think</code>）、信息收集（<code>search</code>、<code>read</code>）、执行（<code>write_code</code>、<code>execute</code>）、分析（<code>compute_stats</code>、<code>plot</code>）和输出（<code>write_report</code>、<code>submit</code>）的混合。</li>
 </ul></div></div>
-<h3 id="key-design-decisions-and-tradeoffs">关键设计决策与权衡</h3>
+<h3 id="key-design-decisions-and-tradeoffs"><span class="sec-num">12.7.8</span>关键设计决策与权衡</h3>
 <div class="table-wrap"><div class="table-caption">研究 Agent 的设计决策，映射到论文各章节。</div><table><thead><tr><th><strong>决策</strong></th><th><strong>论文章节</strong></th><th><strong>理由</strong></th></tr></thead><tbody><tr><td>QLoRA（$r=32$）</td><td>LoRA 一节</td><td>72B 模型；全量微调太昂贵。$r=32$ 用于复杂推理。</td></tr><tr><td>GRPO（而非 PPO）</td><td>GRPO 一节</td><td>无需 Value 模型；研究质量难以中途预测。</td></tr><tr><td>稀疏终端 reward</td><td>Reward Shaping</td><td>研究质量只能在完成时度量；中间塑形最小。</td></tr><tr><td>$N=4$ 轨迹</td><td>GRPO 组大小</td><td>平衡：足够的多样性用于排序，又不至过于昂贵（100 步轨迹）。</td></tr><tr><td>128K 上下文</td><td>FlashAttention</td><td>长轨迹包含论文内容 + 代码 + 结果。</td></tr><tr><td>vLLM + 前缀缓存</td><td>vLLM 一节</td><td>系统 Prompt + 研究问题在 4 条 rollout 间共享。</td></tr><tr><td>课程训练</td><td>Agent RL</td><td>从简单（文献综述）$\to$ 困难（设计 + 执行实验）。</td></tr><tr><td>LLM-as-judge reward</td><td>Reward Model</td><td>研究质量是主观的；LLM judge 比基于规则更灵活。</td></tr></tbody></table></div>
-<h3 id="evaluation-dup2">评估</h3>
+<h3 id="evaluation-dup2"><span class="sec-num">12.7.9</span>评估</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>研究 Agent 评估框架</span></div><div class="callout-body"><ul>
 <li><strong>保留问题</strong>（50 个）：训练期间未见的研究问题，覆盖多种领域。</li>
 <li><strong>人类评估</strong>：领域专家在 1–5 分制（质量、正确性、可操作性）上对报告评分。</li>
@@ -878,7 +878,7 @@ $$</div>
 </ul>
 <p><strong>预期结果</strong>（基于类似的 Agent RL 工作）：</p>
 <div class="table-wrap"><table><thead><tr><th><strong>Agent</strong></th><th><strong>报告质量（1–5）</strong></th><th><strong>平均步数</strong></th></tr></thead><tbody><tr><td>零样本 GPT-4 + 工具</td><td>2.8</td><td>25</td></tr><tr><td>仅 SFT</td><td>3.4</td><td>18</td></tr><tr><td>GRPO 训练（我们的）</td><td>4.1</td><td>14</td></tr><tr><td>人类研究者</td><td>4.5</td><td>N/A</td></tr></tbody></table></div></div></div>
-<h3 id="lessons-and-failure-modes">经验教训与失败模式</h3>
+<h3 id="lessons-and-failure-modes"><span class="sec-num">12.7.10</span>经验教训与失败模式</h3>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>研究 Agent 训练中的常见失败</span></div><div class="callout-body"><ul>
 <li><strong>无限循环</strong>：Agent 反复搜索论文却不前进。<em>修复</em>：步数预算 + 对参数相同的重复工具调用的惩罚。</li>
 <li><strong>代码调试螺旋</strong>：Agent 花 20+ 步修一个 Bug。<em>修复</em>：重试次数上限为 3；若代码失败 3 次，放弃当前方法尝试替代方案。</li>
@@ -886,9 +886,9 @@ $$</div>
 <li><strong>过早提交</strong>：Agent 提交不完整报告以避免长轨迹的惩罚。<em>修复</em>：设定最低质量阈值（$R &gt; 0.4$）作为有效提交；低于阈值视为失败。</li>
 <li><strong>对 judge 的 reward hacking</strong>：Agent 学会产生在 LLM judge 处得高分但科学上肤浅的文本。<em>修复</em>：轮换 judge 模型；定期在 reward 中纳入人类评估。</li>
 </ul></div></div>
-<h2 id="state-of-the-art-rl-for-llm-agents">LLM Agent 的 SOTA RL</h2>
+<h2 id="state-of-the-art-rl-for-llm-agents"><span class="sec-num">12.8</span>LLM Agent 的 SOTA RL</h2>
 <p>针对 LLM Agent 的 RL 技术聚焦于<strong>在策略 policy 梯度</strong>与<strong>细粒度信用分配</strong>的结合。因为 Agent 执行涉及工具交互、API 查询和代码执行的复杂多轮（Multi-Turn）轨迹，标准的单轮对齐算法必须经过大幅修改。</p>
-<h3 id="dominant-baseline-grpo-for-agents">主导基线：用于 Agent 的 GRPO</h3>
+<h3 id="dominant-baseline-grpo-for-agents"><span class="sec-num">12.8.1</span>主导基线：用于 Agent 的 GRPO</h3>
 <p>由 DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 推广，<strong>GRPO</strong> <a class="cite-link" href="../../references/index.html#bib-shao2024deepseekmath" title="Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models">[317]</a> 正迅速成为 Agent 训练的标准。它为每个任务采样一组 $N$ 条完整轨迹，从而消除了内存密集的 critic 网络：</p>
 <p>对于任务 Prompt $q$，GRPO 从 $\pi_{\theta_{\text{old}}}$ 采样 $N$ 条 Agent 轨迹 $\{o_1, o_2, \dots, o_N\}$。每条轨迹的优势通过将其 reward 相对于组归一化来计算：</p>
 <div class="math-block">$$
@@ -903,7 +903,7 @@ $$</div>
 <li><strong>自然契合</strong>：Agent 任务通常有二元可验证 reward（测试通过/失败、目标达成/未达成）——非常适合组相对归一化。</li>
 <li><strong>探索</strong>：每个任务采样 $N$ 条多样化轨迹，自然地探索不同的工具使用策略。</li>
 </ul></div></div>
-<h3 id="ppo-for-interactive-agents">用于交互式 Agent 的 PPO</h3>
+<h3 id="ppo-for-interactive-agents"><span class="sec-num">12.8.2</span>用于交互式 Agent 的 PPO</h3>
 <p>对于在高度随机环境中运行、且步骤级 Value 估计有所帮助的 Agent，<strong>PPO</strong> <a class="cite-link" href="../../references/index.html#bib-schulman2017proximal" title="Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg (2017). Proximal Policy Optimization Algorithms">[313]</a> 仍然有价值。Critic 提供每步优势信号，在工具输出不可预测时实现更精细的信用分配：</p>
 <ul>
 <li>通过 GAE 进行步骤级优势估计，处理可变长度的工具输出</li>
@@ -911,7 +911,7 @@ $$</div>
 <li>当外部工具返回灾难性错误导致 reward 方差激增时更稳定</li>
 <li>权衡：需要 $2\times$ 内存（critic）但提供更密集的学习信号</li>
 </ul>
-<h3 id="fine-grained-turn-level-credit-assignment">细粒度的回合级信用分配</h3>
+<h3 id="fine-grained-turn-level-credit-assignment"><span class="sec-num">12.8.3</span>细粒度的回合级信用分配</h3>
 <p>Agent RL 的核心挑战是<strong>稀疏 reward 问题</strong>。如果 Agent 执行 20 个工具动作并最终未通过一个单元测试，终端 reward 为 $0$ 会平等地惩罚所有 20 个动作。现代解决方案：</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>可验证奖励的强化学习（Reinforcement Learning from Verifiable Rewards, RLVR）</span></div><div class="callout-body"><p>在<strong>确定性的中间检查点</strong>对模型给予 reward：</p>
 <ul>
@@ -929,22 +929,22 @@ $$</div>
 <li>对正确的前缀步骤分配中性/正 reward</li>
 </ol>
 <p>这使得在不破坏已正确行为的前提下，进行外科手术式的 Policy 更新成为可能。</p></div></div>
-<h3 id="alternative-paradigms">替代范式</h3>
+<h3 id="alternative-paradigms"><span class="sec-num">12.8.4</span>替代范式</h3>
 <ul>
 <li><strong>迭代式 STaR（Self-Taught Reasoner）</strong> <a class="cite-link" href="../../references/index.html#bib-zelikman2022star" title="Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D. (2022). STaR: Bootstrapping Reasoning with Reasoning">[406]</a>：不进行连续 RL，而是使用迭代离线循环。生成轨迹 $\rightarrow$ 过滤失败 $\rightarrow$ 在成功上 SFT $\rightarrow$ 重复。易于扩展，避免 RL 不稳定性。每次迭代都自举推理能力。</li>
 <li><strong>强化世界模型学习（Reinforcement World Model Learning, RWML）</strong> <a class="cite-link" href="../../references/index.html#bib-yu2026rwml" title="Yu, Xiao and Peng, Baolin and Xu, Ruize and others (2026). Reinforcement World Model Learning for LLM-Based Agents">[401]</a>：为对抗 reward hacking，训练 Agent 预测其动作的<em>语义后果</em>。Agent 因准确预测环境状态如何变化而获得辅助 reward（例如，在执行 SQL 之前预测数据库表的变化）。这迫使真正理解，而非表面的 reward 博弈。</li>
 <li><strong>LATS（语言 Agent 树搜索）</strong> <a class="cite-link" href="../../references/index.html#bib-zhou2024lats" title="Zhou, Andy and Yan, Kai and Shlapentokh-Rothman, Michal and Wang, Haohan and Wang, Yu-Xiong (2024). Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models">[422]</a>：在 Agent 动作序列上应用蒙特卡洛树搜索。在每一步，扩展多个候选动作，模拟其结果，并通过树反向传播 reward。将 RL 价值估计与搜索时算力扩展相结合。</li>
 </ul>
-<h3 id="core-methodology-comparison">核心方法论比较</h3>
+<h3 id="core-methodology-comparison"><span class="sec-num">12.8.5</span>核心方法论比较</h3>
 <div class="table-wrap"><div class="table-caption">LLM Agent 的 RL 范式比较。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>Reward 密度</strong></th><th><strong>内存成本</strong></th><th><strong>主要优势</strong></th></tr></thead><tbody><tr><td><strong>GRPO</strong> <a class="cite-link" href="../../references/index.html#bib-shao2024deepseekmath" title="Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models">[317]</a></td><td>序列 / 最终指标</td><td>低（无 critic）</td><td>显著降低 GPU 内存；实现简单</td></tr><tr><td><strong>PPO</strong> <a class="cite-link" href="../../references/index.html#bib-schulman2017proximal" title="Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg (2017). Proximal Policy Optimization Algorithms">[313]</a></td><td>逐步（GAE）</td><td>高（需 critic）</td><td>细粒度信用分配；在噪声环境中稳定</td></tr><tr><td><strong>迭代式 STaR</strong> <a class="cite-link" href="../../references/index.html#bib-zelikman2022star" title="Zelikman, Eric and Wu, Yuhuai and Mu, Jesse and Goodman, Noah D. (2022). STaR: Bootstrapping Reasoning with Reasoning">[406]</a></td><td>稀疏（过滤后的二元）</td><td>极小（仅 SFT）</td><td>易于扩展；避免 RL 优化不稳定性</td></tr><tr><td><strong>RWML</strong> <a class="cite-link" href="../../references/index.html#bib-yu2026rwml" title="Yu, Xiao and Peng, Baolin and Xu, Ruize and others (2026). Reinforcement World Model Learning for LLM-Based Agents">[401]</a></td><td>密集（预测式）</td><td>中</td><td>通过世界建模缓解 reward hacking</td></tr><tr><td><strong>LATS</strong> <a class="cite-link" href="../../references/index.html#bib-zhou2024lats" title="Zhou, Andy and Yan, Kai and Shlapentokh-Rothman, Michal and Wang, Haohan and Wang, Yu-Xiong (2024). Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models">[422]</a></td><td>反向传播</td><td>高（树扩展）</td><td>每个任务的质量最佳；随推理算力扩展</td></tr></tbody></table></div>
-<h2 id="secinteractive-rl-envs">面向 Agent 训练的交互式 RL 环境</h2>
+<h2 id="secinteractive-rl-envs"><span class="sec-num">12.9</span>面向 Agent 训练的交互式 RL 环境</h2>
 <p>早期智能体 RL 的主导范式依赖<strong>静态数据集</strong>：精选轨迹、离线偏好对或固定基准套件。这种方法虽然可行，但有一个根本局限——在静态数据上训练的 Agent 无法通过与环境的交互发现新策略，奖励信号也被限制在数据集创建时所能预见的范围内。该领域已决定性地转向<strong>交互式 RL 环境</strong>：Agent 在其中执行动作、接收反馈，并基于真实结果更新策略的实时模拟器。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>静态 vs.\ 交互式训练</span></div><div class="callout-body"><ul>
 <li><strong>静态（SFT/DPO）</strong>：Agent 从固定轨迹中学习。没有探索。奖励隐含在数据策展之中。天花板：人类示范者的质量。</li>
 <li><strong>交互式 RL</strong>：Agent 探索环境，获得可验证奖励。能够发现训练分布之外的策略。天花板：环境奖励的质量。</li>
 </ul>
 <p>这一转变呼应了机器人学中从模仿学习到 RL 的过渡——交互式环境解锁了质变级别的新能力。</p></div></div>
-<h3 id="subsecnemo-gym">NeMo Gym（NVIDIA）</h3>
+<h3 id="subsecnemo-gym"><span class="sec-num">12.9.1</span>NeMo Gym（NVIDIA）</h3>
 <p><strong>NeMo Gym</strong> <a class="cite-link" href="../../references/index.html#bib-nemogym2025nvidia" title="NVIDIA (2025). NeMo Gym: Interactive RL Environments for LLM Agent Training">[437]</a> 是 NVIDIA 专为 LLM Agent 训练设计的交互式 RL 环境框架。其架构干净地把<strong>Agent</strong>（LLM 策略）与<strong>环境</strong>（任务模拟器）分离，使两个组件可以独立扩展。</p>
 <p>关键设计原则：</p>
 <ul>
@@ -953,7 +953,7 @@ $$</div>
 <li><strong>Agent/环境解耦</strong>：环境作为独立服务运行，允许异构算力分配（例如 Agent 用 GPU、环境模拟用 CPU）。</li>
 </ul>
 <p><strong>Nemotron 3 Super</strong> 使用 NeMo Gym 训练，配置了覆盖数学、代码、工具使用与多轮对话的 21 种环境，生成了 120 万次 rollout。环境的多样性至关重要：只在单一类型环境上训练的 Agent 容易过拟合该环境的奖励结构。</p>
-<h3 id="subsecrlfactory">RLFactory</h3>
+<h3 id="subsecrlfactory"><span class="sec-num">12.9.2</span>RLFactory</h3>
 <p><strong>RLFactory</strong> <a class="cite-link" href="../../references/index.html#bib-rlfactory2025" title="Wang, Yiduo and others (2025). RLFactory: A Plug-and-Play Framework for Multi-Round Tool-Use RL">[438]</a> 是一个面向多轮工具使用 RL 的即插即用框架，旨在把连接 LLM 策略与多样工具环境的工程开销降到最低。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>RLFactory：Qwen3-4B 超越更大模型</span></div><div class="callout-body"><p>使用 RLFactory 配合异步工具调用与多样化奖励信号：</p>
 <ul>
@@ -962,7 +962,7 @@ $$</div>
 <li>多样化奖励（正确性、格式、工具效率）防止在任何一个单一信号上出现 reward hacking。</li>
 </ul>
 <p>关键洞见：具备高质量交互式训练的小模型可以胜过在静态数据上训练的大模型，因为交互式 RL 让模型能够发现任何人类示范者都想不到要写进数据集的工具使用策略。</p></div></div>
-<h3 id="subsecmosaic-safety">MOSAIC：智能体训练中的安全</h3>
+<h3 id="subsecmosaic-safety"><span class="sec-num">12.9.3</span>MOSAIC：智能体训练中的安全</h3>
 <p>随着智能体 RL 环境的能力越来越强，安全成为一等关注点。<strong>MOSAIC</strong> <a class="cite-link" href="../../references/index.html#bib-mosaic2026safety" title="Chen, Yuxin and others (2026). MOSAIC: Safe Agentic Training via Plan-Check-Act-Refuse">[439]</a>（2026 年 3 月）解决的是在交互式环境中训练既强大又安全的 Agent 的问题。</p>
 <p>MOSAIC 的核心框架引入了一个<strong>计划 $\rightarrow$ 检查 $\rightarrow$ 行动或拒绝</strong>的循环：</p>
 <ol>
@@ -992,59 +992,59 @@ $$</div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#motivation-from-chatbots-to-autonomous-agents" class="toc-item toc-h2" data-target="motivation-from-chatbots-to-autonomous-agents">动机：从聊天机器人到自主智能体</a>
-<a href="#trajectory-buffers-for-llm-agents" class="toc-item toc-h2" data-target="trajectory-buffers-for-llm-agents">LLM Agent 的轨迹缓冲区</a>
-<a href="#mathematical-structure-of-an-llm-agent-buffer" class="toc-item toc-h3" data-target="mathematical-structure-of-an-llm-agent-buffer">LLM Agent 缓冲区的数学结构</a>
-<a href="#operational-paradigms" class="toc-item toc-h2" data-target="operational-paradigms">操作范式</a>
-<a href="#a-self-correction-and-thought-refinement-star-reflexion" class="toc-item toc-h3" data-target="a-self-correction-and-thought-refinement-star-reflexion">A. 自我纠正与思维细化</a>
-<a href="#b-off-policy-exploration-react-tool-use-frameworks" class="toc-item toc-h3" data-target="b-off-policy-exploration-react-tool-use-frameworks">B. 离策略探索</a>
-<a href="#c-non-parametric-in-context-learning-rag-over-experiences" class="toc-item toc-h3" data-target="c-non-parametric-in-context-learning-rag-over-experiences">C. 非参数化的上下文学习（基于经验的 RAG）</a>
-<a href="#paradigm-comparison" class="toc-item toc-h2" data-target="paradigm-comparison">范式对比</a>
-<a href="#major-techniques-in-agentic-rl" class="toc-item toc-h2" data-target="major-techniques-in-agentic-rl">Agent RL 的主要技术</a>
-<a href="#star-self-taught-reasoner-detailed" class="toc-item toc-h3" data-target="star-self-taught-reasoner-detailed">STaR：自学习推理者（详解）</a>
-<a href="#reflexion-verbal-reinforcement-learning-detailed" class="toc-item toc-h3" data-target="reflexion-verbal-reinforcement-learning-detailed">Reflexion：语言强化学习（详解）</a>
-<a href="#react-reasoning-acting-detailed" class="toc-item toc-h3" data-target="react-reasoning-acting-detailed">ReAct：推理 + 行动（详解）</a>
-<a href="#lats-language-agent-tree-search-detailed" class="toc-item toc-h3" data-target="lats-language-agent-tree-search-detailed">LATS：语言 Agent 树搜索（详解）</a>
-<a href="#agentq-dpo-on-agent-trajectories-detailed" class="toc-item toc-h3" data-target="agentq-dpo-on-agent-trajectories-detailed">AgentQ：在 Agent 轨迹上做 DPO（详解）</a>
-<a href="#voyager-lifelong-learning-via-skill-libraries-detailed" class="toc-item toc-h3" data-target="voyager-lifelong-learning-via-skill-libraries-detailed">Voyager：通过技能库实现终身学习（详解）</a>
-<a href="#rlef-rl-from-execution-feedback-detailed" class="toc-item toc-h3" data-target="rlef-rl-from-execution-feedback-detailed">RLEF：从执行反馈中做 RL（详解）</a>
-<a href="#openhands-swe-agent-grpo-for-software-engineering" class="toc-item toc-h3" data-target="openhands-swe-agent-grpo-for-software-engineering">OpenHands / SWE-Agent：用于软件工程的 GRPO</a>
-<a href="#use-case-agentic-rl-for-a-productivity-co-pilot" class="toc-item toc-h2" data-target="use-case-agentic-rl-for-a-productivity-co-pilot">用例：用于生产力副驾的 Agent RL</a>
-<a href="#architecture-overview-dup2" class="toc-item toc-h3" data-target="architecture-overview-dup2">架构概览</a>
-<a href="#formal-mdp-definition-for-a-productivity-co-pilot" class="toc-item toc-h3" data-target="formal-mdp-definition-for-a-productivity-co-pilot">生产力副驾的形式化 MDP 定义</a>
-<a href="#action-space-design" class="toc-item toc-h3" data-target="action-space-design">动作空间设计</a>
-<a href="#state-representation" class="toc-item toc-h3" data-target="state-representation">状态表示</a>
-<a href="#reward-design-multi-objective-signal" class="toc-item toc-h3" data-target="reward-design-multi-objective-signal">Reward 设计：多目标信号</a>
-<a href="#training-pipeline-end-to-end" class="toc-item toc-h3" data-target="training-pipeline-end-to-end">训练流水线：端到端</a>
-<a href="#simulation-environment-architecture" class="toc-item toc-h3" data-target="simulation-environment-architecture">模拟环境架构</a>
-<a href="#task-curriculum-design" class="toc-item toc-h3" data-target="task-curriculum-design">任务课程设计</a>
-<a href="#safety-and-guardrails" class="toc-item toc-h3" data-target="safety-and-guardrails">安全与护栏</a>
-<a href="#credit-assignment-in-multi-app-workflows" class="toc-item toc-h3" data-target="credit-assignment-in-multi-app-workflows">多应用工作流中的信用分配</a>
-<a href="#scaling-and-infrastructure" class="toc-item toc-h3" data-target="scaling-and-infrastructure">扩展与基础设施</a>
-<a href="#evaluation-framework" class="toc-item toc-h3" data-target="evaluation-framework">评估框架</a>
-<a href="#lessons-from-production-deployments" class="toc-item toc-h3" data-target="lessons-from-production-deployments">来自生产部署的经验教训</a>
-<a href="#complete-training-recipe" class="toc-item toc-h3" data-target="complete-training-recipe">完整训练食谱</a>
-<a href="#use-case-building-a-research-agent-from-scratch" class="toc-item toc-h2" data-target="use-case-building-a-research-agent-from-scratch">用例：从零构建一个研究 Agent</a>
-<a href="#problem-definition" class="toc-item toc-h3" data-target="problem-definition">问题定义</a>
-<a href="#mdp-formulation" class="toc-item toc-h3" data-target="mdp-formulation">MDP 形式化</a>
-<a href="#action-space" class="toc-item toc-h3" data-target="action-space">动作空间</a>
-<a href="#architecture-model-and-infrastructure-choices" class="toc-item toc-h3" data-target="architecture-model-and-infrastructure-choices">架构：模型与基础设施选择</a>
-<a href="#reward-design" class="toc-item toc-h3" data-target="reward-design">Reward 设计</a>
-<a href="#training-pipeline" class="toc-item toc-h3" data-target="training-pipeline">训练流水线</a>
-<a href="#example-trajectory-full-mdp-trace" class="toc-item toc-h3" data-target="example-trajectory-full-mdp-trace">示例轨迹：完整 MDP 追踪</a>
-<a href="#key-design-decisions-and-tradeoffs" class="toc-item toc-h3" data-target="key-design-decisions-and-tradeoffs">关键设计决策与权衡</a>
-<a href="#evaluation-dup2" class="toc-item toc-h3" data-target="evaluation-dup2">评估</a>
-<a href="#lessons-and-failure-modes" class="toc-item toc-h3" data-target="lessons-and-failure-modes">经验教训与失败模式</a>
-<a href="#state-of-the-art-rl-for-llm-agents" class="toc-item toc-h2" data-target="state-of-the-art-rl-for-llm-agents">LLM Agent 的 SOTA RL</a>
-<a href="#dominant-baseline-grpo-for-agents" class="toc-item toc-h3" data-target="dominant-baseline-grpo-for-agents">主导基线：用于 Agent 的 GRPO</a>
-<a href="#ppo-for-interactive-agents" class="toc-item toc-h3" data-target="ppo-for-interactive-agents">用于交互式 Agent 的 PPO</a>
-<a href="#fine-grained-turn-level-credit-assignment" class="toc-item toc-h3" data-target="fine-grained-turn-level-credit-assignment">细粒度的回合级信用分配</a>
-<a href="#alternative-paradigms" class="toc-item toc-h3" data-target="alternative-paradigms">替代范式</a>
-<a href="#core-methodology-comparison" class="toc-item toc-h3" data-target="core-methodology-comparison">核心方法论比较</a>
-<a href="#secinteractive-rl-envs" class="toc-item toc-h2" data-target="secinteractive-rl-envs">面向 Agent 训练的交互式 RL 环境</a>
-<a href="#subsecnemo-gym" class="toc-item toc-h3" data-target="subsecnemo-gym">NeMo Gym（NVIDIA）</a>
-<a href="#subsecrlfactory" class="toc-item toc-h3" data-target="subsecrlfactory">RLFactory</a>
-<a href="#subsecmosaic-safety" class="toc-item toc-h3" data-target="subsecmosaic-safety">MOSAIC：智能体训练中的安全</a></div>
+  <div id="toc-list"><a href="#motivation-from-chatbots-to-autonomous-agents" class="toc-item toc-h2" data-target="motivation-from-chatbots-to-autonomous-agents">12.1 动机：从聊天机器人到自主智能体</a>
+<a href="#trajectory-buffers-for-llm-agents" class="toc-item toc-h2" data-target="trajectory-buffers-for-llm-agents">12.2 LLM Agent 的轨迹缓冲区</a>
+<a href="#mathematical-structure-of-an-llm-agent-buffer" class="toc-item toc-h3" data-target="mathematical-structure-of-an-llm-agent-buffer">12.2.1 LLM Agent 缓冲区的数学结构</a>
+<a href="#operational-paradigms" class="toc-item toc-h2" data-target="operational-paradigms">12.3 操作范式</a>
+<a href="#a-self-correction-and-thought-refinement-star-reflexion" class="toc-item toc-h3" data-target="a-self-correction-and-thought-refinement-star-reflexion">12.3.1 A. 自我纠正与思维细化</a>
+<a href="#b-off-policy-exploration-react-tool-use-frameworks" class="toc-item toc-h3" data-target="b-off-policy-exploration-react-tool-use-frameworks">12.3.2 B. 离策略探索</a>
+<a href="#c-non-parametric-in-context-learning-rag-over-experiences" class="toc-item toc-h3" data-target="c-non-parametric-in-context-learning-rag-over-experiences">12.3.3 C. 非参数化的上下文学习（基于经验的 RAG）</a>
+<a href="#paradigm-comparison" class="toc-item toc-h2" data-target="paradigm-comparison">12.4 范式对比</a>
+<a href="#major-techniques-in-agentic-rl" class="toc-item toc-h2" data-target="major-techniques-in-agentic-rl">12.5 Agent RL 的主要技术</a>
+<a href="#star-self-taught-reasoner-detailed" class="toc-item toc-h3" data-target="star-self-taught-reasoner-detailed">12.5.1 STaR：自学习推理者（详解）</a>
+<a href="#reflexion-verbal-reinforcement-learning-detailed" class="toc-item toc-h3" data-target="reflexion-verbal-reinforcement-learning-detailed">12.5.2 Reflexion：语言强化学习（详解）</a>
+<a href="#react-reasoning-acting-detailed" class="toc-item toc-h3" data-target="react-reasoning-acting-detailed">12.5.3 ReAct：推理 + 行动（详解）</a>
+<a href="#lats-language-agent-tree-search-detailed" class="toc-item toc-h3" data-target="lats-language-agent-tree-search-detailed">12.5.4 LATS：语言 Agent 树搜索（详解）</a>
+<a href="#agentq-dpo-on-agent-trajectories-detailed" class="toc-item toc-h3" data-target="agentq-dpo-on-agent-trajectories-detailed">12.5.5 AgentQ：在 Agent 轨迹上做 DPO（详解）</a>
+<a href="#voyager-lifelong-learning-via-skill-libraries-detailed" class="toc-item toc-h3" data-target="voyager-lifelong-learning-via-skill-libraries-detailed">12.5.6 Voyager：通过技能库实现终身学习（详解）</a>
+<a href="#rlef-rl-from-execution-feedback-detailed" class="toc-item toc-h3" data-target="rlef-rl-from-execution-feedback-detailed">12.5.7 RLEF：从执行反馈中做 RL（详解）</a>
+<a href="#openhands-swe-agent-grpo-for-software-engineering" class="toc-item toc-h3" data-target="openhands-swe-agent-grpo-for-software-engineering">12.5.8 OpenHands / SWE-Agent：用于软件工程的 GRPO</a>
+<a href="#use-case-agentic-rl-for-a-productivity-co-pilot" class="toc-item toc-h2" data-target="use-case-agentic-rl-for-a-productivity-co-pilot">12.6 用例：用于生产力副驾的 Agent RL</a>
+<a href="#architecture-overview-dup2" class="toc-item toc-h3" data-target="architecture-overview-dup2">12.6.1 架构概览</a>
+<a href="#formal-mdp-definition-for-a-productivity-co-pilot" class="toc-item toc-h3" data-target="formal-mdp-definition-for-a-productivity-co-pilot">12.6.2 生产力副驾的形式化 MDP 定义</a>
+<a href="#action-space-design" class="toc-item toc-h3" data-target="action-space-design">12.6.3 动作空间设计</a>
+<a href="#state-representation" class="toc-item toc-h3" data-target="state-representation">12.6.4 状态表示</a>
+<a href="#reward-design-multi-objective-signal" class="toc-item toc-h3" data-target="reward-design-multi-objective-signal">12.6.5 Reward 设计：多目标信号</a>
+<a href="#training-pipeline-end-to-end" class="toc-item toc-h3" data-target="training-pipeline-end-to-end">12.6.6 训练流水线：端到端</a>
+<a href="#simulation-environment-architecture" class="toc-item toc-h3" data-target="simulation-environment-architecture">12.6.7 模拟环境架构</a>
+<a href="#task-curriculum-design" class="toc-item toc-h3" data-target="task-curriculum-design">12.6.8 任务课程设计</a>
+<a href="#safety-and-guardrails" class="toc-item toc-h3" data-target="safety-and-guardrails">12.6.9 安全与护栏</a>
+<a href="#credit-assignment-in-multi-app-workflows" class="toc-item toc-h3" data-target="credit-assignment-in-multi-app-workflows">12.6.10 多应用工作流中的信用分配</a>
+<a href="#scaling-and-infrastructure" class="toc-item toc-h3" data-target="scaling-and-infrastructure">12.6.11 扩展与基础设施</a>
+<a href="#evaluation-framework" class="toc-item toc-h3" data-target="evaluation-framework">12.6.12 评估框架</a>
+<a href="#lessons-from-production-deployments" class="toc-item toc-h3" data-target="lessons-from-production-deployments">12.6.13 来自生产部署的经验教训</a>
+<a href="#complete-training-recipe" class="toc-item toc-h3" data-target="complete-training-recipe">12.6.14 完整训练食谱</a>
+<a href="#use-case-building-a-research-agent-from-scratch" class="toc-item toc-h2" data-target="use-case-building-a-research-agent-from-scratch">12.7 用例：从零构建一个研究 Agent</a>
+<a href="#problem-definition" class="toc-item toc-h3" data-target="problem-definition">12.7.1 问题定义</a>
+<a href="#mdp-formulation" class="toc-item toc-h3" data-target="mdp-formulation">12.7.2 MDP 形式化</a>
+<a href="#action-space" class="toc-item toc-h3" data-target="action-space">12.7.3 动作空间</a>
+<a href="#architecture-model-and-infrastructure-choices" class="toc-item toc-h3" data-target="architecture-model-and-infrastructure-choices">12.7.4 架构：模型与基础设施选择</a>
+<a href="#reward-design" class="toc-item toc-h3" data-target="reward-design">12.7.5 Reward 设计</a>
+<a href="#training-pipeline" class="toc-item toc-h3" data-target="training-pipeline">12.7.6 训练流水线</a>
+<a href="#example-trajectory-full-mdp-trace" class="toc-item toc-h3" data-target="example-trajectory-full-mdp-trace">12.7.7 示例轨迹：完整 MDP 追踪</a>
+<a href="#key-design-decisions-and-tradeoffs" class="toc-item toc-h3" data-target="key-design-decisions-and-tradeoffs">12.7.8 关键设计决策与权衡</a>
+<a href="#evaluation-dup2" class="toc-item toc-h3" data-target="evaluation-dup2">12.7.9 评估</a>
+<a href="#lessons-and-failure-modes" class="toc-item toc-h3" data-target="lessons-and-failure-modes">12.7.10 经验教训与失败模式</a>
+<a href="#state-of-the-art-rl-for-llm-agents" class="toc-item toc-h2" data-target="state-of-the-art-rl-for-llm-agents">12.8 LLM Agent 的 SOTA RL</a>
+<a href="#dominant-baseline-grpo-for-agents" class="toc-item toc-h3" data-target="dominant-baseline-grpo-for-agents">12.8.1 主导基线：用于 Agent 的 GRPO</a>
+<a href="#ppo-for-interactive-agents" class="toc-item toc-h3" data-target="ppo-for-interactive-agents">12.8.2 用于交互式 Agent 的 PPO</a>
+<a href="#fine-grained-turn-level-credit-assignment" class="toc-item toc-h3" data-target="fine-grained-turn-level-credit-assignment">12.8.3 细粒度的回合级信用分配</a>
+<a href="#alternative-paradigms" class="toc-item toc-h3" data-target="alternative-paradigms">12.8.4 替代范式</a>
+<a href="#core-methodology-comparison" class="toc-item toc-h3" data-target="core-methodology-comparison">12.8.5 核心方法论比较</a>
+<a href="#secinteractive-rl-envs" class="toc-item toc-h2" data-target="secinteractive-rl-envs">12.9 面向 Agent 训练的交互式 RL 环境</a>
+<a href="#subsecnemo-gym" class="toc-item toc-h3" data-target="subsecnemo-gym">12.9.1 NeMo Gym（NVIDIA）</a>
+<a href="#subsecrlfactory" class="toc-item toc-h3" data-target="subsecrlfactory">12.9.2 RLFactory</a>
+<a href="#subsecmosaic-safety" class="toc-item toc-h3" data-target="subsecmosaic-safety">12.9.3 MOSAIC：智能体训练中的安全</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

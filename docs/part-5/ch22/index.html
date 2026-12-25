@@ -97,10 +97,10 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 5 · 第 22 章</p>
       <h1>第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 57 分钟阅读</span><span class="doc-meta-pill">44 个小节</span><span class="doc-meta-pill">14 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 58 分钟阅读</span><span class="doc-meta-pill">44 个小节</span><span class="doc-meta-pill">14 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
       
       <p>工具增强型语言模型的兴起带来了一个碎片化问题：每一个 Agent 框架、每一个 LLM 提供商、每一次企业部署都在发明自己的一套机制来把模型与外部工具和数据源连接起来。<strong>模型上下文协议（Model Context Protocol, MCP）</strong> <a class="cite-link" href="../../references/index.html#bib-anthropic-mcp-2024" title="Anthropic (2024). Model Context Protocol">[9]</a> 由 Anthropic 于 2024 年末提出，是一个旨在彻底解决这一问题的开放标准——为 AI 应用与它们所需工具之间提供一个通用的、与厂商无关的接口。</p>
-<h2 id="secmcpmotivation">动机：工具集成问题</h2>
+<h2 id="secmcpmotivation"><span class="sec-num">22.1</span>动机：工具集成问题</h2>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么标准化很重要</span></div><div class="callout-body"><p>每当出现一个新的 LLM Agent 框架，开发者都不得不重新为同一批工具实现连接器：文件系统、数据库、网页搜索、代码执行、日历 API。这种做法既浪费又易出错，并且产生了一种随 Agent 数与工具数呈平方级增长的维护负担。</p></div></div>
 <p>考虑任何想把 AI Agent 接入自身基础设施的组织所面临的组合爆炸。假设有 $N$ 种不同的 Agent 框架（LangChain、AutoGen、CrewAI、自研 Agent、…）和 $M$ 个不同的工具提供方（GitHub、Slack、PostgreSQL、Jira、…）。在没有标准协议的情况下，每一种组合都需要一份定制集成：</p>
 <div class="math-block">$$
@@ -115,9 +115,9 @@ $$</div>
 <p>MCP 把一个平方级的集成问题转化为线性问题——这与让 USB 取代数十种专有端口标准的洞见如出一辙。</p></div></div>
 <p>与<strong>语言服务器协议（Language Server Protocol, LSP）</strong><sup>[1]</sup>的类比尤为贴切。在 LSP 出现之前，每一个 IDE 都必须为每一种编程语言单独实现语言支持（自动补全、跳转定义、错误高亮）。在 LSP 之后，语言服务器与编辑器只需说一种共同的协议。MCP 之于 AI 工具使用，正如 LSP 之于开发者工具链。</p>
 <figure class="doc-figure"><img src="../../assets/figures/fig_066_mcp-flow.png" alt="MCP 的工作方式：一次用户请求依次流经 Host、LLM 与 MCP Server。LLM 决定调用哪一个工具（步骤 3）；Host 通过 JSON-RPC 将该调用路由到对应的 server（步骤 4）；结果再回传给 LLM 进行自然语言整理（步骤 5–7）。用户看不到任何协议层的细节。"><figcaption>MCP 的工作方式：一次用户请求依次流经 Host、LLM 与 MCP Server。LLM 决定调用哪一个工具（步骤 3）；Host 通过 JSON-RPC 将该调用路由到对应的 server（步骤 4）；结果再回传给 LLM 进行自然语言整理（步骤 5–7）。用户看不到任何协议层的细节。</figcaption></figure>
-<h2 id="secmcparchitecture">架构概览</h2>
+<h2 id="secmcparchitecture"><span class="sec-num">22.2</span>架构概览</h2>
 <p>MCP 采用一种<strong>客户端-服务器架构</strong>，包含三种不同的角色，由一层定义明确的协议层加以连接。</p>
-<h3 id="the-three-role-model">三角色模型</h3>
+<h3 id="the-three-role-model"><span class="sec-num">22.2.1</span>三角色模型</h3>
 <p><strong>MCP Host</strong></p>
 <p>终端用户直接与之交互的 LLM 应用。例如 Claude Desktop、VS Code 扩展、自研聊天机器人或自主 Agent。Host 负责管理整体用户体验，决定连接哪些 MCP server，并执行安全策略。一个 Host 内部包含一个或多个 MCP client。</p>
 <p><strong>MCP Client</strong></p>
@@ -131,13 +131,13 @@ $$</div>
 <li>一个可对开发数据库执行只读 SQL 查询的 <em>PostgreSQL server</em></li>
 </ul>
 <p>当该开发者问“修复 <code>auth.py</code> 中导致 issue #42 所示登录失败的 bug”时，LLM 可以同时读取该文件、抓取该 GitHub issue 并查询相关数据库日志——全部通过标准化的 MCP 调用完成。</p></div></div>
-<h3 id="transport-layers">传输层</h3>
+<h3 id="transport-layers"><span class="sec-num">22.2.2</span>传输层</h3>
 <p>MCP 在协议层与传输层无关，但定义了两种标准的传输机制：</p>
 <p><strong>stdio（标准输入输出）</strong></p>
 <p>Client 将 server 作为子进程启动，通过标准输入/输出流通信。这是本地工具最简单、最常见的传输方式。它提供了较强的隔离性（server 运行在独立的进程中），且无需任何网络配置。非常适合文件系统访问、本地代码执行和开发者工具。</p>
 <p><strong>Streamable HTTP</strong></p>
 <p>Server 作为 HTTP 服务运行。Client 通过 HTTP POST 发送 JSON-RPC 请求；server 可以返回单个 JSON 响应，也可以升级为 Server-Sent Events (SSE) 流以增量返回结果。这种传输方式支持远程 server，可启用服务端推送通知，并能穿越标准的 Web 基础设施（代理、负载均衡器、防火墙）。适用于云端托管工具与企业部署。（该传输在 2025-03-26 的协议修订版中取代了早先仅 HTTP+SSE 的传输方式。）</p>
-<h3 id="protocol-lifecycle">协议生命周期</h3>
+<h3 id="protocol-lifecycle"><span class="sec-num">22.2.3</span>协议生命周期</h3>
 <p>每一条 MCP 连接都遵循一个四阶段的生命周期：</p>
 <ol>
 <li><strong>初始化</strong>：Client 发送一个 <code>initialize</code> 请求，其中包含其协议版本与所支持的能力。Server 返回自己的版本与能力。这一步确立了本次会话可用的特性集合。</li>
@@ -145,7 +145,7 @@ $$</div>
 <li><strong>运行</strong>：主要阶段。Client 发送请求（工具调用、资源读取、prompt 获取），server 给出响应。Server 也可在未被询问的情况下主动发送通知（例如资源变更事件）。</li>
 <li><strong>关闭</strong>：任一方都可发起优雅关闭。Client 发送一个 <code>shutdown</code> 通知；server 清理资源并终止。</li>
 </ol>
-<h3 id="stateful-sessions-vs-stateless-requests">有状态会话 vs. 无状态请求</h3>
+<h3 id="stateful-sessions-vs-stateless-requests"><span class="sec-num">22.2.4</span>有状态会话 vs. 无状态请求</h3>
 <p>MCP 的一项关键设计决定是：连接是<strong>有状态会话</strong>，而非无状态的 HTTP 请求。这一点之所以重要，原因有以下几点：</p>
 <ul>
 <li><strong>效率</strong>：能力协商只在建立连接时发生一次，而不是每次请求都进行。</li>
@@ -154,12 +154,12 @@ $$</div>
 <li><strong>长时运行操作</strong>：在有状态会话中，进度上报变得自然。</li>
 </ul>
 <p>代价在于，有状态会话需要进行连接管理（重连逻辑、会话恢复），而这正是无状态 API 所规避的。</p>
-<h3 id="secmcpdiagram">完整架构图</h3>
+<h3 id="secmcpdiagram"><span class="sec-num">22.2.5</span>完整架构图</h3>
 <p>图 <a class="xref-link" href="../../part-5/ch22/index.html#figmcp-architecture">相关图示</a> 展示了完整的 MCP 栈，从用户界面一直到外部服务。</p>
 <figure class="doc-figure" id="figmcp-architecture"><img src="../../assets/figures/fig_067_mcp-architecture.png" alt="完整的 MCP 架构栈。Host 管理一个或多个 Client，每个 Client 通过传输层（stdio 或 Streamable HTTP）与一个 MCP Server 维持有状态的会话。所有 client–server 通信均使用 JSON-RPC 2.0。Server 包装外部服务，并将其暴露为标准化的 Tools、Resources 与 Prompts。"><figcaption>完整的 MCP 架构栈。Host 管理一个或多个 Client，每个 Client 通过传输层（stdio 或 Streamable HTTP）与一个 MCP Server 维持有状态的会话。所有 client–server 通信均使用 JSON-RPC 2.0。Server 包装外部服务，并将其暴露为标准化的 Tools、Resources 与 Prompts。</figcaption></figure>
-<h2 id="secmcpprimitives">核心原语</h2>
+<h2 id="secmcpprimitives"><span class="sec-num">22.3</span>核心原语</h2>
 <p>MCP 定义了四种核心原语，server 可将其暴露给 client。每种原语都有其独特的用途、控制方向与使用场景。</p>
-<h3 id="tools">Tools</h3>
+<h3 id="tools"><span class="sec-num">22.3.1</span>Tools</h3>
 <p><strong>Tools</strong> 是最重要的原语——它们是 server 暴露给 LLM 调用的、类似函数的操作。一个 tool 具有：</p>
 <ul>
 <li>一个 <strong>name</strong>（在 server 内唯一的标识符）</li>
@@ -168,17 +168,17 @@ $$</div>
 <li>一个可选的 <strong>outputSchema</strong>（用 JSON Schema 定义返回值）</li>
 </ul>
 <p>Tools 表示<em>带有副作用的动作</em>：创建文件、发送消息、执行代码、查询数据库。LLM 决定何时以及如何调用 tool；server 负责执行。</p>
-<h3 id="resources">Resources</h3>
+<h3 id="resources"><span class="sec-num">22.3.2</span>Resources</h3>
 <p><strong>Resources</strong> 是 server 可提供给 client 的数据。与由 LLM 调用的 tool 不同，resources 通常是<em>由 Host 应用读取</em>并用于填充 LLM 的上下文窗口。Resources 拥有 URI（例如 <code>file:///home/user/notes.txt</code>、<code>db://customers/42</code>），可以是静态的，也可以是动态的。</p>
 <p>Resources 支持<strong>订阅</strong>：client 可以订阅某个 resource URI，并在底层数据变化时收到通知。这使得 Agent 可以以响应式方式对真实世界的事件做出反应。</p>
-<h3 id="prompts">Prompts</h3>
+<h3 id="prompts"><span class="sec-num">22.3.3</span>Prompts</h3>
 <p><strong>Prompts</strong> 是 server 提供的可复用 prompt 模板。它们允许 server 作者将领域专长编码为结构化 prompt，Host 既可将其展示给用户，也可注入到对话中。例如，一个 GitHub MCP server 可能提供一个“代码评审”的 prompt 模板，接受一个 PR 编号作为输入，并生成结构化的评审请求。</p>
-<h3 id="sampling">Sampling</h3>
+<h3 id="sampling"><span class="sec-num">22.3.4</span>Sampling</h3>
 <p><strong>Sampling</strong> 是最特殊的原语——它的方向是<em>反过来的</em>。不再是 client 请求 server 做某件事，而是<em>server 请求 client 执行一次 LLM 推理</em>。这种反向流动让工具 server 可以引入模型驱动的推理步骤（例如在返回数据前先对检索结果做摘要），而无需自行部署 LLM。Host 始终保留是否响应 sampling 请求的完全控制权，从而维持安全边界。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MCP 原语对比</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>原语</strong></th><th><strong>方向</strong></th><th><strong>使用场景</strong></th><th><strong>示例</strong></th></tr></thead><tbody><tr><td><strong>Tools</strong></td><td>Client $\to$ Server</td><td>由 LLM 调用的带副作用动作</td><td><code>create_file</code>、<code>send_email</code>、<code>run_query</code></td></tr><tr><td><strong>Resources</strong></td><td>Client $\leftarrow$ Server</td><td>用于 LLM 上下文窗口的上下文数据</td><td>文件内容、数据库记录、API 响应</td></tr><tr><td><strong>Prompts</strong></td><td>Client $\leftarrow$ Server</td><td>可复用的 prompt 模板</td><td>“Summarize PR #id”、“Debug this error”</td></tr><tr><td><strong>Sampling</strong></td><td>Server $\to$ Client</td><td>Server 请求 LLM 推理</td><td>智能体子任务、递归推理</td></tr></tbody></table></div></div></div>
-<h2 id="secmcpprotocol">协议规范</h2>
+<h2 id="secmcpprotocol"><span class="sec-num">22.4</span>协议规范</h2>
 <p>MCP 构建在 <strong>JSON-RPC 2.0</strong> <a class="cite-link" href="../../references/index.html#bib-jsonrpc2010spec" title="JSON-RPC Working Group (2010). JSON-RPC 2.0 Specification">[165]</a> 之上，这是一种以 JSON 作为消息编码的轻量级远程过程调用协议。该选择提供了一个被广泛理解、与编程语言无关、且有广泛库支持的基础。</p>
-<h3 id="json-rpc-20-message-format">JSON-RPC 2.0 消息格式</h3>
+<h3 id="json-rpc-20-message-format"><span class="sec-num">22.4.1</span>JSON-RPC 2.0 消息格式</h3>
 <p>JSON-RPC 2.0 中共有三种消息类型：</p>
 <p><strong>Request</strong>（client $\to$ server，期望收到响应）：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
@@ -207,7 +207,7 @@ $$</div>
   &quot;method&quot;: &quot;notifications/resources/updated&quot;,
   &quot;params&quot;: { &quot;uri&quot;: &quot;file:///home/user/notes.txt&quot; }
 }</code></pre></div>
-<h3 id="capability-negotiation-handshake">能力协商握手</h3>
+<h3 id="capability-negotiation-handshake"><span class="sec-num">22.4.2</span>能力协商握手</h3>
 <p>初始化握手确立双方各自能够做什么：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">// Client sends:
 {
@@ -236,7 +236,7 @@ $$</div>
     &quot;serverInfo&quot;: { &quot;name&quot;: &quot;filesystem&quot;, &quot;version&quot;: &quot;0.6.2&quot; }
   }
 }</code></pre></div>
-<h3 id="error-handling">错误处理</h3>
+<h3 id="error-handling"><span class="sec-num">22.4.3</span>错误处理</h3>
 <p>JSON-RPC 错误遵循一套标准格式，带有数值型错误码。MCP 在 JSON-RPC 标准之外定义了额外的错误码：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
   &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 42,
@@ -248,7 +248,7 @@ $$</div>
 }</code></pre></div>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MCP 错误码</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>错误码</strong></th><th><strong>名称</strong></th><th><strong>含义</strong></th></tr></thead><tbody><tr><td>$-32700$</td><td>Parse Error</td><td>收到的 JSON 无效</td></tr><tr><td>$-32600$</td><td>Invalid Request</td><td>不是合法的 JSON-RPC 对象</td></tr><tr><td>$-32601$</td><td>Method Not Found</td><td>方法不存在</td></tr><tr><td>$-32602$</td><td>Invalid Params</td><td>方法参数无效</td></tr><tr><td>$-32603$</td><td>Internal Error</td><td>服务器内部错误</td></tr></tbody></table></div>
 <p>取消操作通过 <code>notifications/cancelled</code> 处理（一种通知，而非错误响应）。按 JSON-RPC 约定，server 可在 $-32000$ 到 $-32099$ 范围内定义额外的应用级错误码。</p></div></div>
-<h3 id="progress-reporting">进度上报</h3>
+<h3 id="progress-reporting"><span class="sec-num">22.4.4</span>进度上报</h3>
 <p>对于长时间运行的操作，MCP 支持进度通知。Client 在请求中带上一个 <code>progressToken</code>；server 周期性地发送 <code>notifications/progress</code> 消息：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">// Request with progress token
 {
@@ -272,9 +272,9 @@ $$</div>
     &quot;message&quot;: &quot;Indexed 450/1000 files...&quot;
   }
 }</code></pre></div>
-<h2 id="secmcptools">Tool 定义与发现</h2>
+<h2 id="secmcptools"><span class="sec-num">22.5</span>Tool 定义与发现</h2>
 <p>Tools 是 MCP 的核心。把 tool 定义写好至关重要，因为 LLM 正是依靠 name 与 description 来决定<em>在什么时候调用哪一个 tool</em>。</p>
-<h3 id="tool-schema-format">Tool 模式格式</h3>
+<h3 id="tool-schema-format"><span class="sec-num">22.5.1</span>Tool 模式格式</h3>
 <p>一个完整的 tool 定义：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
   &quot;name&quot;: &quot;search_codebase&quot;,
@@ -303,14 +303,14 @@ $$</div>
     &quot;required&quot;: [&quot;pattern&quot;]
   }
 }</code></pre></div>
-<h3 id="dynamic-tool-registration">动态工具注册</h3>
+<h3 id="dynamic-tool-registration"><span class="sec-num">22.5.2</span>动态工具注册</h3>
 <p>Server 可在会话过程中通过发送 <code>notifications/tools/list_changed</code> 通知来增加、移除或修改 tool。Client 随后通过一次 <code>tools/list</code> 请求重新获取 tool 列表。这一机制使得：</p>
 <ul>
 <li><strong>上下文相关的 tool</strong>：一个代码编辑器 server 可能根据当前打开的文件类型暴露不同的 tool。</li>
 <li><strong>受权限门控的 tool</strong>：只有在用户授予特定权限之后才可用的 tool。</li>
 <li><strong>动态插件系统</strong>：在运行时从外部注册表加载的 tool。</li>
 </ul>
-<h3 id="tool-annotations">Tool 标注</h3>
+<h3 id="tool-annotations"><span class="sec-num">22.5.3</span>Tool 标注</h3>
 <p>MCP 引入了 <strong>tool 标注</strong>——一种帮助 Host 在工具执行时做出更好决策的元数据提示（在 2025-03-26 的协议修订版中加入）：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
   &quot;name&quot;: &quot;delete_file&quot;,
@@ -339,9 +339,9 @@ $$</div>
 <li><strong>说明限制。</strong>“仅搜索 <code>.py</code> 文件；其他类型请使用 <code>search_all</code>”可防止误用。</li>
 <li><strong>避免使用</strong> LLM 可能无法与该 tool 实际行为关联起来的行话。</li>
 </ul></div></div>
-<h2 id="secmcpsecurity">安全模型</h2>
+<h2 id="secmcpsecurity"><span class="sec-num">22.6</span>安全模型</h2>
 <p>MCP 运行在多个信任边界之上。理解这些边界对于安全部署至关重要。</p>
-<h3 id="trust-hierarchy">信任层级</h3>
+<h3 id="trust-hierarchy"><span class="sec-num">22.6.1</span>信任层级</h3>
 <p><strong>Host（最高信任）</strong></p>
 <p>Host 应用受用户信任。它执行安全策略，管理用户同意，并控制 client 连接哪些 server。Host 是“何种操作被允许”的最终裁决者。</p>
 <p><strong>Client（由 Host 信任）</strong></p>
@@ -350,7 +350,7 @@ $$</div>
 <p>Server 被信任会诚实地实现其声明的能力，但 Host 不应盲目信任 server 提供的数据。一个被攻破或恶意的 server 可能通过在 resource 内容中嵌入指令来尝试 prompt 注入攻击。</p>
 <p><strong>外部服务（不可信）</strong></p>
 <p>从协议视角看，MCP server 所交互的各类服务（Web API、数据库、文件系统）都是不可信的。Server 必须校验并清洗所有外部数据。</p>
-<h3 id="user-consent">用户同意</h3>
+<h3 id="user-consent"><span class="sec-num">22.6.2</span>用户同意</h3>
 <p>MCP 强制要求<strong>用户必须明确同意</strong>工具的执行，对于带有副作用的 tool 尤其如此。Host 负责：</p>
 <ul>
 <li>在执行前清晰展示某 tool 将要做什么</li>
@@ -365,7 +365,7 @@ $$</div>
 <li>在注入之前对 resource 数据进行内容过滤</li>
 <li>无论破坏性操作如何被触发，都要求用户明确确认</li>
 </ul></div></div>
-<h3 id="input-validation-and-sanitization">输入校验与清洗</h3>
+<h3 id="input-validation-and-sanitization"><span class="sec-num">22.6.3</span>输入校验与清洗</h3>
 <p>Server 必须在执行前按其声明的 JSON Schema 对所有输入进行校验。需要防范的常见漏洞包括：</p>
 <ul>
 <li><strong>路径穿越</strong>：文件路径参数中的 <code>../../etc/passwd</code></li>
@@ -373,7 +373,7 @@ $$</div>
 <li><strong>命令注入</strong>：代码执行 tool 中的 shell 元字符</li>
 <li><strong>SSRF</strong>：HTTP tool 中指向内部网络资源的 URL</li>
 </ul>
-<h3 id="credential-management">凭据管理</h3>
+<h3 id="credential-management"><span class="sec-num">22.6.4</span>凭据管理</h3>
 <p>MCP server 经常需要使用凭据来访问外部服务。最佳实践：</p>
 <ul>
 <li><strong>OAuth 2.0</strong>：用于对第三方服务（GitHub、Google、Slack）的用户委托访问。Server 处理 OAuth 流程；Host 安全存储 token。</li>
@@ -381,7 +381,7 @@ $$</div>
 <li><strong>Secret 管理</strong>：生产部署应使用专门的密钥管理（AWS Secrets Manager、HashiCorp Vault），而非依赖环境变量。</li>
 <li><strong>最小权限</strong>：Server 只应申请其所需的权限（只读数据库访问，而非管理员凭据）。</li>
 </ul>
-<h3 id="sandboxing-strategies">沙箱策略</h3>
+<h3 id="sandboxing-strategies"><span class="sec-num">22.6.5</span>沙箱策略</h3>
 <p>对于会执行任意代码或访问敏感资源的 server：</p>
 <ul>
 <li><strong>进程隔离</strong>：在受 OS 权限限制（seccomp、AppArmor、SELinux）的独立进程中运行每个 server。</li>
@@ -389,8 +389,8 @@ $$</div>
 <li><strong>只读文件系统</strong>：除非明确需要写权限，否则以只读方式挂载文件系统。</li>
 <li><strong>网络策略</strong>：使用防火墙规则限制 server 可访问的外部服务范围。</li>
 </ul>
-<h2 id="secmcpimplementation">实现模式</h2>
-<h3 id="building-an-mcp-server-in-python">用 Python 构建一个 MCP Server</h3>
+<h2 id="secmcpimplementation"><span class="sec-num">22.7</span>实现模式</h2>
+<h3 id="building-an-mcp-server-in-python"><span class="sec-num">22.7.1</span>用 Python 构建一个 MCP Server</h3>
 <p>官方 Python SDK 提供了 <code>FastMCP</code>，这是一个高级框架，可自动处理协议协商、序列化与传输。下面是一个完整的记笔记 MCP server：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">完整 MCP Server：记笔记 Tool（FastMCP）</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">#!/usr/bin/env python3
 &quot;&quot;&quot;
@@ -462,7 +462,7 @@ if __name__ == &quot;__main__&quot;:
 <li><strong>自动传输</strong>：<code>mcp.run()</code> 会根据 server 的启动方式自动选择 stdio 或 Streamable HTTP。</li>
 <li><strong>以函数表达 resource</strong>：<code>@mcp.resource(&quot;uri-template&quot;)</code> 通过基于 URI 的路由暴露数据。</li>
 </ul>
-<h3 id="building-an-mcp-client">构建一个 MCP Client</h3>
+<h3 id="building-an-mcp-client"><span class="sec-num">22.7.2</span>构建一个 MCP Client</h3>
 <p>一个最小化的 client，连接到上面的笔记 server 并调用一个 tool：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">MCP Client：连接与调用 Tool</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import asyncio
 from mcp import ClientSession, StdioServerParameters
@@ -503,7 +503,7 @@ async def main():
             print(f&quot;\nAvailable resources: {len(resources.resources)}&quot;)
 
 asyncio.run(main())</code></pre></div>
-<h3 id="connecting-to-multiple-servers-simultaneously">同时连接多个 Server</h3>
+<h3 id="connecting-to-multiple-servers-simultaneously"><span class="sec-num">22.7.3</span>同时连接多个 Server</h3>
 <p>一个 Host 应用通常会管理多条 server 连接。其模式使用一个连接池：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">多 Server 的 MCP Host 模式</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import asyncio
 from contextlib import AsyncExitStack
@@ -575,7 +575,7 @@ async def main():
     await host.close()
 
 asyncio.run(main())</code></pre></div>
-<h3 id="error-recovery-and-reconnection">错误恢复与重连</h3>
+<h3 id="error-recovery-and-reconnection"><span class="sec-num">22.7.4</span>错误恢复与重连</h3>
 <p>生产级的 MCP client 必须能处理 server 崩溃与网络中断：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">带有重试逻辑的健壮 MCP 连接</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import asyncio
 import logging
@@ -608,11 +608,11 @@ async def resilient_tool_call(
                 f&quot;Retrying in {wait_time:.1f}s...&quot;
             )
             await asyncio.sleep(wait_time)</code></pre></div>
-<h2 id="secmcpecosystem">MCP 生态</h2>
+<h2 id="secmcpecosystem"><span class="sec-num">22.8</span>MCP 生态</h2>
 <p>自发布以来，MCP 吸引了一个快速壮大的 server、client 与配套工具生态<sup>[2]</sup>。</p>
-<h3 id="popular-mcp-servers">常用 MCP Server</h3>
+<h3 id="popular-mcp-servers"><span class="sec-num">22.8.1</span>常用 MCP Server</h3>
 <div class="table-wrap"><div class="table-caption">有代表性的 MCP server（官方与社区）。</div><table><thead><tr><th><strong>Server</strong></th><th><strong>类别</strong></th><th><strong>关键能力</strong></th></tr></thead><tbody><tr><td><code>server-filesystem</code></td><td>本地 I/O</td><td>读写文件、目录列表、搜索</td></tr><tr><td><code>server-github</code></td><td>版本控制</td><td>Issue、PR、提交、代码搜索、文件访问</td></tr><tr><td><code>server-postgres</code></td><td>数据库</td><td>只读 SQL 查询、schema 检查</td></tr><tr><td><code>server-sqlite</code></td><td>数据库</td><td>完整 SQLite 访问、schema 管理</td></tr><tr><td><code>server-brave-search</code></td><td>Web</td><td>通过 Brave API 进行网页与新闻搜索</td></tr><tr><td><code>server-slack</code></td><td>通信</td><td>发送消息、读取频道、搜索</td></tr><tr><td><code>server-google-maps</code></td><td>地理空间</td><td>地理编码、路线、地点搜索</td></tr><tr><td><code>server-puppeteer</code></td><td>浏览器</td><td>网页抓取、截图、表单交互</td></tr><tr><td><code>server-memory</code></td><td>知识</td><td>跨会话的持久化知识图谱</td></tr><tr><td><code>server-sequential-thinking</code></td><td>推理</td><td>结构化的多步推理脚手架</td></tr></tbody></table></div>
-<h3 id="mcp-in-production-applications">MCP 在生产应用中的使用</h3>
+<h3 id="mcp-in-production-applications"><span class="sec-num">22.8.2</span>MCP 在生产应用中的使用</h3>
 <p>MCP 已被多款主流 AI 开发工具采用：</p>
 <p><strong>Claude Desktop</strong></p>
 <p>Anthropic 的桌面应用<sup>[3]</sup>是首个主要的 MCP host。用户在一个 JSON 配置文件中配置 server；Claude 随后即可在任意对话中使用所有已连接 server 暴露的 tool。</p>
@@ -622,7 +622,7 @@ async def resilient_tool_call(
 <p>Microsoft 在 VS Code 的 GitHub Copilot 中加入了 MCP 支持<sup>[5]</sup>，使编程助手能够访问项目特定的工具与数据源。</p>
 <p><strong>自定义 Agent</strong></p>
 <p>开源社区已为 LangChain<sup>[6]</sup>、LlamaIndex<sup>[7]</sup>、AutoGen<sup>[8]</sup> 等框架加入了 MCP 支持，使建立在这些框架上的任何 Agent 都能使用 MCP server。</p>
-<h3 id="server-registries-and-discovery">Server 注册表与发现</h3>
+<h3 id="server-registries-and-discovery"><span class="sec-num">22.8.3</span>Server 注册表与发现</h3>
 <p>MCP 生态正在发展 server 发现的基础设施：</p>
 <ul>
 <li><strong>MCP Registry</strong><sup>[9]</sup>：由 Anthropic 维护的、经过验证的 MCP server 官方精选列表。</li>
@@ -631,9 +631,9 @@ async def resilient_tool_call(
 <li><strong>GitHub</strong>：<code>modelcontextprotocol/servers</code><sup>[10]</sup> 仓库维护着一份官方 server 的参考集合。</li>
 <li><strong>Python SDK 文档</strong><sup>[11]</sup>：构建 server 与 client 的完整 API 参考与示例。</li>
 </ul>
-<h2 id="secmcpalternatives">MCP vs. 其他方案</h2>
+<h2 id="secmcpalternatives"><span class="sec-num">22.9</span>MCP vs. 其他方案</h2>
 <div class="table-wrap"><div class="table-caption">MCP 与其他工具集成方案的对比。</div><table><thead><tr><th><strong>特性</strong></th><th><strong>MCP</strong></th><th><strong>OpenAI Functions</strong></th><th><strong>LangChain Tools</strong></th><th><strong>直接 API</strong></th></tr></thead><tbody><tr><td>标准化</td><td>✓</td><td>部分</td><td>$\times$</td><td>$\times$</td></tr><tr><td>跨厂商</td><td>✓</td><td>$\times$</td><td>部分</td><td>$\times$</td></tr><tr><td>有状态会话</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>视情况</td></tr><tr><td>资源流式传输</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>视情况</td></tr><tr><td>服务端推送</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>视情况</td></tr><tr><td>Sampling（反向）</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>$\times$</td></tr><tr><td>生态规模</td><td>成长中</td><td>大</td><td>大</td><td>无上限</td></tr><tr><td>搭建复杂度</td><td>中</td><td>低</td><td>低</td><td>高</td></tr><tr><td>厂商锁定</td><td>无</td><td>OpenAI</td><td>LangChain</td><td>无</td></tr></tbody></table></div>
-<h3 id="when-to-use-mcp-vs-custom-integration">何时使用 MCP vs. 自定义集成</h3>
+<h3 id="when-to-use-mcp-vs-custom-integration"><span class="sec-num">22.9.1</span>何时使用 MCP vs. 自定义集成</h3>
 <p><strong>在以下情况使用 MCP：</strong></p>
 <ul>
 <li>希望自己的 tool 能与多个 LLM 提供方或 Agent 框架协同工作</li>
@@ -648,7 +648,7 @@ async def resilient_tool_call(
 <li>工具接口非常特殊，难以与 MCP 原语良好映射</li>
 <li>正处于早期原型阶段，希望尽量减少依赖</li>
 </ul>
-<h3 id="migration-paths">迁移路径</h3>
+<h3 id="migration-paths"><span class="sec-num">22.9.2</span>迁移路径</h3>
 <p>从 OpenAI 函数调用迁移到 MCP 较为直接：工具参数的 JSON Schema 格式完全一致。主要的变化在于：</p>
 <ol>
 <li>将 tool 实现封装到一个 MCP server 中（使用 Python 或 TypeScript SDK）</li>
@@ -656,9 +656,9 @@ async def resilient_tool_call(
 <li>加入能力协商与生命周期管理</li>
 </ol>
 <p>LangChain 的 tool 可以通过 <code>langchain-mcp-adapters</code> 包封装到 MCP server 中，该包在 LangChain 的 <code>BaseTool</code> 接口与 MCP tool 定义之间提供自动转换。</p>
-<h2 id="secmcptraining">MCP 在 Agent 训练中的作用</h2>
+<h2 id="secmcptraining"><span class="sec-num">22.10</span>MCP 在 Agent 训练中的作用</h2>
 <p>除了部署，MCP 对<em>训练</em>使用工具的 Agent 也有重要意义。本节探讨 MCP 如何作为 LLM 强化学习与监督微调的基础设施。</p>
-<h3 id="mcp-servers-as-rl-environment-interfaces">MCP Server 作为 RL 环境接口</h3>
+<h3 id="mcp-servers-as-rl-environment-interfaces"><span class="sec-num">22.10.1</span>MCP Server 作为 RL 环境接口</h3>
 <p>在面向 LLM 的强化学习中（见第 <a class="xref-link" href="../../part-1/ch03/index.html">第 3 章</a> 节），Agent 必须与环境交互以获得 reward。MCP server 为此提供了一个自然且标准化的接口：</p>
 <ul>
 <li><strong>动作空间</strong>：可用 tool 的集合定义了 Agent 的动作空间。MCP 的 <code>tools/list</code> 端点提供了一个结构化、机器可读且可动态更新的动作空间。</li>
@@ -673,14 +673,14 @@ async def resilient_tool_call(
 <li><strong>Reward</strong>：Agent 修改后通过测试的比例</li>
 </ul>
 <p>任何能讲 MCP 的 RL 训练框架，无需任何定制环境代码即可在 SWE-bench 上训练。</p></div></div>
-<h3 id="standardized-action-spaces-via-mcp">借助 MCP 实现标准化动作空间</h3>
+<h3 id="standardized-action-spaces-via-mcp"><span class="sec-num">22.10.2</span>借助 MCP 实现标准化动作空间</h3>
 <p>训练使用工具的 Agent 时，一个挑战在于不同环境拥有不同的动作空间，使得已学到的 policy 难以迁移。MCP 提供了一种<strong>通用的动作空间抽象</strong>：</p>
 <div class="math-block">$$
 \mathcal{A}_{\text{MCP}} = \bigcup_{s \in \mathcal{S}} \text{Tools}(s)
 $$</div>
 <p>其中 $\mathcal{S}$ 为已连接的 MCP server 集合，$\text{Tools}(s)$ 是 server $s$ 暴露的 tool 集合。Agent 学到的是一个以可用动作集合为条件的 policy $\pi(a \mid o, \mathcal{A}_{\text{MCP}})$，从而能够零样本泛化到新的 tool 集合。</p>
 <p>工具参数的 JSON Schema 格式提供了一种 LLM 可以可靠解析与生成的<strong>结构化动作表示</strong>。这比自由格式的 API 文档更易处理，并使得在训练期间对动作空间进行系统性探索成为可能。</p>
-<h3 id="recording-tool-use-trajectories-for-sft">为 SFT 记录工具使用轨迹</h3>
+<h3 id="recording-tool-use-trajectories-for-sft"><span class="sec-num">22.10.3</span>为 SFT 记录工具使用轨迹</h3>
 <p>MCP 的结构化协议让记录高质量的工具使用轨迹（用于监督微调）变得很容易：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">用于 SFT 数据采集的轨迹记录中间件</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import json
 import time
@@ -785,7 +785,7 @@ class RecordingMCPClient:
 <li><strong>观测空间</strong>：Resources 提供观测，但结构化的观测 schema（类似 Gym 的 <code>observation_space</code>）尚未标准化。</li>
 <li><strong>基准套件</strong>：一组与 MCP 兼容的基准环境（编程、网页导航、数据分析）将加速研究。</li>
 </ul></div></div>
-<h2 id="secmcpsummary">小结</h2>
+<h2 id="secmcpsummary"><span class="sec-num">22.11</span>小结</h2>
 <p>模型上下文协议（MCP）是朝着“标准化 AI Agent 与世界交互方式”迈出的重要一步。通过把 $N \times M$ 的集成问题降低为 $N + M$，MCP 降低了构建有能力、工具增强的 AI 系统的门槛。其关键设计决定——以 JSON-RPC 2.0 作为线协议、有状态会话、四种核心原语（tools、resources、prompts、sampling），以及清晰的安全模型——折射出 LSP 与 USB 生态中得来不易的经验。</p>
 <p>对于构建经 RL 训练的 Agent 的从业者而言，MCP 提供了一项尤为有吸引力的价值主张：一个标准化、可扩展的接口，用以定义动作空间、采集训练轨迹，并将训练好的 Agent 部署到多样化的环境中。随着生态成熟、基准套件出现，MCP 有望成为工具使用 Agent 研究事实上的基础设施——LLM 时代的 gymnasium。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MCP 速览</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>属性</strong></th><th><strong>取值</strong></th></tr></thead><tbody><tr><td>线协议</td><td>JSON-RPC 2.0</td></tr><tr><td>传输</td><td>stdio、Streamable HTTP</td></tr><tr><td>核心原语</td><td>Tools、Resources、Prompts、Sampling</td></tr><tr><td>会话模型</td><td>有状态（持久连接）</td></tr><tr><td>工具模式格式</td><td>JSON Schema（Draft 7）</td></tr><tr><td>安全模型</td><td>由 Host 执行同意 + 信任层级</td></tr><tr><td>主要用例</td><td>标准化 LLM $\leftrightarrow$ 工具集成</td></tr><tr><td>与 RL 的关联</td><td>标准化动作空间 + 轨迹记录</td></tr><tr><td>官方 SDK</td><td>Python、TypeScript（Node.js）</td></tr><tr><td>许可</td><td>开放标准（MIT）</td></tr></tbody></table></div></div></div>
@@ -803,50 +803,50 @@ class RecordingMCPClient:
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#secmcpmotivation" class="toc-item toc-h2" data-target="secmcpmotivation">动机：工具集成问题</a>
-<a href="#secmcparchitecture" class="toc-item toc-h2" data-target="secmcparchitecture">架构概览</a>
-<a href="#the-three-role-model" class="toc-item toc-h3" data-target="the-three-role-model">三角色模型</a>
-<a href="#transport-layers" class="toc-item toc-h3" data-target="transport-layers">传输层</a>
-<a href="#protocol-lifecycle" class="toc-item toc-h3" data-target="protocol-lifecycle">协议生命周期</a>
-<a href="#stateful-sessions-vs-stateless-requests" class="toc-item toc-h3" data-target="stateful-sessions-vs-stateless-requests">有状态会话 vs. 无状态请求</a>
-<a href="#secmcpdiagram" class="toc-item toc-h3" data-target="secmcpdiagram">完整架构图</a>
-<a href="#secmcpprimitives" class="toc-item toc-h2" data-target="secmcpprimitives">核心原语</a>
-<a href="#tools" class="toc-item toc-h3" data-target="tools">Tools</a>
-<a href="#resources" class="toc-item toc-h3" data-target="resources">Resources</a>
-<a href="#prompts" class="toc-item toc-h3" data-target="prompts">Prompts</a>
-<a href="#sampling" class="toc-item toc-h3" data-target="sampling">Sampling</a>
-<a href="#secmcpprotocol" class="toc-item toc-h2" data-target="secmcpprotocol">协议规范</a>
-<a href="#json-rpc-20-message-format" class="toc-item toc-h3" data-target="json-rpc-20-message-format">JSON-RPC 2.0 消息格式</a>
-<a href="#capability-negotiation-handshake" class="toc-item toc-h3" data-target="capability-negotiation-handshake">能力协商握手</a>
-<a href="#error-handling" class="toc-item toc-h3" data-target="error-handling">错误处理</a>
-<a href="#progress-reporting" class="toc-item toc-h3" data-target="progress-reporting">进度上报</a>
-<a href="#secmcptools" class="toc-item toc-h2" data-target="secmcptools">Tool 定义与发现</a>
-<a href="#tool-schema-format" class="toc-item toc-h3" data-target="tool-schema-format">Tool 模式格式</a>
-<a href="#dynamic-tool-registration" class="toc-item toc-h3" data-target="dynamic-tool-registration">动态工具注册</a>
-<a href="#tool-annotations" class="toc-item toc-h3" data-target="tool-annotations">Tool 标注</a>
-<a href="#secmcpsecurity" class="toc-item toc-h2" data-target="secmcpsecurity">安全模型</a>
-<a href="#trust-hierarchy" class="toc-item toc-h3" data-target="trust-hierarchy">信任层级</a>
-<a href="#user-consent" class="toc-item toc-h3" data-target="user-consent">用户同意</a>
-<a href="#input-validation-and-sanitization" class="toc-item toc-h3" data-target="input-validation-and-sanitization">输入校验与清洗</a>
-<a href="#credential-management" class="toc-item toc-h3" data-target="credential-management">凭据管理</a>
-<a href="#sandboxing-strategies" class="toc-item toc-h3" data-target="sandboxing-strategies">沙箱策略</a>
-<a href="#secmcpimplementation" class="toc-item toc-h2" data-target="secmcpimplementation">实现模式</a>
-<a href="#building-an-mcp-server-in-python" class="toc-item toc-h3" data-target="building-an-mcp-server-in-python">用 Python 构建一个 MCP Server</a>
-<a href="#building-an-mcp-client" class="toc-item toc-h3" data-target="building-an-mcp-client">构建一个 MCP Client</a>
-<a href="#connecting-to-multiple-servers-simultaneously" class="toc-item toc-h3" data-target="connecting-to-multiple-servers-simultaneously">同时连接多个 Server</a>
-<a href="#error-recovery-and-reconnection" class="toc-item toc-h3" data-target="error-recovery-and-reconnection">错误恢复与重连</a>
-<a href="#secmcpecosystem" class="toc-item toc-h2" data-target="secmcpecosystem">MCP 生态</a>
-<a href="#popular-mcp-servers" class="toc-item toc-h3" data-target="popular-mcp-servers">常用 MCP Server</a>
-<a href="#mcp-in-production-applications" class="toc-item toc-h3" data-target="mcp-in-production-applications">MCP 在生产应用中的使用</a>
-<a href="#server-registries-and-discovery" class="toc-item toc-h3" data-target="server-registries-and-discovery">Server 注册表与发现</a>
-<a href="#secmcpalternatives" class="toc-item toc-h2" data-target="secmcpalternatives">MCP vs. 其他方案</a>
-<a href="#when-to-use-mcp-vs-custom-integration" class="toc-item toc-h3" data-target="when-to-use-mcp-vs-custom-integration">何时使用 MCP vs. 自定义集成</a>
-<a href="#migration-paths" class="toc-item toc-h3" data-target="migration-paths">迁移路径</a>
-<a href="#secmcptraining" class="toc-item toc-h2" data-target="secmcptraining">MCP 在 Agent 训练中的作用</a>
-<a href="#mcp-servers-as-rl-environment-interfaces" class="toc-item toc-h3" data-target="mcp-servers-as-rl-environment-interfaces">MCP Server 作为 RL 环境接口</a>
-<a href="#standardized-action-spaces-via-mcp" class="toc-item toc-h3" data-target="standardized-action-spaces-via-mcp">借助 MCP 实现标准化动作空间</a>
-<a href="#recording-tool-use-trajectories-for-sft" class="toc-item toc-h3" data-target="recording-tool-use-trajectories-for-sft">为 SFT 记录工具使用轨迹</a>
-<a href="#secmcpsummary" class="toc-item toc-h2" data-target="secmcpsummary">小结</a></div>
+  <div id="toc-list"><a href="#secmcpmotivation" class="toc-item toc-h2" data-target="secmcpmotivation">22.1 动机：工具集成问题</a>
+<a href="#secmcparchitecture" class="toc-item toc-h2" data-target="secmcparchitecture">22.2 架构概览</a>
+<a href="#the-three-role-model" class="toc-item toc-h3" data-target="the-three-role-model">22.2.1 三角色模型</a>
+<a href="#transport-layers" class="toc-item toc-h3" data-target="transport-layers">22.2.2 传输层</a>
+<a href="#protocol-lifecycle" class="toc-item toc-h3" data-target="protocol-lifecycle">22.2.3 协议生命周期</a>
+<a href="#stateful-sessions-vs-stateless-requests" class="toc-item toc-h3" data-target="stateful-sessions-vs-stateless-requests">22.2.4 有状态会话 vs. 无状态请求</a>
+<a href="#secmcpdiagram" class="toc-item toc-h3" data-target="secmcpdiagram">22.2.5 完整架构图</a>
+<a href="#secmcpprimitives" class="toc-item toc-h2" data-target="secmcpprimitives">22.3 核心原语</a>
+<a href="#tools" class="toc-item toc-h3" data-target="tools">22.3.1 Tools</a>
+<a href="#resources" class="toc-item toc-h3" data-target="resources">22.3.2 Resources</a>
+<a href="#prompts" class="toc-item toc-h3" data-target="prompts">22.3.3 Prompts</a>
+<a href="#sampling" class="toc-item toc-h3" data-target="sampling">22.3.4 Sampling</a>
+<a href="#secmcpprotocol" class="toc-item toc-h2" data-target="secmcpprotocol">22.4 协议规范</a>
+<a href="#json-rpc-20-message-format" class="toc-item toc-h3" data-target="json-rpc-20-message-format">22.4.1 JSON-RPC 2.0 消息格式</a>
+<a href="#capability-negotiation-handshake" class="toc-item toc-h3" data-target="capability-negotiation-handshake">22.4.2 能力协商握手</a>
+<a href="#error-handling" class="toc-item toc-h3" data-target="error-handling">22.4.3 错误处理</a>
+<a href="#progress-reporting" class="toc-item toc-h3" data-target="progress-reporting">22.4.4 进度上报</a>
+<a href="#secmcptools" class="toc-item toc-h2" data-target="secmcptools">22.5 Tool 定义与发现</a>
+<a href="#tool-schema-format" class="toc-item toc-h3" data-target="tool-schema-format">22.5.1 Tool 模式格式</a>
+<a href="#dynamic-tool-registration" class="toc-item toc-h3" data-target="dynamic-tool-registration">22.5.2 动态工具注册</a>
+<a href="#tool-annotations" class="toc-item toc-h3" data-target="tool-annotations">22.5.3 Tool 标注</a>
+<a href="#secmcpsecurity" class="toc-item toc-h2" data-target="secmcpsecurity">22.6 安全模型</a>
+<a href="#trust-hierarchy" class="toc-item toc-h3" data-target="trust-hierarchy">22.6.1 信任层级</a>
+<a href="#user-consent" class="toc-item toc-h3" data-target="user-consent">22.6.2 用户同意</a>
+<a href="#input-validation-and-sanitization" class="toc-item toc-h3" data-target="input-validation-and-sanitization">22.6.3 输入校验与清洗</a>
+<a href="#credential-management" class="toc-item toc-h3" data-target="credential-management">22.6.4 凭据管理</a>
+<a href="#sandboxing-strategies" class="toc-item toc-h3" data-target="sandboxing-strategies">22.6.5 沙箱策略</a>
+<a href="#secmcpimplementation" class="toc-item toc-h2" data-target="secmcpimplementation">22.7 实现模式</a>
+<a href="#building-an-mcp-server-in-python" class="toc-item toc-h3" data-target="building-an-mcp-server-in-python">22.7.1 用 Python 构建一个 MCP Server</a>
+<a href="#building-an-mcp-client" class="toc-item toc-h3" data-target="building-an-mcp-client">22.7.2 构建一个 MCP Client</a>
+<a href="#connecting-to-multiple-servers-simultaneously" class="toc-item toc-h3" data-target="connecting-to-multiple-servers-simultaneously">22.7.3 同时连接多个 Server</a>
+<a href="#error-recovery-and-reconnection" class="toc-item toc-h3" data-target="error-recovery-and-reconnection">22.7.4 错误恢复与重连</a>
+<a href="#secmcpecosystem" class="toc-item toc-h2" data-target="secmcpecosystem">22.8 MCP 生态</a>
+<a href="#popular-mcp-servers" class="toc-item toc-h3" data-target="popular-mcp-servers">22.8.1 常用 MCP Server</a>
+<a href="#mcp-in-production-applications" class="toc-item toc-h3" data-target="mcp-in-production-applications">22.8.2 MCP 在生产应用中的使用</a>
+<a href="#server-registries-and-discovery" class="toc-item toc-h3" data-target="server-registries-and-discovery">22.8.3 Server 注册表与发现</a>
+<a href="#secmcpalternatives" class="toc-item toc-h2" data-target="secmcpalternatives">22.9 MCP vs. 其他方案</a>
+<a href="#when-to-use-mcp-vs-custom-integration" class="toc-item toc-h3" data-target="when-to-use-mcp-vs-custom-integration">22.9.1 何时使用 MCP vs. 自定义集成</a>
+<a href="#migration-paths" class="toc-item toc-h3" data-target="migration-paths">22.9.2 迁移路径</a>
+<a href="#secmcptraining" class="toc-item toc-h2" data-target="secmcptraining">22.10 MCP 在 Agent 训练中的作用</a>
+<a href="#mcp-servers-as-rl-environment-interfaces" class="toc-item toc-h3" data-target="mcp-servers-as-rl-environment-interfaces">22.10.1 MCP Server 作为 RL 环境接口</a>
+<a href="#standardized-action-spaces-via-mcp" class="toc-item toc-h3" data-target="standardized-action-spaces-via-mcp">22.10.2 借助 MCP 实现标准化动作空间</a>
+<a href="#recording-tool-use-trajectories-for-sft" class="toc-item toc-h3" data-target="recording-tool-use-trajectories-for-sft">22.10.3 为 SFT 记录工具使用轨迹</a>
+<a href="#secmcpsummary" class="toc-item toc-h2" data-target="secmcpsummary">22.11 小结</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

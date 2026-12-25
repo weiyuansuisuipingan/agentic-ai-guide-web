@@ -99,7 +99,7 @@
       <h1>第 17 章 · 智能体记忆系统</h1>
       <div class="doc-meta-bar"><span class="doc-meta-pill">约 85 分钟阅读</span><span class="doc-meta-pill">45 个小节</span><span class="doc-meta-pill">3 段代码</span><span class="doc-meta-pill">1 张图示</span></div>
       
-      <h2 id="secmemory-motivation">动机：为什么 Agent 需要记忆</h2>
+      <h2 id="secmemory-motivation"><span class="sec-num">17.1</span>动机：为什么 Agent 需要记忆</h2>
 <p>大语言模型本质上是无状态的函数近似器：给定 Prompt $x$，它们产生续写分布 $p_\theta(y \mid x)$。每一次推理调用都从零开始。<em>上下文窗口</em>（context window）——模型可以关注的有限 Token 序列——是生成时唯一可用的信息。对短小、自包含的任务而言这已足够；但对长周期的智能体任务而言，这是一个根本性瓶颈。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>上下文窗口瓶颈</span></div><div class="callout-body"><p>设 $L$ 为最大上下文长度（例如 GPT-4o 的 $L = 128{,}000$ 个 Token）。单个 Token 大约编码 4 个字符；一本典型书籍约含 $\sim\!500{,}000$ 词 $\approx 670{,}000$ 个 Token。即便不计成本，一个运行数日的自主 Agent 所累积的观察、工具输出和推理轨迹<em>不可能</em>塞进任何固定窗口。记忆系统正是对这一物理约束的工程回应。</p></div></div>
 <p>当 Agent 缺乏持久化记忆时，会出现三种截然不同的失败模式：</p>
@@ -114,9 +114,9 @@
 a_t \sim \pi_\theta\!\left(\cdot \;\middle|\; [s_t;\, c_t;\, h_t]\right),
 $$</div>
 <p>其中 $s_t$ 是当前的系统 Prompt，$c_t$ 是检索到的记忆，$h_t$ 是近期的上下文历史。行动之后，Agent 可写入新信息：$\mathcal{M} \leftarrow \mathcal{W}(\mathcal{M},\, (o_t, a_t, r_t))$。</p>
-<h2 id="secmemory-taxonomy">记忆类型分类</h2>
+<h2 id="secmemory-taxonomy"><span class="sec-num">17.2</span>记忆类型分类</h2>
 <figure class="doc-figure" id="figmemory-taxonomy"><img src="../../assets/figures/fig_052_memory-taxonomy.png" alt="智能体记忆系统的四分类法，与认知科学的划分相对应。每种记忆类型具有截然不同的访问模式、更新频率和检索机制。"><figcaption>智能体记忆系统的四分类法，与认知科学的划分相对应。每种记忆类型具有截然不同的访问模式、更新频率和检索机制。</figcaption></figure>
-<h3 id="working-memory-short-term">工作记忆（短期）</h3>
+<h3 id="working-memory-short-term"><span class="sec-num">17.2.1</span>工作记忆（短期）</h3>
 <p>工作记忆是 Agent 的<em>活动工作空间</em>：当前正在被操控的信息。在 LLM Agent 中它对应于：</p>
 <ul>
 <li><strong>草稿板（Scratchpads）。</strong> 在产出最终答案之前写入专用缓冲区的中间推理步骤（例如思维链 Chain-of-Thought <a class="cite-link" href="../../references/index.html#bib-wei2022chain" title="Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and others (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models">[363]</a>、scratchpad <a class="cite-link" href="../../references/index.html#bib-nye2021show" title="Nye, Maxwell and Andreassen, Anders Johan and Gur-Ari, Guy and others (2021). Show Your Work: Scratchpads for Intermediate Computation with Language Models">[263]</a>）。</li>
@@ -124,7 +124,7 @@ $$</div>
 <li><strong>对话上下文。</strong> 保留在上下文窗口中的近期轮次历史 $[(u_1, a_1), \ldots, (u_t, a_t)]$。</li>
 </ul>
 <p>工作记忆是<em>快速的</em>（零检索延迟——它已经在上下文中）、<em>易失的</em>（上下文清空时即丢失），且<em>容量受限</em>（受 $L$ 约束）。</p>
-<h3 id="episodic-memory-experience-based">情景记忆（基于经验）</h3>
+<h3 id="episodic-memory-experience-based"><span class="sec-num">17.2.2</span>情景记忆（基于经验）</h3>
 <p>情景记忆存储<em>具体的过往事件</em>，并按上下文与时间索引。对 Agent 而言：</p>
 <ul>
 <li><strong>过往交互。</strong> 先前对话、任务尝试及其结果的完整或摘要记录。</li>
@@ -132,8 +132,8 @@ $$</div>
 <li><strong>失败案例。</strong> 带有根因标注的错误记录，使 Agent 能够避免重复犯错。</li>
 <li><strong>检索增强的情景回忆。</strong> 给定新任务 $q$，检索最相似的 $k$ 个过去 Episode $\{e_i\}_{i=1}^k$ 并加入上下文。</li>
 </ul>
-<p>情景记忆通常实现为基于 Episode 摘要 Embedding 的向量存储（见 <a class="xref-link" href="../../part-5/ch17/index.html#secrag-memory">基于 RAG 的记忆</a> 节）。</p>
-<h3 id="semantic-memory-world-knowledge">语义记忆（世界知识）</h3>
+<p>情景记忆通常实现为基于 Episode 摘要 Embedding 的向量存储（见 <a class="xref-link" href="../../part-5/ch17/index.html#secrag-memory">17.3.1 基于 RAG 的记忆</a> 节）。</p>
+<h3 id="semantic-memory-world-knowledge"><span class="sec-num">17.2.3</span>语义记忆（世界知识）</h3>
 <p>语义记忆编码与具体 Episode 解耦的<em>一般性事实与概念</em>：</p>
 <ul>
 <li><strong>事实性知识。</strong> 实体、属性与关系（例如 “Paris 是 France 的首都”）。</li>
@@ -141,7 +141,7 @@ $$</div>
 <li><strong>知识图谱。</strong> 结构化表示 $\mathcal{G} = (\mathcal{V}, \mathcal{E})$，节点 $v \in \mathcal{V}$ 为实体，边 $e \in \mathcal{E}$ 为带类型的关系。</li>
 </ul>
 <p>与情景记忆不同，语义记忆是<em>上下文无关的</em>：水在 $100^\circ$C 沸腾这一事实，无论何时何地学到都成立。</p>
-<h3 id="procedural-memory-skills">程序记忆（技能）</h3>
+<h3 id="procedural-memory-skills"><span class="sec-num">17.2.4</span>程序记忆（技能）</h3>
 <p>程序记忆编码<em>如何做事</em>——已被自动化的技能与动作模式：</p>
 <ul>
 <li><strong>习得的工具使用模式。</strong> 对哪种任务调用哪个 API、如何格式化输入、如何处理错误。</li>
@@ -155,8 +155,8 @@ $$</div>
 <li><strong>语义记忆</strong>：“Python 的 <code>asyncio.gather</code> 并发运行协程；除非设置 <code>return_exceptions=True</code>，否则异常会向上传播。”</li>
 <li><strong>程序记忆</strong>：标准调试工作流——复现 $\to$ 隔离 $\to$ 提假设 $\to$ 验证 $\to$ 修复。</li>
 </ul></div></div>
-<h2 id="secmemory-architectures">记忆架构</h2>
-<h3 id="secrag-memory">基于 RAG 的记忆</h3>
+<h2 id="secmemory-architectures"><span class="sec-num">17.3</span>记忆架构</h2>
+<h3 id="secrag-memory"><span class="sec-num">17.3.1</span>基于 RAG 的记忆</h3>
 <p>检索增强生成（Retrieval-Augmented Generation, RAG） <a class="cite-link" href="../../references/index.html#bib-lewis2020retrieval" title="Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and others (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks">[201]</a> 是 LLM Agent 外部记忆的主流范式。记忆存储 $\mathcal{M}$ 是文档集合 $\{d_i\}_{i=1}^N$；检索把查询 $q$ 映射到一个有序子集。</p>
 <h4 class="para-heading">Embedding 存储与向量数据库。</h4>
 <p>每个文档 $d_i$ 由 Embedding 模型 $\phi$ 编码：$\mathbf{v}_i = \phi(d_i) \in \mathbb{R}^{D}$。查询同样被编码：$\mathbf{q} = \phi(q)$。检索按相似度返回 top-$k$ 文档：</p>
@@ -177,7 +177,7 @@ $$</div>
 <h4 class="para-heading">重排序（Re-ranking）。</h4>
 <p>交叉编码器（cross-encoder）重排序器 $f_\psi(q, d) \in [0,1]$ 与查询联合打分每个被检索文档，以 $O(k)$ 次前向传播的代价换取更高准确率。整体流水线为：用 ANN 检索 $k&#x27; \gg k$ 个候选，再用交叉编码器重排序，返回 top $k$。</p>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>检索引发的幻觉风险</span></div><div class="callout-body"><p>RAG 并不能消除幻觉——反而可能<em>引入</em>幻觉。如果被检索的文档过时、错误或只是表面相关，模型可能自信地把错误信息纳入回答。务必包含来源元数据（来源、时间戳、置信度），并考虑加入忠实性（faithfulness）验证步骤。</p></div></div>
-<h3 id="summarization-based-memory">基于摘要的记忆</h3>
+<h3 id="summarization-based-memory"><span class="sec-num">17.3.2</span>基于摘要的记忆</h3>
 <p>当原样存储过于昂贵或过于嘈杂时，<em>摘要化</em>在存储之前先压缩信息。</p>
 <h4 class="para-heading">渐进式摘要（Progressive Summarization）。</h4>
 <p>在每一步 $t$，Agent 维护一个运行中的摘要 $S_t$。当新信息 $e_t$ 到达时：</p>
@@ -193,7 +193,7 @@ $$</div>
 <li>摘要存储：叙事性上下文、推理链、冗余观察。</li>
 <li>直接丢弃：噪声、无信息量的失败工具调用。</li>
 </ul>
-<h3 id="graph-based-memory">基于图的记忆</h3>
+<h3 id="graph-based-memory"><span class="sec-num">17.3.3</span>基于图的记忆</h3>
 <h4 class="para-heading">知识图谱。</h4>
 <p>知识图谱 $\mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathcal{R})$ 把事实存储为三元组 $(h, r, t)$，其中 $h, t \in \mathcal{V}$ 是实体，$r \in \mathcal{R}$ 是关系。Agent 可通过 SPARQL <a class="cite-link" href="../../references/index.html#bib-harris2013sparql" title="Harris, Steve and Seaborne, Andy (2013). SPARQL 1.1 Query Language">[127]</a>、Cypher <a class="cite-link" href="../../references/index.html#bib-francis2018cypher" title="Francis, Nadime and Green, Alastair and Guagliardo, Paolo and others (2018). Cypher: An Evolving Query Language for Property Graphs">[92]</a> 或自然语言到图的翻译进行查询。</p>
 <h4 class="para-heading">实体-关系抽取。</h4>
@@ -206,14 +206,14 @@ $$</div>
 <p>其中 $\mathcal{N}_k(v, \mathcal{G})$ 是 $v$ 的 $k$ 跳邻域。</p>
 <h4 class="para-heading">时序知识图谱。</h4>
 <p>事实具有有效期：$(h, r, t, [t_\text{start}, t_\text{end}])$。时序知识图谱 <a class="cite-link" href="../../references/index.html#bib-lacroix2020tensor" title="Lacroix, Timothée and Obozinski, Guillaume and Usunier, Nicolas (2020). Tensor Decompositions for Temporal Knowledge Base Completion">[187]</a> 支持类似 “2023 年 OpenAI 的 CEO 是谁？” 的查询，而不会把过去与现在的状态混淆在一起。</p>
-<h3 id="key-value-memory-networks">键值记忆网络（Key-Value Memory Networks）</h3>
+<h3 id="key-value-memory-networks"><span class="sec-num">17.3.4</span>键值记忆网络（Key-Value Memory Networks）</h3>
 <p>可微分记忆网络 <a class="cite-link" href="../../references/index.html#bib-weston2014memory" title="Weston, Jason and Chopra, Sumit and Bordes, Antoine (2015). Memory Networks">[366]</a><a class="cite-link" href="../../references/index.html#bib-sukhbaatar2015end" title="Sukhbaatar, Sainbayar and Szlam, Arthur and Weston, Jason and Fergus, Rob (2015). End-to-End Memory Networks">[336]</a> 把记忆表示为一组键值对 $\{(\mathbf{k}_i, \mathbf{v}_i)\}_{i=1}^M$，并通过基于软 Attention 的检索访问：</p>
 <div class="math-block">$$
 \alpha_i = \text{softmax}\!\left(\frac{\mathbf{q}^\top \mathbf{k}_i}{\sqrt{D}}\right), \qquad
   \mathbf{c} = \sum_{i=1}^M \alpha_i \mathbf{v}_i.
 $$</div>
 <p>检索得到的上下文 $\mathbf{c}$ 是查询的可微函数，从而支持端到端训练。现代 Transformer 的 Attention 就是这种机制的特例。在智能体场景中，记忆槽可以通过梯度下降更新，也可以通过显式的写入操作更新。</p>
-<h3 id="secmemgpt">MemGPT 与虚拟上下文管理</h3>
+<h3 id="secmemgpt"><span class="sec-num">17.3.5</span>MemGPT 与虚拟上下文管理</h3>
 <p>MemGPT <a class="cite-link" href="../../references/index.html#bib-packer2023memgpt" title="Packer, Charles and Fang, Vivian and Patil, Shishir G. and Lin, Kevin and Wooders, Sarah and Gonzalez, Joseph E. (2023). MemGPT: Towards LLMs as Operating Systems">[271]</a> 引入了类似操作系统虚拟内存的<em>虚拟上下文</em>抽象。记忆被组织为多层：</p>
 <h4 class="para-heading">页入/页出策略（Page-In / Page-Out）。</h4>
 <p>Agent 基于以下因素决定<em>哪些</em>记忆要提升到热上下文（page-in），<em>哪些</em>要逐出（page-out）：</p>
@@ -223,9 +223,9 @@ $$</div>
 <li><strong>重要性（Importance）：</strong> 写入时被标记为高重要性的条目。</li>
 </ul>
 <h4 class="para-heading">自驱动的记忆管理。</h4>
-<p>在 MemGPT 中，LLM 自身把记忆管理的函数调用（<code>memory_search</code>、<code>memory_insert</code>、<code>memory_delete</code>）作为其动作空间的一部分发出。这使记忆管理成为<em>可学习的行为</em>而非硬编码的 Policy——天然适合作为 RL 训练的目标（见 <a class="xref-link" href="../../part-5/ch17/index.html#secrl-memory">用强化学习训练记忆系统</a> 节）。</p>
-<h2 id="secmemory-operations">记忆操作</h2>
-<h3 id="write-committing-to-memory">写入：把信息提交到记忆</h3>
+<p>在 MemGPT 中，LLM 自身把记忆管理的函数调用（<code>memory_search</code>、<code>memory_insert</code>、<code>memory_delete</code>）作为其动作空间的一部分发出。这使记忆管理成为<em>可学习的行为</em>而非硬编码的 Policy——天然适合作为 RL 训练的目标（见 <a class="xref-link" href="../../part-5/ch17/index.html#secrl-memory">17.7 用强化学习训练记忆系统</a> 节）。</p>
+<h2 id="secmemory-operations"><span class="sec-num">17.4</span>记忆操作</h2>
+<h3 id="write-committing-to-memory"><span class="sec-num">17.4.1</span>写入：把信息提交到记忆</h3>
 <p>并非每条观察都应被存储。写入决策本质上是一个过滤问题：</p>
 <div class="math-block">$$
 \text{Write}(e) = \mathbf{1}\!\left[\text{importance}(e) &gt; \tau\right],
@@ -252,7 +252,7 @@ $$</div>
 <li><strong>在可承受的前提下用尽可能细的粒度存储</strong>，然后在其上构建粗粒度视图。把原子事实摘要化很容易；但从有损摘要中恢复原子是不可能的。</li>
 <li><strong>记录来源。</strong> 每条记忆都应回链至来源（对话轮次、文档、工具输出），以便 Agent 可校验、用户可审计。</li>
 </ul>
-<h3 id="read-retrieve">读取 / 检索</h3>
+<h3 id="read-retrieve"><span class="sec-num">17.4.2</span>读取 / 检索</h3>
 <h4 class="para-heading">查询的构造。</h4>
 <p>检索查询 $q$ 未必要直接使用原始观察。更好的策略包括：</p>
 <ul>
@@ -266,7 +266,7 @@ $$</div>
 \text{score}(d, q, t) = \lambda \cdot \text{sim}(\mathbf{q}, \mathbf{v}_d) + (1-\lambda) \cdot \exp\!\left(-\frac{t - t_d}{\tau_\text{decay}}\right),
 $$</div>
 <p>其中 $t_d$ 是记忆的创建时间，$\tau_\text{decay}$ 控制衰减速率。Generative Agents 论文 <a class="cite-link" href="../../references/index.html#bib-park2023generative" title="Park, Joon Sung and O’Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S. (2023). Generative Agents: Interactive Simulacra of Human Behavior">[274]</a> 采用了类似的近期性加权检索。</p>
-<h3 id="update-conflict-resolution-and-consolidation">更新：冲突解决与巩固</h3>
+<h3 id="update-conflict-resolution-and-consolidation"><span class="sec-num">17.4.3</span>更新：冲突解决与巩固</h3>
 <p>记忆巩固（consolidation）会合并相关记忆，以减少冗余并浮现出更高层的模式：</p>
 <div class="math-block">$$
 \mathcal{M}&#x27; = \text{Consolidate}(\mathcal{M}) = \text{Cluster}(\mathcal{M}) \cup \text{Summarize}(\text{Cluster}(\mathcal{M})).
@@ -278,7 +278,7 @@ $$</div>
 <li><strong>重要性加权的遗忘：</strong> $p(\text{forget}\,|\,d) \propto \exp(-\text{importance}(d))$。</li>
 <li><strong>间隔重复（Spaced repetition）：</strong> 反复被访问的记忆保留得更久，遵循指数遗忘曲线 <a class="cite-link" href="../../references/index.html#bib-ebbinghaus1885memory" title="Ebbinghaus, Hermann (1885). Über Das Gedächtnis: Untersuchungen Zur Experimentellen Psychologie">[77]</a>。</li>
 </ul>
-<h3 id="reflect-meta-cognitive-operations">反思：元认知操作</h3>
+<h3 id="reflect-meta-cognitive-operations"><span class="sec-num">17.4.4</span>反思：元认知操作</h3>
 <p>反思（reflection） <a class="cite-link" href="../../references/index.html#bib-park2023generative" title="Park, Joon Sung and O’Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S. (2023). Generative Agents: Interactive Simulacra of Human Behavior">[274]</a><a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a> 是一种高阶记忆操作：Agent 读取自己的记忆并生成<em>洞见</em>：</p>
 <div class="math-block">$$
 \text{Reflect}(\mathcal{M}) \to \{i_1, i_2, \ldots\} \subset \mathcal{M}_\text{semantic},
@@ -300,8 +300,8 @@ $$</div>
 <li><strong>输出</strong>：语义记忆（持久化的、归纳后的洞见）</li>
 </ul>
 <p>这与生物记忆巩固相对应——情景经验在睡眠与反思中逐渐被转化为语义知识。</p>
-<h2 id="secmemory-multiturn">多轮对话中的记忆</h2>
-<h3 id="user-modeling-and-preference-tracking">用户建模与偏好追踪</h3>
+<h2 id="secmemory-multiturn"><span class="sec-num">17.5</span>多轮对话中的记忆</h2>
+<h3 id="user-modeling-and-preference-tracking"><span class="sec-num">17.5.1</span>用户建模与偏好追踪</h3>
 <p>持久化的用户模型 $\mathcal{U}$ 存储：</p>
 <ul>
 <li><strong>显式偏好：</strong> 用户明确表达的喜好/厌恶、沟通风格偏好。</li>
@@ -313,14 +313,14 @@ $$</div>
 <div class="math-block">$$
 \mathcal{U}_{t+1} = \text{Update}(\mathcal{U}_t,\, (u_t, a_t, \text{feedback}_t)).
 $$</div>
-<h3 id="session-continuity">会话连续性</h3>
+<h3 id="session-continuity"><span class="sec-num">17.5.2</span>会话连续性</h3>
 <p>没有记忆，每次对话都从“冷启动”开始。有了会话记忆后：</p>
 <ol>
 <li>在会话开始时，检索用户模型 $\mathcal{U}$ 与近期会话摘要。</li>
 <li>注入个性化的系统 Prompt：“你正在帮助 Alice，一位从事分布式训练项目的高级 ML 工程师。上次会话你帮她调试了一个 Gradient 同步问题。”</li>
 <li>在会话结束时，对会话进行摘要并更新 $\mathcal{U}$。</li>
 </ol>
-<h3 id="personalization-through-memory">通过记忆实现个性化</h3>
+<h3 id="personalization-through-memory"><span class="sec-num">17.5.3</span>通过记忆实现个性化</h3>
 <p>个性化同时提升<em>效率</em>（更少的澄清问题）与<em>质量</em>（针对用户专业度校准的回答）。核心技术包括：</p>
 <ul>
 <li><strong>自适应详尽度：</strong> 根据用户的历史互动调整回答长度。</li>
@@ -328,18 +328,18 @@ $$</div>
 <li><strong>主动回忆：</strong> 无需用户提示即主动浮现相关的历史交互（“你上个月问过这个话题，当时我们的结论是……”）。</li>
 </ul>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>隐私与记忆</span></div><div class="callout-body"><p>持久化的用户记忆带来了显著的隐私问题。Agent 必须：（1）在存储个人信息前获取明确同意；（2）提供检视与删除已存储记忆的机制；（3）在多用户部署中强制执行访问控制；（4）遵守数据留存法规（GDPR、CCPA）。记忆系统应秉持“默认隐私（privacy-by-default）”原则进行设计。</p></div></div>
-<h2 id="secmemory-multiagent">多智能体系统中的记忆</h2>
+<h2 id="secmemory-multiagent"><span class="sec-num">17.6</span>多智能体系统中的记忆</h2>
 <p>当多个 Agent 协作完成一个共享任务时，记忆变成了一种<em>协调机制</em>——而不仅是个人的知识库。负责任务分解的规划 Agent 必须把子目标传达给执行 Agent；批评者（critic）Agent 必须访问到与被评估 Agent 相同的上下文；研究型 Agent 团队必须避免重复工作。如果没有共享记忆，Agent 之间就只能通过直接消息传递一切，造成带宽瓶颈，并在对话滚出上下文时丢失信息。共享记忆通过提供所有 Agent 都可读写的、持久化且可查询的底座来解决这一问题——把隐式协调（“我希望对方记得”）转换为显式状态（“答案就在 blackboard 上”）。</p>
-<h3 id="shared-memory-pools">共享记忆池</h3>
+<h3 id="shared-memory-pools"><span class="sec-num">17.6.1</span>共享记忆池</h3>
 <p>在多智能体系统中，Agent 可以在共享记忆存储 $\mathcal{M}_\text{shared}$ 之外，再各自保留私有存储 $\mathcal{M}_i$：</p>
 <div class="math-block">$$
 \text{context}_i(t) = \mathcal{R}(\mathcal{M}_i, q_i) \cup \mathcal{R}(\mathcal{M}_\text{shared}, q_i).
 $$</div>
 <p>共享记忆使<em>隐式协调</em>成为可能：Agent $A$ 写入一个发现；Agent $B$ 无需显式通信即可检索到。</p>
-<h3 id="blackboard-architecture">Blackboard 架构</h3>
+<h3 id="blackboard-architecture"><span class="sec-num">17.6.2</span>Blackboard 架构</h3>
 <p><em>blackboard</em>（黑板）模式 <a class="cite-link" href="../../references/index.html#bib-hayes1985blackboard" title="Hayes-Roth, Barbara (1985). A Blackboard Architecture for Control">[128]</a> 是一种经典的多智能体协调机制：</p>
 <p>每个 Agent 都从 blackboard 读取并向其写入。一个<em>控制器</em>监控 blackboard，并在某个 Agent 的前置条件满足时将其激活。这把 Agent 彼此解耦：它们通过共享状态而非直接消息进行通信。</p>
-<h3 id="consensus-and-conflict-in-shared-knowledge">共享知识中的共识与冲突</h3>
+<h3 id="consensus-and-conflict-in-shared-knowledge"><span class="sec-num">17.6.3</span>共享知识中的共识与冲突</h3>
 <p>当多个 Agent 同时写入共享记忆时，冲突难以避免。常用的解决策略包括：</p>
 <ul>
 <li><strong>Last-write-wins（后写者胜出）：</strong> 简单但会丢失信息。</li>
@@ -349,8 +349,8 @@ $$</div>
 <li><strong>指定权威：</strong> 把不同记忆区域的所有权分配给特定的 Agent。</li>
 </ul>
 <div class="callout callout-question"><div class="callout-title"><span>❓</span><span>开放问题：分布式记忆一致性</span></div><div class="callout-body"><p>在并发写入、网络分区与对抗性 Agent 的存在下，多智能体系统应当如何维持记忆一致性？经典的分布式系统方案（Paxos、Raft）可以套用但代价高昂。带有界过时（bounded staleness）的近似一致性对许多智能体任务可能已经足够——但合适的取舍仍是一个开放的研究问题。</p></div></div>
-<h2 id="secrl-memory">用强化学习训练记忆系统</h2>
-<h3 id="reward-signals-for-memory-operations">记忆操作的奖励信号</h3>
+<h2 id="secrl-memory"><span class="sec-num">17.7</span>用强化学习训练记忆系统</h2>
+<h3 id="reward-signals-for-memory-operations"><span class="sec-num">17.7.1</span>记忆操作的奖励信号</h3>
 <p>记忆操作（读、写、更新、反思）可以被视为 RL 框架中的动作。挑战在于设计能激励<em>有用</em>记忆行为的 Reward 信号：</p>
 <ul>
 <li><strong>任务 Reward 回传。</strong> 如果某次记忆检索导致了正确答案，则把功劳归于该检索动作。稀疏但毫不含糊。</li>
@@ -362,7 +362,7 @@ $$</div>
 <div class="math-block">$$
 r_t^{\text{mem}} = r_t^{\text{task}} + \alpha \cdot r_t^{\text{retrieve}} + \beta \cdot r_t^{\text{write}} + \gamma \cdot r_t^{\text{consistency}}.
 $$</div>
-<h3 id="learning-what-to-remember">学习“记什么”</h3>
+<h3 id="learning-what-to-remember"><span class="sec-num">17.7.2</span>学习“记什么”</h3>
 <p>“记什么”是一个元学习挑战：Agent 必须学到一个能最大化未来任务表现的写入 Policy $\pi_\text{write}(e)$。其难点在于：</p>
 <ol>
 <li>一条记忆的价值只有在未来才会显现（延迟 Reward）。</li>
@@ -375,18 +375,18 @@ $$</div>
 <li><strong>元强化学习（Meta-RL）</strong> <a class="cite-link" href="../../references/index.html#bib-duan2016rl2" title="Duan, Yan and Schulman, John and Chen, Xi and Bartlett, Peter L. and Sutskever, Ilya and Abbeel, Pieter (2016). RL2: Fast Reinforcement Learning via Slow Reinforcement Learning">[75]</a>。在一组任务分布上训练写入 Policy；Policy 学到存储能在任务间泛化的信息。</li>
 <li><strong>好奇心驱动的存储（Curiosity-driven storage）</strong> <a class="cite-link" href="../../references/index.html#bib-pathak2017curiosity" title="Pathak, Deepak and Agrawal, Pulkit and Efros, Alexei A. and Darrell, Trevor (2017). Curiosity-Driven Exploration by Self-Supervised Prediction">[275]</a>。存储令人意外（预测误差高）的观察，因为它们更可能蕴含信息。</li>
 </ul>
-<h3 id="memory-augmented-policy-optimization">记忆增强的 Policy 优化</h3>
+<h3 id="memory-augmented-policy-optimization"><span class="sec-num">17.7.3</span>记忆增强的 Policy 优化</h3>
 <p>联合优化 Policy 与其记忆系统的思想可追溯到可微分记忆网络 <a class="cite-link" href="../../references/index.html#bib-graves2016hybrid" title="Graves, Alex and Wayne, Greg and Reynolds, Malcolm and others (2016). Hybrid Computing Using a Neural Network with Dynamic External Memory">[112]</a>，并由 REALM <a class="cite-link" href="../../references/index.html#bib-guu2020realm" title="Guu, Kelvin and Lee, Kenton and Tung, Zora and Pasupat, Panupong and Chang, Ming-Wei (2020). REALM: Retrieval-Augmented Language Model Pre-Training">[121]</a> 推广到检索增强的 LLM。一个记忆增强 Agent 的完整 Policy Gradient 目标为：</p>
 <div class="math-block">$$
 \mathcal{L}(\theta, \phi) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_{t=0}^T \gamma^t r_t\right] - \lambda \cdot \mathcal{L}_\text{mem}(\phi),
 $$</div>
 <p>其中 $\theta$ 是 LLM 参数，$\phi$ 是记忆系统参数（例如检索模型权重），$\mathcal{L}_\text{mem}$ 是对记忆复杂度的正则项。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>关键洞见：把记忆作为可学习的归纳偏置</span></div><div class="callout-body"><p>用 RL 训练记忆操作，让 Agent 得以发展出面向具体任务的记忆策略。一个编码 Agent 学会存储 API 签名；一个研究型 Agent 学会存储引文链；一个客服 Agent 学会存储用户投诉模式。记忆系统由此成为一种为 Agent 领域量身打造的<em>可学习归纳偏置</em>。</p></div></div>
-<h2 id="secmemory-comparison">记忆方案的对比</h2>
+<h2 id="secmemory-comparison"><span class="sec-num">17.8</span>记忆方案的对比</h2>
 <div class="table-wrap"><div class="table-caption">在关键维度上对智能体记忆架构的对比。</div><table><thead><tr><th><strong>架构</strong></th><th><strong>容量</strong></th><th><strong>检索</strong></th><th><strong>更新成本</strong></th><th><strong>可训练</strong></th><th><strong>最适合</strong></th></tr></thead><tbody><tr><td>上下文内（工作记忆）</td><td>$O(L)$ Token</td><td>0 ms</td><td>免费</td><td>通过微调</td><td>短任务、主动推理</td></tr><tr><td>稠密 RAG <a class="cite-link" href="../../references/index.html#bib-lewis2020retrieval" title="Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and others (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks">[201]</a></td><td>$O(10^7)$ 文档</td><td>10–50 ms</td><td>$O(1)$ Embedding</td><td>仅编码器</td><td>语义检索、问答</td></tr><tr><td>稀疏（BM25） <a class="cite-link" href="../../references/index.html#bib-robertson2009probabilistic" title="Robertson, Stephen and Zaragoza, Hugo (2009). The Probabilistic Relevance Framework: BM25 and Beyond">[303]</a></td><td>$O(10^8)$ 文档</td><td>1–5 ms</td><td>$O(|d|)$ 索引</td><td>否</td><td>关键词检索、法律/医疗</td></tr><tr><td>混合 RAG <a class="cite-link" href="../../references/index.html#bib-chen2022hybrid" title="Chen, Jianlv and Luo, Shitao and Zhang, Mingzheng and Liu, Zheng and Xiao, Yingxia and Han, Defu (2022). Hybrid Retrieval for Open-Domain Question Answering">[45]</a></td><td>$O(10^7)$ 文档</td><td>15–60 ms</td><td>$O(1)$ Embedding</td><td>仅编码器</td><td>通用检索</td></tr><tr><td>摘要</td><td>无上限</td><td>0 ms（在上下文内）</td><td>$O(|e|)$ 次 LLM 调用</td><td>通过微调</td><td>长对话、叙事</td></tr><tr><td>知识图谱 <a class="cite-link" href="../../references/index.html#bib-lacroix2020tensor" title="Lacroix, Timothée and Obozinski, Guillaume and Usunier, Nicolas (2020). Tensor Decompositions for Temporal Knowledge Base Completion">[187]</a></td><td>$O(10^9)$ 三元组</td><td>5–100 ms</td><td>$O(1)$ 插入</td><td>Embedding 层</td><td>结构化事实、多跳</td></tr><tr><td>键值记忆网络 <a class="cite-link" href="../../references/index.html#bib-sukhbaatar2015end" title="Sukhbaatar, Sainbayar and Szlam, Arthur and Weston, Jason and Fergus, Rob (2015). End-to-End Memory Networks">[336]</a></td><td>$O(M)$ 槽位</td><td>$O(M)$ Attention</td><td>一次 Gradient 更新</td><td>完全可训</td><td>端到端可微任务</td></tr><tr><td>MemGPT 分层 <a class="cite-link" href="../../references/index.html#bib-packer2023memgpt" title="Packer, Charles and Fang, Vivian and Patil, Shishir G. and Lin, Kevin and Wooders, Sarah and Gonzalez, Joseph E. (2023). MemGPT: Towards LLMs as Operating Systems">[271]</a></td><td>无上限</td><td>0–100 ms</td><td>混合</td><td>通过 RL</td><td>长周期 Agent、助手</td></tr><tr><td>Graph RAG <a class="cite-link" href="../../references/index.html#bib-edge2024local" title="Edge, Darren and Trinh, Ha and Cheng, Newman and others (2024). From Local to Global: A Graph RAG Approach to Query-Focused Summarization">[78]</a></td><td>$O(10^7)$ 节点</td><td>20–200 ms</td><td>$O(1)$ 插入</td><td>仅编码器</td><td>复杂推理、社区结构</td></tr></tbody></table></div>
-<h2 id="secmemory-evaluation">评估记忆系统</h2>
+<h2 id="secmemory-evaluation"><span class="sec-num">17.9</span>评估记忆系统</h2>
 <p>评估智能体记忆颇具挑战，因为记忆操作的质量只能<em>间接</em>显现——通过长时间跨度的下游任务表现。一个对所存事实有完美召回率的记忆系统，若检索出无关上下文或撑爆 LLM 的上下文窗口，仍可能整体失败。</p>
-<h3 id="evaluation-dimensions">评估维度</h3>
+<h3 id="evaluation-dimensions"><span class="sec-num">17.9.1</span>评估维度</h3>
 <p>LongMemEval <a class="cite-link" href="../../references/index.html#bib-wu2024longmemeval" title="Wu, Di and Wang, Hongwei and Yu, Wenhao and Zhang, Yuwei and Chang, Kai-Wei and Yu, Dong (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory">[373]</a> 提出长期记忆系统必须展现的五项核心能力：</p>
 <ol>
 <li><strong>信息抽取。</strong> 系统能否从对话轮次中识别并存储显著事实？通过事实召回率衡量：有多少真值事实可从记忆中恢复？</li>
@@ -395,9 +395,9 @@ $$</div>
 <li><strong>知识更新。</strong> 当事实发生变化时（用户搬到新城市、偏好改变），记忆能否反映最新状态，同时保留历史？</li>
 <li><strong>拒答（Abstention）。</strong> 当系统并无相关记忆时，它能否正确地说“我不知道”，而不是幻觉出一段看似合理却完全是捏造的回忆？</li>
 </ol>
-<h3 id="benchmarks">基准（Benchmarks）</h3>
+<h3 id="benchmarks"><span class="sec-num">17.9.2</span>基准（Benchmarks）</h3>
 <div class="table-wrap"><div class="table-caption">评估智能体记忆系统的基准。</div><table><thead><tr><th><strong>基准</strong></th><th><strong>发表会议/期刊</strong></th><th><strong>规模</strong></th><th><strong>关注点</strong></th></tr></thead><tbody><tr><td>LongMemEval <a class="cite-link" href="../../references/index.html#bib-wu2024longmemeval" title="Wu, Di and Wang, Hongwei and Yu, Wenhao and Zhang, Yuwei and Chang, Kai-Wei and Yu, Dong (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory">[373]</a></td><td>ICLR 2025</td><td>500 个问题，可扩展的历史</td><td>五项记忆能力；多会话对话</td></tr><tr><td>LOCOMO <a class="cite-link" href="../../references/index.html#bib-maharana2024locomo" title="Maharana, Adyasha and Lee, Dong-Ho and Tuber, Sergey and Ruber, Mohit and Barbieri, Francesco and Bansal, Mohit (2024). LoCoMo: Long-Context Conversation with Memory Operations">[236]</a></td><td>EMNLP 2024</td><td>多会话对话</td><td>对话之上的单跳、时序、多跳与开放域问答</td></tr><tr><td>InfiniteBench <a class="cite-link" href="../../references/index.html#bib-zhang2024infinitebench" title="Zhang, Xinrong and Chen, Yingfa and Hu, Shengding and others (2024). InfiniteBench: Extending Long Context Evaluation Beyond 100K Tokens">[414]</a></td><td>ACL 2024</td><td>100K+ Token 上下文</td><td>长上下文召回，并非专门为记忆设计，但能测试上限</td></tr></tbody></table></div>
-<h3 id="metrics">度量指标</h3>
+<h3 id="metrics"><span class="sec-num">17.9.3</span>度量指标</h3>
 <h4 class="para-heading">记忆层面的指标。</h4>
 <ul>
 <li><strong>记忆召回率（Memory Recall）</strong>：$\frac{\text{可从记忆中检索到的真值事实数}}{\text{真值事实总数}}$。衡量存储的完备程度。</li>
@@ -419,8 +419,8 @@ $$</div>
 <li><strong>存储增长率</strong>：每小时交互所存储的 Token 数。无界增长是不可持续的。</li>
 </ul>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>评估鸿沟</span></div><div class="callout-body"><p>大多数记忆论文都在短基准（10–50 个会话）上做评估。真实的生产 Agent 要运行数月、跨越数千个会话。长周期评估——记忆漂移、矛盾累积与存储膨胀在那里成为主要失败模式——仍是一个开放挑战。从业者应在基准分数之外，对运维指标进行纵向监控。</p></div></div>
-<h2 id="secmemory-implementation">实现模式</h2>
-<h3 id="vector-store-memory-with-embeddings">基于 Embedding 的向量存储记忆</h3>
+<h2 id="secmemory-implementation"><span class="sec-num">17.10</span>实现模式</h2>
+<h3 id="vector-store-memory-with-embeddings"><span class="sec-num">17.10.1</span>基于 Embedding 的向量存储记忆</h3>
 <p>最常见的记忆模式把条目存储为 Embedding 向量，并附带元数据（时间戳、重要性分数、标签）。检索把余弦相似度与时间衰减结合起来，使近期且重要的记忆优先浮现；去重与 LRU 驱逐则把存储规模约束在上限以内。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">基于 Embedding、带重要性打分与混合检索的向量存储记忆。</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import numpy as np
 from dataclasses import dataclass, field
@@ -623,7 +623,7 @@ class VectorMemoryStore:
                 (e.timestamp for e in self.entries), default=None
             ),
         }</code></pre></div>
-<h3 id="hierarchical-memory-manager">分层记忆管理器</h3>
+<h3 id="hierarchical-memory-manager"><span class="sec-num">17.10.2</span>分层记忆管理器</h3>
 <p>受 MemGPT <a class="cite-link" href="../../references/index.html#bib-packer2023memgpt" title="Packer, Charles and Fang, Vivian and Patil, Shishir G. and Lin, Kevin and Wooders, Sarah and Gonzalez, Joseph E. (2023). MemGPT: Towards LLMs as Operating Systems">[271]</a> 启发，这一模式把记忆组织为三层：<em>热（hot）</em>（在上下文内，立即可访问）、<em>温（warm）</em>（向量存储，可快速检索）和<em>冷（cold）</em>（归档，容量无上限）。条目根据访问频率与重要性自动升级或降级——类似 CPU 的缓存层级。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">实现热/温/冷三层、并支持自动升降级的分层记忆管理器。</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from enum import Enum
 from collections import OrderedDict
@@ -814,7 +814,7 @@ class HierarchicalMemoryManager:
         for entry in list(self.hot.values())[-10:]:  # 最后 10 条
             lines.append(f&quot;  - {entry.content}&quot;)
         return &quot;\n&quot;.join(lines)</code></pre></div>
-<h3 id="memory-augmented-agent-loop">记忆增强的 Agent 循环</h3>
+<h3 id="memory-augmented-agent-loop"><span class="sec-num">17.10.3</span>记忆增强的 Agent 循环</h3>
 <p>这一模式由 MemGPT <a class="cite-link" href="../../references/index.html#bib-packer2023memgpt" title="Packer, Charles and Fang, Vivian and Patil, Shishir G. and Lin, Kevin and Wooders, Sarah and Gonzalez, Joseph E. (2023). MemGPT: Towards LLMs as Operating Systems">[271]</a> 提出，并在 CoALA 框架 <a class="cite-link" href="../../references/index.html#bib-sumers2023coala" title="Sumers, Theodore R. and Yao, Shunyu and Narasimhan, Karthik and Griffiths, Thomas L. (2024). Cognitive Architectures for Language Agents">[337]</a> 中得到形式化。它通过一个<em>读—行动—反思—写入</em>的循环把记忆系统接入 Agent 的推理流程：响应之前，Agent 检索相关记忆；响应之后，Agent 决定要存什么。LLM 输出中的特殊 Token 会触发记忆操作，从而把对自身持久化的控制权交给模型本身。</p>
 <div class="code-block"><div class="code-header"><span class="code-caption">完整的记忆增强 Agent 循环，含读—行动—反思—写入四个阶段。</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import re
 from typing import Any
@@ -1051,17 +1051,17 @@ and to personalize your responses.&quot;&quot;&quot;
 <li><strong>写入（Write）：</strong> 选择性地把重要的新信息提交到持久化存储中。</li>
 </ol>
 <p>这一循环呼应了军事战略中的 <em>observe-orient-decide-act</em>（OODA）循环，以及认知心理学中的 <em>encode-store-retrieve</em>（编码—存储—检索）模型。关键洞见在于：记忆并非被动的存储库，而是认知过程的<em>主动参与者</em>。</p></div></div>
-<h2 id="secmemory-recent">智能体记忆的最新进展</h2>
+<h2 id="secmemory-recent"><span class="sec-num">17.11</span>智能体记忆的最新进展</h2>
 <p>上文描述的记忆系统奠定了基础模式。近期若干工作进一步推进了边界：</p>
-<h3 id="coala-cognitive-architectures-for-language-agents">CoALA：面向语言 Agent 的认知架构</h3>
+<h3 id="coala-cognitive-architectures-for-language-agents"><span class="sec-num">17.11.1</span>CoALA：面向语言 Agent 的认知架构</h3>
 <p>Sumers 等人 <a class="cite-link" href="../../references/index.html#bib-sumers2023coala" title="Sumers, Theodore R. and Yao, Shunyu and Narasimhan, Karthik and Griffiths, Thomas L. (2024). Cognitive Architectures for Language Agents">[337]</a> 提出了 <em>面向语言 Agent 的认知架构</em>（Cognitive Architectures for Language Agents, CoALA），这是一个借用认知科学与符号 AI 原则、用于组织日益庞杂的 LLM Agent 生态的统一框架。CoALA 将一个语言 Agent 拆解为：</p>
 <ul>
-<li><strong>模块化记忆</strong>：工作记忆（上下文窗口）、情景记忆（过往经验）、语义记忆（世界知识）以及程序记忆（动作 schema）——与 <a class="xref-link" href="../../part-5/ch17/index.html#secmemory-taxonomy">记忆类型分类</a> 节的分类体系相对应。</li>
+<li><strong>模块化记忆</strong>：工作记忆（上下文窗口）、情景记忆（过往经验）、语义记忆（世界知识）以及程序记忆（动作 schema）——与 <a class="xref-link" href="../../part-5/ch17/index.html#secmemory-taxonomy">17.2 记忆类型分类</a> 节的分类体系相对应。</li>
 <li><strong>结构化的动作空间</strong>：内部动作（推理、检索、记忆写入）与外部动作（工具调用 Tool Calling、与环境交互）。</li>
 <li><strong>决策循环</strong>：一个广义的“感知—规划—行动”循环，其中带有显式的检索与写入步骤。</li>
 </ul>
 <p>CoALA 的贡献与其说是一个新系统，不如说是一种<em>设计语言</em>：它提供了一种系统化的方式来分析已有 Agent 并识别缺失能力，对从业者而言是一个有用的参考架构。</p>
-<h3 id="mem0-production-scale-memory-layer">Mem0：生产级记忆层</h3>
+<h3 id="mem0-production-scale-memory-layer"><span class="sec-num">17.11.2</span>Mem0：生产级记忆层</h3>
 <p>Mem0 <a class="cite-link" href="../../references/index.html#bib-chhikara2025mem0" title="Chhikara, Prateek and Khant, Dev and Aryan, Saket and Singh, Taranjeet and Yadav, Deshraj (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory">[52]</a> 致力于弥合研究型记忆系统与生产部署之间的鸿沟。核心思路：</p>
 <ul>
 <li><strong>自动抽取</strong>：Mem0 并不依赖 LLM 显式发出记忆写入命令，而是自动从对话轮次中抽取显著事实，并将其巩固到持久化存储中。</li>
@@ -1069,7 +1069,7 @@ and to personalize your responses.&quot;&quot;&quot;
 <li><strong>记忆压缩</strong>：冗余或被取代的事实会自动合并，使记忆存储保持紧凑与最新。</li>
 </ul>
 <p>在 LOCOMO 基准上，Mem0 相对 OpenAI 的基线记忆取得了 26% 的相对提升，与全上下文方案相比，p95 延迟降低 91%，Token 成本降低 $&gt;$90%。</p>
-<h3 id="sleep-time-compute-offline-memory-processing">睡眠时计算（Sleep-Time Compute）：离线记忆处理</h3>
+<h3 id="sleep-time-compute-offline-memory-processing"><span class="sec-num">17.11.3</span>睡眠时计算（Sleep-Time Compute）：离线记忆处理</h3>
 <p>Lin 等人 <a class="cite-link" href="../../references/index.html#bib-lin2025sleeptime" title="Lin, Kevin and Snell, Charlie and Wang, Yu and others (2025). Sleep-Time Compute: Beyond Inference Scaling at Test-Time">[211]</a> 提出了 <em>sleep-time compute</em>（睡眠时计算）范式，让 Agent 在用户交互的<em>间隔之间</em>处理并巩固记忆，而不是只在查询时才计算。其类比是生物的睡眠——大脑在睡眠中巩固记忆并预先建立有用的联想。</p>
 <h4 class="para-heading">工作机制。</h4>
 <p>在空闲时段（“睡眠”）中，Agent 会：</p>
@@ -1081,7 +1081,7 @@ and to personalize your responses.&quot;&quot;&quot;
 <h4 class="para-heading">效果。</h4>
 <p>在推理类基准上，sleep-time compute 把达成等价准确率所需的测试时计算降低约 $5\times$。如果在同一上下文的多个相关查询上进行摊销，平均每次查询的成本下降 $2.5\times$。当用户查询是<em>可预测</em>的——即上下文强约束了可能被问到的问题时——该方法最为有效。</p>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>把记忆巩固视作离线 RL</span></div><div class="callout-body"><p>Sleep-time compute 可以看作<em>离线 Policy 改进</em>：在空闲时间，Agent 利用已经收集到的数据（过往交互）改进其记忆表示（Policy），无需与环境进行新的交互。这与离线 RL 方法（见第 <a class="xref-link" href="../../part-2/ch08/index.html">第 8 章</a> 章）相通——后者从一个静态的轨迹数据集学习。</p></div></div>
-<h3 id="a-mem-zettelkasten-inspired-agentic-memory">A-MEM：受 Zettelkasten 启发的智能体记忆</h3>
+<h3 id="a-mem-zettelkasten-inspired-agentic-memory"><span class="sec-num">17.11.4</span>A-MEM：受 Zettelkasten 启发的智能体记忆</h3>
 <p>A-MEM <a class="cite-link" href="../../references/index.html#bib-xu2025amem" title="Xu, Wujiang and Liang, Zujie and Mei, Kai and Gao, Hang and Tan, Juntao and Zhang, Yongfeng (2025). A-Mem: Agentic Memory for LLM Agents">[387]</a> 引入了一种借鉴 <em>Zettelkasten</em> 方法的记忆系统——该方法是一种基于密集互联原子笔记的笔记系统——为 LLM Agent 实现动态、自组织的记忆。</p>
 <h4 class="para-heading">关键设计原则。</h4>
 <ul>
@@ -1092,7 +1092,7 @@ and to personalize your responses.&quot;&quot;&quot;
 </ul>
 <h4 class="para-heading">效果。</h4>
 <p>在六个基础模型、多种多会话推理任务上，A-MEM 稳定优于扁平向量存储、基于摘要的记忆与图数据库方案，说明记忆<em>如何</em>组织与<em>存什么</em>同等重要。</p>
-<h2 id="secproactive-memory">主动记忆架构</h2>
+<h2 id="secproactive-memory"><span class="sec-num">17.12</span>主动记忆架构</h2>
 <p>长时程智能体任务中的一个根本性挑战是<strong>行为状态衰减（behavioral state decay）</strong>：在数十次工具调用之后，执行 Agent 会丢失对原始目标、约束与已积累上下文的追踪。标准记忆系统是反应式地解决这一问题——Agent 在需要信息时才查询记忆。<strong>主动记忆架构</strong> <a class="cite-link" href="../../references/index.html#bib-meta2026remember" title="Meta AI (2026). Remember When It Matters: Proactive Memory for Long-Horizon Agents">[441]</a>（Meta AI，2026 年 7 月，《Remember When It Matters》）采取了不同的方法：一个专门的记忆 Agent <em>监控</em>执行者，并在执行者<em>漂移之前</em>注入约束。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>主动记忆 Agent 架构</span></div><div class="callout-body"><p>系统由两个解耦的 Agent 组成：</p>
 <ol>
@@ -1119,7 +1119,7 @@ and to personalize your responses.&quot;&quot;&quot;
 <li>40% 的成本增加反映了<strong>马尔可夫状态表示</strong>（昂贵但充分）与<strong>截断上下文</strong>（廉价但有损）之间的根本权衡。</li>
 </ul>
 <p>这一架构为 RL 训练指明了一个有前景的方向：联合优化执行者策略与记忆 Agent 的注入策略，让记忆 Agent 学习在<em>何时</em>注入<em>什么</em>以最大化任务成功。</p></div></div>
-<h2 id="secmemory-summary">小结</h2>
+<h2 id="secmemory-summary"><span class="sec-num">17.13</span>小结</h2>
 <p>智能体记忆系统是有能力的 AI Agent 的基础组件，用以应对有限上下文窗口这一根本限制。我们已综述：</p>
 <ul>
 <li>一个<strong>四分类法</strong>（工作记忆、情景记忆、语义记忆、程序记忆），对应认知科学，并反映了截然不同的工程需求。</li>
@@ -1144,51 +1144,51 @@ and to personalize your responses.&quot;&quot;&quot;
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#secmemory-motivation" class="toc-item toc-h2" data-target="secmemory-motivation">动机：为什么 Agent 需要记忆</a>
-<a href="#secmemory-taxonomy" class="toc-item toc-h2" data-target="secmemory-taxonomy">记忆类型分类</a>
-<a href="#working-memory-short-term" class="toc-item toc-h3" data-target="working-memory-short-term">工作记忆（短期）</a>
-<a href="#episodic-memory-experience-based" class="toc-item toc-h3" data-target="episodic-memory-experience-based">情景记忆（基于经验）</a>
-<a href="#semantic-memory-world-knowledge" class="toc-item toc-h3" data-target="semantic-memory-world-knowledge">语义记忆（世界知识）</a>
-<a href="#procedural-memory-skills" class="toc-item toc-h3" data-target="procedural-memory-skills">程序记忆（技能）</a>
-<a href="#secmemory-architectures" class="toc-item toc-h2" data-target="secmemory-architectures">记忆架构</a>
-<a href="#secrag-memory" class="toc-item toc-h3" data-target="secrag-memory">基于 RAG 的记忆</a>
-<a href="#summarization-based-memory" class="toc-item toc-h3" data-target="summarization-based-memory">基于摘要的记忆</a>
-<a href="#graph-based-memory" class="toc-item toc-h3" data-target="graph-based-memory">基于图的记忆</a>
-<a href="#key-value-memory-networks" class="toc-item toc-h3" data-target="key-value-memory-networks">键值记忆网络（Key-Value Memory Networks）</a>
-<a href="#secmemgpt" class="toc-item toc-h3" data-target="secmemgpt">MemGPT 与虚拟上下文管理</a>
-<a href="#secmemory-operations" class="toc-item toc-h2" data-target="secmemory-operations">记忆操作</a>
-<a href="#write-committing-to-memory" class="toc-item toc-h3" data-target="write-committing-to-memory">写入：把信息提交到记忆</a>
-<a href="#read-retrieve" class="toc-item toc-h3" data-target="read-retrieve">读取 / 检索</a>
-<a href="#update-conflict-resolution-and-consolidation" class="toc-item toc-h3" data-target="update-conflict-resolution-and-consolidation">更新：冲突解决与巩固</a>
-<a href="#reflect-meta-cognitive-operations" class="toc-item toc-h3" data-target="reflect-meta-cognitive-operations">反思：元认知操作</a>
-<a href="#secmemory-multiturn" class="toc-item toc-h2" data-target="secmemory-multiturn">多轮对话中的记忆</a>
-<a href="#user-modeling-and-preference-tracking" class="toc-item toc-h3" data-target="user-modeling-and-preference-tracking">用户建模与偏好追踪</a>
-<a href="#session-continuity" class="toc-item toc-h3" data-target="session-continuity">会话连续性</a>
-<a href="#personalization-through-memory" class="toc-item toc-h3" data-target="personalization-through-memory">通过记忆实现个性化</a>
-<a href="#secmemory-multiagent" class="toc-item toc-h2" data-target="secmemory-multiagent">多智能体系统中的记忆</a>
-<a href="#shared-memory-pools" class="toc-item toc-h3" data-target="shared-memory-pools">共享记忆池</a>
-<a href="#blackboard-architecture" class="toc-item toc-h3" data-target="blackboard-architecture">Blackboard 架构</a>
-<a href="#consensus-and-conflict-in-shared-knowledge" class="toc-item toc-h3" data-target="consensus-and-conflict-in-shared-knowledge">共享知识中的共识与冲突</a>
-<a href="#secrl-memory" class="toc-item toc-h2" data-target="secrl-memory">用强化学习训练记忆系统</a>
-<a href="#reward-signals-for-memory-operations" class="toc-item toc-h3" data-target="reward-signals-for-memory-operations">记忆操作的奖励信号</a>
-<a href="#learning-what-to-remember" class="toc-item toc-h3" data-target="learning-what-to-remember">学习“记什么”</a>
-<a href="#memory-augmented-policy-optimization" class="toc-item toc-h3" data-target="memory-augmented-policy-optimization">记忆增强的 Policy 优化</a>
-<a href="#secmemory-comparison" class="toc-item toc-h2" data-target="secmemory-comparison">记忆方案的对比</a>
-<a href="#secmemory-evaluation" class="toc-item toc-h2" data-target="secmemory-evaluation">评估记忆系统</a>
-<a href="#evaluation-dimensions" class="toc-item toc-h3" data-target="evaluation-dimensions">评估维度</a>
-<a href="#benchmarks" class="toc-item toc-h3" data-target="benchmarks">基准（Benchmarks）</a>
-<a href="#metrics" class="toc-item toc-h3" data-target="metrics">度量指标</a>
-<a href="#secmemory-implementation" class="toc-item toc-h2" data-target="secmemory-implementation">实现模式</a>
-<a href="#vector-store-memory-with-embeddings" class="toc-item toc-h3" data-target="vector-store-memory-with-embeddings">基于 Embedding 的向量存储记忆</a>
-<a href="#hierarchical-memory-manager" class="toc-item toc-h3" data-target="hierarchical-memory-manager">分层记忆管理器</a>
-<a href="#memory-augmented-agent-loop" class="toc-item toc-h3" data-target="memory-augmented-agent-loop">记忆增强的 Agent 循环</a>
-<a href="#secmemory-recent" class="toc-item toc-h2" data-target="secmemory-recent">智能体记忆的最新进展</a>
-<a href="#coala-cognitive-architectures-for-language-agents" class="toc-item toc-h3" data-target="coala-cognitive-architectures-for-language-agents">CoALA：面向语言 Agent 的认知架构</a>
-<a href="#mem0-production-scale-memory-layer" class="toc-item toc-h3" data-target="mem0-production-scale-memory-layer">Mem0：生产级记忆层</a>
-<a href="#sleep-time-compute-offline-memory-processing" class="toc-item toc-h3" data-target="sleep-time-compute-offline-memory-processing">睡眠时计算（Sleep-Time Compute）：离线记忆处理</a>
-<a href="#a-mem-zettelkasten-inspired-agentic-memory" class="toc-item toc-h3" data-target="a-mem-zettelkasten-inspired-agentic-memory">A-MEM：受 Zettelkasten 启发的智能体记忆</a>
-<a href="#secproactive-memory" class="toc-item toc-h2" data-target="secproactive-memory">主动记忆架构</a>
-<a href="#secmemory-summary" class="toc-item toc-h2" data-target="secmemory-summary">小结</a></div>
+  <div id="toc-list"><a href="#secmemory-motivation" class="toc-item toc-h2" data-target="secmemory-motivation">17.1 动机：为什么 Agent 需要记忆</a>
+<a href="#secmemory-taxonomy" class="toc-item toc-h2" data-target="secmemory-taxonomy">17.2 记忆类型分类</a>
+<a href="#working-memory-short-term" class="toc-item toc-h3" data-target="working-memory-short-term">17.2.1 工作记忆（短期）</a>
+<a href="#episodic-memory-experience-based" class="toc-item toc-h3" data-target="episodic-memory-experience-based">17.2.2 情景记忆（基于经验）</a>
+<a href="#semantic-memory-world-knowledge" class="toc-item toc-h3" data-target="semantic-memory-world-knowledge">17.2.3 语义记忆（世界知识）</a>
+<a href="#procedural-memory-skills" class="toc-item toc-h3" data-target="procedural-memory-skills">17.2.4 程序记忆（技能）</a>
+<a href="#secmemory-architectures" class="toc-item toc-h2" data-target="secmemory-architectures">17.3 记忆架构</a>
+<a href="#secrag-memory" class="toc-item toc-h3" data-target="secrag-memory">17.3.1 基于 RAG 的记忆</a>
+<a href="#summarization-based-memory" class="toc-item toc-h3" data-target="summarization-based-memory">17.3.2 基于摘要的记忆</a>
+<a href="#graph-based-memory" class="toc-item toc-h3" data-target="graph-based-memory">17.3.3 基于图的记忆</a>
+<a href="#key-value-memory-networks" class="toc-item toc-h3" data-target="key-value-memory-networks">17.3.4 键值记忆网络（Key-Value Memory Networks）</a>
+<a href="#secmemgpt" class="toc-item toc-h3" data-target="secmemgpt">17.3.5 MemGPT 与虚拟上下文管理</a>
+<a href="#secmemory-operations" class="toc-item toc-h2" data-target="secmemory-operations">17.4 记忆操作</a>
+<a href="#write-committing-to-memory" class="toc-item toc-h3" data-target="write-committing-to-memory">17.4.1 写入：把信息提交到记忆</a>
+<a href="#read-retrieve" class="toc-item toc-h3" data-target="read-retrieve">17.4.2 读取 / 检索</a>
+<a href="#update-conflict-resolution-and-consolidation" class="toc-item toc-h3" data-target="update-conflict-resolution-and-consolidation">17.4.3 更新：冲突解决与巩固</a>
+<a href="#reflect-meta-cognitive-operations" class="toc-item toc-h3" data-target="reflect-meta-cognitive-operations">17.4.4 反思：元认知操作</a>
+<a href="#secmemory-multiturn" class="toc-item toc-h2" data-target="secmemory-multiturn">17.5 多轮对话中的记忆</a>
+<a href="#user-modeling-and-preference-tracking" class="toc-item toc-h3" data-target="user-modeling-and-preference-tracking">17.5.1 用户建模与偏好追踪</a>
+<a href="#session-continuity" class="toc-item toc-h3" data-target="session-continuity">17.5.2 会话连续性</a>
+<a href="#personalization-through-memory" class="toc-item toc-h3" data-target="personalization-through-memory">17.5.3 通过记忆实现个性化</a>
+<a href="#secmemory-multiagent" class="toc-item toc-h2" data-target="secmemory-multiagent">17.6 多智能体系统中的记忆</a>
+<a href="#shared-memory-pools" class="toc-item toc-h3" data-target="shared-memory-pools">17.6.1 共享记忆池</a>
+<a href="#blackboard-architecture" class="toc-item toc-h3" data-target="blackboard-architecture">17.6.2 Blackboard 架构</a>
+<a href="#consensus-and-conflict-in-shared-knowledge" class="toc-item toc-h3" data-target="consensus-and-conflict-in-shared-knowledge">17.6.3 共享知识中的共识与冲突</a>
+<a href="#secrl-memory" class="toc-item toc-h2" data-target="secrl-memory">17.7 用强化学习训练记忆系统</a>
+<a href="#reward-signals-for-memory-operations" class="toc-item toc-h3" data-target="reward-signals-for-memory-operations">17.7.1 记忆操作的奖励信号</a>
+<a href="#learning-what-to-remember" class="toc-item toc-h3" data-target="learning-what-to-remember">17.7.2 学习“记什么”</a>
+<a href="#memory-augmented-policy-optimization" class="toc-item toc-h3" data-target="memory-augmented-policy-optimization">17.7.3 记忆增强的 Policy 优化</a>
+<a href="#secmemory-comparison" class="toc-item toc-h2" data-target="secmemory-comparison">17.8 记忆方案的对比</a>
+<a href="#secmemory-evaluation" class="toc-item toc-h2" data-target="secmemory-evaluation">17.9 评估记忆系统</a>
+<a href="#evaluation-dimensions" class="toc-item toc-h3" data-target="evaluation-dimensions">17.9.1 评估维度</a>
+<a href="#benchmarks" class="toc-item toc-h3" data-target="benchmarks">17.9.2 基准（Benchmarks）</a>
+<a href="#metrics" class="toc-item toc-h3" data-target="metrics">17.9.3 度量指标</a>
+<a href="#secmemory-implementation" class="toc-item toc-h2" data-target="secmemory-implementation">17.10 实现模式</a>
+<a href="#vector-store-memory-with-embeddings" class="toc-item toc-h3" data-target="vector-store-memory-with-embeddings">17.10.1 基于 Embedding 的向量存储记忆</a>
+<a href="#hierarchical-memory-manager" class="toc-item toc-h3" data-target="hierarchical-memory-manager">17.10.2 分层记忆管理器</a>
+<a href="#memory-augmented-agent-loop" class="toc-item toc-h3" data-target="memory-augmented-agent-loop">17.10.3 记忆增强的 Agent 循环</a>
+<a href="#secmemory-recent" class="toc-item toc-h2" data-target="secmemory-recent">17.11 智能体记忆的最新进展</a>
+<a href="#coala-cognitive-architectures-for-language-agents" class="toc-item toc-h3" data-target="coala-cognitive-architectures-for-language-agents">17.11.1 CoALA：面向语言 Agent 的认知架构</a>
+<a href="#mem0-production-scale-memory-layer" class="toc-item toc-h3" data-target="mem0-production-scale-memory-layer">17.11.2 Mem0：生产级记忆层</a>
+<a href="#sleep-time-compute-offline-memory-processing" class="toc-item toc-h3" data-target="sleep-time-compute-offline-memory-processing">17.11.3 睡眠时计算（Sleep-Time Compute）：离线记忆处理</a>
+<a href="#a-mem-zettelkasten-inspired-agentic-memory" class="toc-item toc-h3" data-target="a-mem-zettelkasten-inspired-agentic-memory">17.11.4 A-MEM：受 Zettelkasten 启发的智能体记忆</a>
+<a href="#secproactive-memory" class="toc-item toc-h2" data-target="secproactive-memory">17.12 主动记忆架构</a>
+<a href="#secmemory-summary" class="toc-item toc-h2" data-target="secmemory-summary">17.13 小结</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

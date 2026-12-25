@@ -97,11 +97,11 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 1 · 第 03 章</p>
       <h1>第 3 章 · 强化学习导论</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 36 分钟阅读</span><span class="doc-meta-pill">22 个小节</span><span class="doc-meta-pill">1 段代码</span><span class="doc-meta-pill">4 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 37 分钟阅读</span><span class="doc-meta-pill">22 个小节</span><span class="doc-meta-pill">1 段代码</span><span class="doc-meta-pill">4 张图示</span></div>
       
       <p>强化学习（Reinforcement Learning，RL）是一种范式，其中<strong>智能体（agent）</strong>通过与<strong>环境（environment）</strong>交互、接收<strong>奖励（rewards）</strong>作为反馈，并优化其<strong>策略（policy）</strong>以最大化长期累积奖励来学习做出序贯决策 <a class="cite-link" href="../../references/index.html#bib-sutton2018reinforcement" title="Sutton, Richard S. and Barto, Andrew G. (2018). Reinforcement Learning: An Introduction">[340]</a>。与监督学习（需要带标签的输入-输出对）不同，RL 通过<em>试错（trial and error）</em>来发现最优行为。</p>
 <figure class="doc-figure"><img src="../../assets/figures/fig_020_fig20.png" alt="强化学习概览：智能体与环境交互，接收奖励作为反馈，并通过试错更新其策略。与从带标签数据对学习的监督学习不同，RL 通过经验最大化奖励来学习应当做什么。"><figcaption>强化学习概览：智能体与环境交互，接收奖励作为反馈，并通过试错更新其策略。与从带标签数据对学习的监督学习不同，RL 通过经验最大化奖励来学习应当做什么。</figcaption></figure>
-<h2 id="the-markov-decision-process-mdp">马尔可夫决策过程（Markov Decision Process，MDP）</h2>
+<h2 id="the-markov-decision-process-mdp"><span class="sec-num">3.1</span>马尔可夫决策过程（Markov Decision Process，MDP）</h2>
 <p>MDP 是一个五元组 $(S, A, P, R, \gamma)$：</p>
 <ul>
 <li>$S$：状态空间——环境所有可能的配置</li>
@@ -123,7 +123,7 @@ $$</div>
 <li>智能体接收奖励 $r_t = R(s_t, a_t, s_{t+1})$</li>
 <li>重复直到终止状态或时间步上限 $T$</li>
 </ol></div></div>
-<h2 id="core-concepts-and-definitions">核心概念与定义</h2>
+<h2 id="core-concepts-and-definitions"><span class="sec-num">3.2</span>核心概念与定义</h2>
 <p><strong>策略（Policy）</strong> $\pi(a|s)$：从状态到动作概率的映射。确定性策略：$a = \pi(s)$；随机性策略：$a \sim \pi(\cdot|s)$。</p>
 <p><strong>回报（Return）</strong>（累积折扣奖励）：</p>
 <div class="math-block">$$
@@ -156,7 +156,7 @@ $$</div>
 Q^*(s,a) = \sum_{s&#x27;} P(s&#x27;|s,a)\left[R(s,a,s&#x27;) + \gamma \max_{a&#x27;} Q^*(s&#x27;, a&#x27;)\right]
 $$</div>
 <p>一旦得到 $Q^*$，最优策略就直接是：$\pi^*(s) = \arg\max_a Q^*(s,a)$。</p></div></div>
-<h2 id="taxonomy-of-rl-methods">强化学习方法的分类</h2>
+<h2 id="taxonomy-of-rl-methods"><span class="sec-num">3.3</span>强化学习方法的分类</h2>
 <p>强化学习算法可以从多个维度进行分类。理解这一分类体系有助于针对特定问题选择合适的方法。</p>
 <figure class="doc-figure"><img src="../../assets/figures/fig_021_fig21.png" alt="fig_021_fig21.png"></figure>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>关键分类区分</span></div><div class="callout-body"><p><strong>无模型（Model-Free） vs 基于模型（Model-Based）</strong>：</p>
@@ -175,9 +175,9 @@ $$</div>
 <li><strong>On-Policy</strong>：从<em>当前</em>策略生成的数据中学习。每次更新后必须重新生成数据。例如：REINFORCE、PPO、A2C。更稳定但样本效率较低。</li>
 <li><strong>Off-Policy</strong>：从<em>任意</em>策略生成的数据中学习（包括旧版本或其他智能体）。可以复用过往经验。例如：Q-Learning、DQN、SAC。样本效率高但更难稳定。</li>
 </ul></div></div>
-<h2 id="temporal-difference-td-learning">时序差分（Temporal Difference，TD）学习</h2>
+<h2 id="temporal-difference-td-learning"><span class="sec-num">3.4</span>时序差分（Temporal Difference，TD）学习</h2>
 <p>TD 学习 <a class="cite-link" href="../../references/index.html#bib-sutton1988learning" title="Sutton, Richard S (1988). Learning to Predict by the Methods of Temporal Differences">[339]</a>采用自举（bootstrap）思想——它使用其他价值估计来更新价值估计，无需等待完整 episode 结束。</p>
-<h3 id="understanding-td-error-surprise-as-a-learning-signal">理解 TD 误差：以「惊讶」作为学习信号</h3>
+<h3 id="understanding-td-error-surprise-as-a-learning-signal"><span class="sec-num">3.4.1</span>理解 TD 误差：以「惊讶」作为学习信号</h3>
 <p><strong>TD 误差（TD Error）</strong>衡量智能体对未来奖励的<strong>当前估计</strong>与采取一步后<strong>新估计</strong>之间的差异。简单来说，就是智能体<em>原本以为</em>会发生的事，与<em>实际</em>发生的事加上对未来的新预期之间的差。它代表了智能体的「惊讶」。</p>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>直觉：开车类比</span></div><div class="callout-body"><p>设想你正在开车回家，预计需要 30 分钟。</p>
 <ul>
@@ -187,7 +187,7 @@ $$</div>
 </ul>
 <p><strong>正的 TD 误差</strong>意味着结果好于预期 $\rightarrow$ 提升该状态的价值。&lt;br&gt;</p>
 <p><strong>负的 TD 误差</strong>意味着结果差于预期 $\rightarrow$ 降低该状态的价值。</p></div></div>
-<h3 id="the-td-error-formula">TD 误差公式</h3>
+<h3 id="the-td-error-formula"><span class="sec-num">3.4.2</span>TD 误差公式</h3>
 <div class="math-block">$$
 \boxed{\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)}
 $$</div>
@@ -200,7 +200,7 @@ $$</div>
 <div class="math-block">$$
 \text{TD Error} = \text{TD Target} - \text{Old Estimate}
 $$</div>
-<h3 id="how-the-agent-uses-td-error">智能体如何使用 TD 误差</h3>
+<h3 id="how-the-agent-uses-td-error"><span class="sec-num">3.4.3</span>智能体如何使用 TD 误差</h3>
 <p>智能体调整其价值函数以将 TD 误差驱向零：</p>
 <div class="math-block">$$
 \boxed{V(S_t) \leftarrow V(S_t) + \alpha \cdot \delta_t}
@@ -218,7 +218,7 @@ $$</div>
 <div class="math-block">$$
 G_t^{(n)} = r_t + \gamma r_{t+1} + \cdots + \gamma^{n-1} r_{t+n-1} + \gamma^n V(s_{t+n})
 $$</div>
-<h2 id="q-learning">Q-Learning</h2>
+<h2 id="q-learning"><span class="sec-num">3.5</span>Q-Learning</h2>
 <p>Q-Learning <a class="cite-link" href="../../references/index.html#bib-watkins1989learning" title="Watkins, Christopher J. C. H (1989). Learning from Delayed Rewards">[362]</a>是基础性的<strong>异策略、基于价值</strong>的算法。它直接学习最优 $Q^*$，与所遵循的策略无关。</p>
 <p><strong>更新规则</strong>：</p>
 <div class="math-block">$$
@@ -252,7 +252,7 @@ $$</div>
 <li><strong>更新</strong>：对 $(y - Q_\theta(s,a))^2$ 进行梯度下降。将梯度裁剪到 $[-1, 1]$（Huber 损失变体）。</li>
 <li><strong>同步目标网络</strong>：每 $C$ 步执行 $\bar{\theta} \leftarrow \theta$。</li>
 </ol>
-<h3 id="understanding-replay-buffers">理解重放缓冲区</h3>
+<h3 id="understanding-replay-buffers"><span class="sec-num">3.5.1</span>理解重放缓冲区</h3>
 <p><strong>重放缓冲区（Replay Buffer）</strong> <a class="cite-link" href="../../references/index.html#bib-lin1992self" title="Lin, Long-Ji (1992). Self-Improving Reactive Agents Based on Reinforcement Learning, Planning and Teaching">[212]</a>（经验回放）是一种数据存储机制，保存过往经验以便智能体后续再学习。智能体不会在执行动作后立刻丢弃数据，而是将转移存入记忆库，并随机采样 mini-batch 用于训练。</p>
 <p><strong>存储内容</strong>：每条转移是一个元组：</p>
 <div class="math-block">$$
@@ -282,7 +282,7 @@ class ReplayBuffer:
         return len(self.buffer)</code></pre></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>优先级经验回放（Prioritized Experience Replay，PER）</span></div><div class="callout-body"><p>在标准缓冲区中，所有经验的采样概率相等。但有些经验信息量大得多。<strong>PER</strong> <a class="cite-link" href="../../references/index.html#bib-schaul2016prioritized" title="Schaul, Tom and Quan, John and Antonoglou, Ioannis and Silver, David (2016). Prioritized Experience Replay">[308]</a>按 <strong>TD 误差幅度</strong>对采样概率进行加权——如果某条转移引发了巨大「惊讶」（$|\delta_t|$ 高），智能体就更频繁地采样它，从而更快修正模型。在 Atari 基准上可将学习速度加快 2–3 倍。</p></div></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>为什么 Q-Learning 对 LLM 不适用</span></div><div class="callout-body"><p>语言生成中的动作空间是整个词表（$|A| = 32\text{K}$–$128\text{K}$），状态空间是所有可能的 token 序列（无限）。在每个 token 位置对 128K 个动作计算 $\max_a Q(s,a)$ 是不可行的。这就是 LLM RL 使用<strong>基于策略</strong>方法（PPO、GRPO）的原因。</p></div></div>
-<h2 id="policy-gradient-methods-reinforce">策略梯度方法——REINFORCE</h2>
+<h2 id="policy-gradient-methods-reinforce"><span class="sec-num">3.6</span>策略梯度方法——REINFORCE</h2>
 <p>与其学习价值函数再推导策略，不如直接优化策略参数 $\theta$ 以最大化期望回报 <a class="cite-link" href="../../references/index.html#bib-williams1992simple" title="Williams, Ronald J (1992). Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning">[368]</a>。</p>
 <p><strong>目标</strong>：$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)] = \mathbb{E}_{\pi_\theta}\left[\sum_{t=0}^T r_t\right]$</p>
 <p><strong>策略梯度定理（Policy Gradient Theorem）</strong>：</p>
@@ -335,7 +335,7 @@ $$</div>
 <li><strong>缺乏步长控制</strong>：策略更新步可能灾难性地过大。</li>
 </ul>
 <p>这些局限催生了如下演进路径：REINFORCE $\to$ Actor-Critic $\to$ TRPO $\to$ <strong>PPO</strong>。</p></div></div>
-<h2 id="actor-critic-methods">Actor-Critic 方法</h2>
+<h2 id="actor-critic-methods"><span class="sec-num">3.7</span>Actor-Critic 方法</h2>
 <p>将策略梯度（actor）与学习得到的价值函数（critic）结合，以在保持策略优化灵活性的同时降低方差。</p>
 <p><strong>结构</strong>：</p>
 <ul>
@@ -357,7 +357,7 @@ $$</div>
 <li><strong>PPO</strong> <a class="cite-link" href="../../references/index.html#bib-schulman2017proximal" title="Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg (2017). Proximal Policy Optimization Algorithms">[313]</a>：通过裁剪策略比率，仅用一阶优化就达到与 TRPO 类似的稳定性。是 LLM RL 训练的标准方法。</li>
 <li><strong>GRPO</strong>：完全去掉 critic，使用组内统计量作为基线。更简单，对可验证奖励有效。</li>
 </ol></div></div>
-<h2 id="generalized-advantage-estimation-gae">广义优势估计（Generalized Advantage Estimation，GAE）</h2>
+<h2 id="generalized-advantage-estimation-gae"><span class="sec-num">3.8</span>广义优势估计（Generalized Advantage Estimation，GAE）</h2>
 <p><strong>动机</strong>：Actor-Critic 框架需要对优势 $A(s,a) = Q(s,a) - V(s)$ 进行良好估计——这个动作比平均水平好多少？但这里存在根本性的张力：</p>
 <ul>
 <li><strong>1 步 TD 优势</strong>（$r_t + \gamma V(s_{t+1}) - V(s_t)$）：方差低（仅含一步随机性），但<strong>有偏</strong>——若价值函数 $V$ 不准确，优势估计就会系统性偏离。</li>
@@ -375,13 +375,13 @@ $$</div>
 <li>$\lambda = 0.95$（标准取值）：黄金平衡点。主要信任 $V$，但在远期效应上用实际回报修正。之所以可行，是因为价值头在初始训练后会变得准确。</li>
 </ul>
 <p>针对 LLM 的常用取值：$\gamma = 1.0$（无时间折扣——单轮对话中所有 token 权重相等），$\lambda = 0.95$。</p></div></div>
-<h3 id="intuitive-mapping-of-bias-and-variance-in-gae">GAE 中偏差与方差的直观映射</h3>
+<h3 id="intuitive-mapping-of-bias-and-variance-in-gae"><span class="sec-num">3.8.1</span>GAE 中偏差与方差的直观映射</h3>
 <p>在监督学习中，偏差与方差源于模型的结构性假设。而在通过 GAE 进行的强化学习中，它们源于<strong>你信任有缺陷的模型有多深 vs 你信任混乱的环境有多深</strong>：</p>
 <ul>
 <li><strong>偏差（系统性偏离）</strong>：当估计器依赖于价值网络 $V_\theta$ 的结构性假设与不完美预测时产生。如果 $\theta$ 训练不足或容量不够，基线猜测就会系统性出错。</li>
 <li><strong>方差（样本抖动）</strong>：当估计器依赖于长且无约束的环境轨迹时产生。随机转移、随机种子与策略执行噪声在长时间步上累积，导致不同 rollout 之间的实际样本奖励剧烈波动。</li>
 </ul>
-<h3 id="the-architectural-spectrum-boundary-analysis">架构光谱：边界情形分析</h3>
+<h3 id="the-architectural-spectrum-boundary-analysis"><span class="sec-num">3.8.2</span>架构光谱：边界情形分析</h3>
 <figure class="doc-figure"><img src="../../assets/figures/fig_023_fig23.png" alt="GAE 中的偏差 vs 方差：$\lambda$ 控制这一权衡。较小的 $\lambda$（左）通过自举得到高偏差/低方差；较大的 $\lambda$（右）使用完整 Monte Carlo 回报得到低偏差/高方差。最优选择（$\lambda \in [0.9, 0.95]$）在稳定训练与准确的长程信用分配之间取得平衡。"><figcaption>GAE 中的偏差 vs 方差：$\lambda$ 控制这一权衡。较小的 $\lambda$（左）通过自举得到高偏差/低方差；较大的 $\lambda$（右）使用完整 Monte Carlo 回报得到低偏差/高方差。最优选择（$\lambda \in [0.9, 0.95]$）在稳定训练与准确的长程信用分配之间取得平衡。</figcaption></figure>
 <p>超参数 $\lambda$ 充当了两种基本估计范式之间的「滑尺」。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>高偏差/低方差的限制（$\lambda = 0$）</span></div><div class="callout-body"><div class="math-block">$$
@@ -401,28 +401,28 @@ $$</div>
 <li><strong>直觉</strong>：对真实的环境转移完全<strong>无偏</strong>——衡量的是实际奖励而非神经网络近似。然而表现出极端的<strong>高方差</strong>：episode 早期的微小扰动可能导致完全不同的总回报，使策略更新变得不稳定。</li>
 <li><strong>风险</strong>：破坏性梯度更新；训练爆炸。</li>
 </ul></div></div>
-<h3 id="the-trade-off-matrix">权衡矩阵</h3>
+<h3 id="the-trade-off-matrix"><span class="sec-num">3.8.3</span>权衡矩阵</h3>
 <p>通过选择 $\lambda \in [0.95, 0.99]$，GAE 可以最小化优势估计的总均方误差：</p>
 <div class="table-wrap"><div class="table-caption">GAE 参数选择的操作性对比。</div><table><thead><tr><th><strong>配置</strong></th><th><strong>统计特性</strong></th><th><strong>核心依赖</strong></th><th><strong>实际风险</strong></th></tr></thead><tbody><tr><td>$\lambda = 0$</td><td>高偏差、低方差</td><td>模型参数（$\theta$）</td><td>策略陷入次优局部极小</td></tr><tr><td>$\lambda \in [0.95, 0.99]$</td><td>均衡（最优 MSE）</td><td>混合融合</td><td>需要根据环境随机性进行调参</td></tr><tr><td>$\lambda = 1$</td><td>低偏差、高方差</td><td>经验性环境 rollout</td><td>破坏性梯度更新；训练爆炸</td></tr></tbody></table></div>
-<h3 id="diagnostics-for-tuning-lambda">$\lambda$ 调参诊断</h3>
+<h3 id="diagnostics-for-tuning-lambda"><span class="sec-num">3.8.4</span>$\lambda$ 调参诊断</h3>
 <p>监控训练曲线能直接揭示当前主导因素是偏差还是方差：</p>
 <ol>
 <li><strong>高方差指标</strong>：策略熵骤降，同时价值函数的解释方差变得高度为负或剧烈波动 $\rightarrow$ 策略更新噪声大。<strong>对策</strong>：降低 $\lambda$ 以平滑目标更新。</li>
 <li><strong>高偏差指标</strong>：智能体在早期获得稳定训练，但完全无法发现复杂的延迟奖励序列 $\rightarrow$ 由于自举导致对长程依赖的低估。<strong>对策</strong>：将 $\lambda$ 提高至接近 $1.0$，让策略接触真实的下游轨迹信号。</li>
 </ol>
-<h2 id="on-policy-vs-off-policy-detailed-comparison">同策略 vs 异策略——详细对比</h2>
+<h2 id="on-policy-vs-off-policy-detailed-comparison"><span class="sec-num">3.9</span>同策略 vs 异策略——详细对比</h2>
 <div class="table-wrap"><table><thead><tr><th></th><th><strong>On-Policy</strong></th><th><strong>Off-Policy</strong></th></tr></thead><tbody><tr><td><strong>数据来源</strong></td><td>仅当前策略 $\pi_\theta$</td><td>任意策略（重放缓冲区）</td></tr><tr><td><strong>更新之后</strong></td><td>旧数据失效，必须重新生成</td><td>旧数据仍可使用</td></tr><tr><td><strong>样本效率</strong></td><td>低（数据仅用一次）</td><td>高（数据可多次复用）</td></tr><tr><td><strong>稳定性</strong></td><td>更稳定（分布一致）</td><td>可能发散（分布不匹配）</td></tr><tr><td><strong>示例</strong></td><td>REINFORCE、PPO、A2C、GRPO</td><td>Q-Learning、DQN、SAC、DPO</td></tr><tr><td><strong>用于 LLM</strong></td><td>PPO、GRPO（每步重新生成）</td><td>DPO（静态偏好数据集）</td></tr></tbody></table></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>RLHF 方法的同/异策略属性</span></div><div class="callout-body"><p><strong>PPO/GRPO 是同策略</strong>：用当前策略生成回复，计算优势，更新，丢弃数据，再次生成。这就是为何生成占据 60% 算力——每一步都要重新生成。</p>
 <p><strong>DPO 是异策略</strong>：在固定的偏好数据集上训练。训练过程中无需生成。便宜得多，但会遭受分布偏移问题（随策略变化数据逐渐过时）。</p>
 <p><strong>在线 DPO 是混合体</strong>：生成新鲜数据（同策略生成），但使用 DPO 的监督损失（异策略式优化）。兼具两者优势。</p>
 <p><strong>PPO 的巧妙之处</strong>：使用裁剪比率 $r = \pi_\text{new}/\pi_\text{old}$，从同一批同策略数据中榨取多步梯度更新（通常 4 个 epoch），以可控方式使其变得「略带异策略」。</p></div></div>
-<h2 id="model-based-vs-model-free">基于模型 vs 无模型</h2>
+<h2 id="model-based-vs-model-free"><span class="sec-num">3.10</span>基于模型 vs 无模型</h2>
 <div class="table-wrap"><table><thead><tr><th></th><th><strong>Model-Free</strong></th><th><strong>Model-Based</strong></th></tr></thead><tbody><tr><td><strong>所学内容</strong></td><td>直接学习策略 $\pi$ 和/或价值 $V$/$Q$</td><td>环境模型 $\hat{P}(s&#x27;|s,a)$</td></tr><tr><td><strong>规划能力</strong></td><td>无规划，反应式决策</td><td>可以模拟未来轨迹</td></tr><tr><td><strong>样本效率</strong></td><td>低（必须经历所有情况）</td><td>高（可在想象中规划）</td></tr><tr><td><strong>准确性</strong></td><td>无模型偏差</td><td>模型误差会累积</td></tr><tr><td><strong>何时使用</strong></td><td>复杂/未知的转移</td><td>简单转移，追求效率</td></tr><tr><td><strong>示例</strong></td><td>PPO、DQN、SAC <a class="cite-link" href="../../references/index.html#bib-haarnoja2018soft" title="Haarnoja, Tuomas and Zhou, Aurick and Abbeel, Pieter and Levine, Sergey (2018). Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor">[122]</a></td><td>MuZero <a class="cite-link" href="../../references/index.html#bib-schrittwieser2020mastering" title="Schrittwieser, Julian and Antonoglou, Ioannis and Hubert, Thomas and others (2020). Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model">[310]</a>、Dreamer <a class="cite-link" href="../../references/index.html#bib-hafner2020dream" title="Hafner, Danijar and Lillicrap, Timothy and Ba, Jimmy and Norouzi, Mohammad (2020). Dream to Control: Learning Behaviors by Latent Imagination">[123]</a>、AlphaGo <a class="cite-link" href="../../references/index.html#bib-silver2016mastering" title="Silver, David and Huang, Aja and Maddison, Chris J. and others (2016). Mastering the Game of Go with Deep Neural Networks and Tree Search">[324]</a></td></tr></tbody></table></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么 LLM RL 是无模型的</span></div><div class="callout-body"><p>语言生成的状态转移是平凡的（将 token 追加到序列——确定性转移）。环境「模型」并非瓶颈。难的是<strong>奖励</strong>——预测人类的偏好。这使得 model-based 方法对 LLM RL 来说没有必要。</p>
 <p>RLHF 中的奖励模型在某种意义上也可以被看作一种「模型」（它预测人类偏好），但它被用作奖励信号，而非用于规划/模拟。LLM RL 本质上是无模型的策略优化。</p></div></div>
-<h2 id="reward-shaping">奖励塑形（Reward Shaping）</h2>
+<h2 id="reward-shaping"><span class="sec-num">3.11</span>奖励塑形（Reward Shaping）</h2>
 <p><strong>奖励塑形（Reward Shaping）</strong> <a class="cite-link" href="../../references/index.html#bib-ng1999policy" title="Ng, Andrew Y. and Harada, Daishi and Russell, Stuart J. (1999). Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping">[257]</a>是一种由开发者修改或补充环境原始奖励函数的技术。其主要目的是将<strong>稀疏奖励</strong>场景（智能体仅在任务最终完成时才获得反馈）转换为带有中间反馈信号的<strong>稠密奖励</strong>场景，以加速收敛。</p>
-<h3 id="the-mathematical-framework">数学框架</h3>
+<h3 id="the-mathematical-framework"><span class="sec-num">3.11.1</span>数学框架</h3>
 <p>设时间步 $t$ 的原始奖励为 $R_t(s, a, s&#x27;)$。重塑后的奖励添加了一个辅助塑形函数 $F$：</p>
 <div class="math-block">$$
 \boxed{R&#x27;_t(s, a, s&#x27;) = R_t(s, a, s&#x27;) + F(s, a, s&#x27;)}
@@ -430,7 +430,7 @@ $$</div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>朴素塑形的风险：奖励黑客（Reward Hacking）</span></div><div class="callout-body"><p>如果 $F(s, a, s&#x27;)$ 被随意设计，智能体会找到结构性漏洞来最大化辅助信号，同时忽略全局目标。</p>
 <p><strong>示例</strong>：一个因到达中间地标而获得奖励的导航智能体可能学会无限绕着某个检查点循环以累积无限奖励——而永远不会到达目的地。</p>
 <p>在 LLM 中：若模型因「听起来自信」而获得奖励，它可能学会无论准确与否都以「Absolutely!」开头。</p></div></div>
-<h3 id="potential-based-reward-shaping-pbrs">基于势函数的奖励塑形（Potential-Based Reward Shaping，PBRS）</h3>
+<h3 id="potential-based-reward-shaping-pbrs"><span class="sec-num">3.11.2</span>基于势函数的奖励塑形（Potential-Based Reward Shaping，PBRS）</h3>
 <p>为了从数学上保证塑形<strong>不会</strong>改变最优策略，可使用<strong>基于势函数的奖励塑形（PBRS）</strong>。塑形函数 $F$ 被约束为跨状态的标量势函数 $\Phi$ 之差：</p>
 <div class="math-block">$$
 \boxed{F(s, a, s&#x27;) = \gamma\, \Phi(s&#x27;) - \Phi(s)}
@@ -440,7 +440,7 @@ $$</div>
 <div class="math-block">$$
 R&#x27;(s, a, s&#x27;) = R(s, a, s&#x27;) + \gamma\, \Phi(s&#x27;) - \Phi(s)
 $$</div>
-<h3 id="theoretical-guarantees">理论保证</h3>
+<h3 id="theoretical-guarantees"><span class="sec-num">3.11.3</span>理论保证</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>PBRS 策略不变性定理</span></div><div class="callout-body"><ul>
 <li><strong>策略不变性</strong>：在重塑奖励 $R&#x27;$ 下的最优策略 $\pi^*$ 与原始奖励 $R$ 下的最优策略<strong>完全相同</strong>。塑形不会引入次优行为。</li>
 <li><strong>回路免疫</strong>：任何从某状态出发又回到同一状态的循环轨迹，其净势能变化恰好为零（$\Phi(s) - \Phi(s) = 0$）。智能体无法利用回路来作弊式刷奖励。</li>
@@ -460,28 +460,28 @@ $$</div>
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#the-markov-decision-process-mdp" class="toc-item toc-h2" data-target="the-markov-decision-process-mdp">马尔可夫决策过程（Markov Decision Process，MDP）</a>
-<a href="#core-concepts-and-definitions" class="toc-item toc-h2" data-target="core-concepts-and-definitions">核心概念与定义</a>
-<a href="#taxonomy-of-rl-methods" class="toc-item toc-h2" data-target="taxonomy-of-rl-methods">强化学习方法的分类</a>
-<a href="#temporal-difference-td-learning" class="toc-item toc-h2" data-target="temporal-difference-td-learning">时序差分（Temporal Difference，TD）学习</a>
-<a href="#understanding-td-error-surprise-as-a-learning-signal" class="toc-item toc-h3" data-target="understanding-td-error-surprise-as-a-learning-signal">理解 TD 误差：以「惊讶」作为学习信号</a>
-<a href="#the-td-error-formula" class="toc-item toc-h3" data-target="the-td-error-formula">TD 误差公式</a>
-<a href="#how-the-agent-uses-td-error" class="toc-item toc-h3" data-target="how-the-agent-uses-td-error">智能体如何使用 TD 误差</a>
-<a href="#q-learning" class="toc-item toc-h2" data-target="q-learning">Q-Learning</a>
-<a href="#understanding-replay-buffers" class="toc-item toc-h3" data-target="understanding-replay-buffers">理解重放缓冲区</a>
-<a href="#policy-gradient-methods-reinforce" class="toc-item toc-h2" data-target="policy-gradient-methods-reinforce">策略梯度方法——REINFORCE</a>
-<a href="#actor-critic-methods" class="toc-item toc-h2" data-target="actor-critic-methods">Actor-Critic 方法</a>
-<a href="#generalized-advantage-estimation-gae" class="toc-item toc-h2" data-target="generalized-advantage-estimation-gae">广义优势估计（Generalized Advantage Estimation，GAE）</a>
-<a href="#intuitive-mapping-of-bias-and-variance-in-gae" class="toc-item toc-h3" data-target="intuitive-mapping-of-bias-and-variance-in-gae">GAE 中偏差与方差的直观映射</a>
-<a href="#the-architectural-spectrum-boundary-analysis" class="toc-item toc-h3" data-target="the-architectural-spectrum-boundary-analysis">架构光谱：边界情形分析</a>
-<a href="#the-trade-off-matrix" class="toc-item toc-h3" data-target="the-trade-off-matrix">权衡矩阵</a>
-<a href="#diagnostics-for-tuning-lambda" class="toc-item toc-h3" data-target="diagnostics-for-tuning-lambda">$\lambda$ 调参诊断</a>
-<a href="#on-policy-vs-off-policy-detailed-comparison" class="toc-item toc-h2" data-target="on-policy-vs-off-policy-detailed-comparison">同策略 vs 异策略——详细对比</a>
-<a href="#model-based-vs-model-free" class="toc-item toc-h2" data-target="model-based-vs-model-free">基于模型 vs 无模型</a>
-<a href="#reward-shaping" class="toc-item toc-h2" data-target="reward-shaping">奖励塑形（Reward Shaping）</a>
-<a href="#the-mathematical-framework" class="toc-item toc-h3" data-target="the-mathematical-framework">数学框架</a>
-<a href="#potential-based-reward-shaping-pbrs" class="toc-item toc-h3" data-target="potential-based-reward-shaping-pbrs">基于势函数的奖励塑形（Potential-Based Reward Shaping，PBRS）</a>
-<a href="#theoretical-guarantees" class="toc-item toc-h3" data-target="theoretical-guarantees">理论保证</a></div>
+  <div id="toc-list"><a href="#the-markov-decision-process-mdp" class="toc-item toc-h2" data-target="the-markov-decision-process-mdp">3.1 马尔可夫决策过程（Markov Decision Process，MDP）</a>
+<a href="#core-concepts-and-definitions" class="toc-item toc-h2" data-target="core-concepts-and-definitions">3.2 核心概念与定义</a>
+<a href="#taxonomy-of-rl-methods" class="toc-item toc-h2" data-target="taxonomy-of-rl-methods">3.3 强化学习方法的分类</a>
+<a href="#temporal-difference-td-learning" class="toc-item toc-h2" data-target="temporal-difference-td-learning">3.4 时序差分（Temporal Difference，TD）学习</a>
+<a href="#understanding-td-error-surprise-as-a-learning-signal" class="toc-item toc-h3" data-target="understanding-td-error-surprise-as-a-learning-signal">3.4.1 理解 TD 误差：以「惊讶」作为学习信号</a>
+<a href="#the-td-error-formula" class="toc-item toc-h3" data-target="the-td-error-formula">3.4.2 TD 误差公式</a>
+<a href="#how-the-agent-uses-td-error" class="toc-item toc-h3" data-target="how-the-agent-uses-td-error">3.4.3 智能体如何使用 TD 误差</a>
+<a href="#q-learning" class="toc-item toc-h2" data-target="q-learning">3.5 Q-Learning</a>
+<a href="#understanding-replay-buffers" class="toc-item toc-h3" data-target="understanding-replay-buffers">3.5.1 理解重放缓冲区</a>
+<a href="#policy-gradient-methods-reinforce" class="toc-item toc-h2" data-target="policy-gradient-methods-reinforce">3.6 策略梯度方法——REINFORCE</a>
+<a href="#actor-critic-methods" class="toc-item toc-h2" data-target="actor-critic-methods">3.7 Actor-Critic 方法</a>
+<a href="#generalized-advantage-estimation-gae" class="toc-item toc-h2" data-target="generalized-advantage-estimation-gae">3.8 广义优势估计（Generalized Advantage Estimation，GAE）</a>
+<a href="#intuitive-mapping-of-bias-and-variance-in-gae" class="toc-item toc-h3" data-target="intuitive-mapping-of-bias-and-variance-in-gae">3.8.1 GAE 中偏差与方差的直观映射</a>
+<a href="#the-architectural-spectrum-boundary-analysis" class="toc-item toc-h3" data-target="the-architectural-spectrum-boundary-analysis">3.8.2 架构光谱：边界情形分析</a>
+<a href="#the-trade-off-matrix" class="toc-item toc-h3" data-target="the-trade-off-matrix">3.8.3 权衡矩阵</a>
+<a href="#diagnostics-for-tuning-lambda" class="toc-item toc-h3" data-target="diagnostics-for-tuning-lambda">3.8.4 $\lambda$ 调参诊断</a>
+<a href="#on-policy-vs-off-policy-detailed-comparison" class="toc-item toc-h2" data-target="on-policy-vs-off-policy-detailed-comparison">3.9 同策略 vs 异策略——详细对比</a>
+<a href="#model-based-vs-model-free" class="toc-item toc-h2" data-target="model-based-vs-model-free">3.10 基于模型 vs 无模型</a>
+<a href="#reward-shaping" class="toc-item toc-h2" data-target="reward-shaping">3.11 奖励塑形（Reward Shaping）</a>
+<a href="#the-mathematical-framework" class="toc-item toc-h3" data-target="the-mathematical-framework">3.11.1 数学框架</a>
+<a href="#potential-based-reward-shaping-pbrs" class="toc-item toc-h3" data-target="potential-based-reward-shaping-pbrs">3.11.2 基于势函数的奖励塑形（Potential-Based Reward Shaping，PBRS）</a>
+<a href="#theoretical-guarantees" class="toc-item toc-h3" data-target="theoretical-guarantees">3.11.3 理论保证</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

@@ -97,21 +97,21 @@
     <article class="doc-article">
       <p class="doc-eyebrow">Part 1 · 第 02 章</p>
       <h1>第 2 章 · 面向 LLM 的系统基础</h1>
-      <div class="doc-meta-bar"><span class="doc-meta-pill">约 43 分钟阅读</span><span class="doc-meta-pill">24 个小节</span><span class="doc-meta-pill">1 段代码</span><span class="doc-meta-pill">4 张图示</span></div>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 44 分钟阅读</span><span class="doc-meta-pill">24 个小节</span><span class="doc-meta-pill">1 段代码</span><span class="doc-meta-pill">4 张图示</span></div>
       
-      <h2 id="gpu-architecture-from-silicon-to-llm-training">GPU 架构——从硅片到 LLM 训练</h2>
+      <h2 id="gpu-architecture-from-silicon-to-llm-training"><span class="sec-num">2.1</span>GPU 架构——从硅片到 LLM 训练</h2>
 <p>现代大型语言模型几乎完全依赖 GPU（图形处理器，Graphics Processing Unit）进行训练和服务。理解 GPU 架构对于在并行策略、内存管理、内核优化和基础设施规模等方面做出明智决策至关重要。本节针对 LLM 工作负载，系统地介绍 GPU 硬件相关知识。</p>
-<h3 id="why-gpus-for-deep-learning">为什么深度学习要用 GPU？</h3>
+<h3 id="why-gpus-for-deep-learning"><span class="sec-num">2.1.1</span>为什么深度学习要用 GPU？</h3>
 <p>GPU 和 CPU 代表了根本不同的硬件设计哲学。理解这种差异能解释为何 LLM 训练在 GPU 上能快 100–1000 倍。</p>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>CPU 与 GPU——基本设计哲学</span></div><div class="callout-body"><ul>
 <li><strong>CPU</strong> 针对<em>延迟</em>进行优化——它们以尽可能快的速度执行少量线程，配备大型缓存、分支预测器和乱序执行单元。现代 CPU 拥有 8–96 个核心。</li>
 <li><strong>GPU</strong> 针对<em>吞吐量</em>进行优化——它们并行执行数千个线程，每个线程只做简单工作。现代 GPU 拥有数千个“核心”（执行单元），它们被组织成流式多处理器（Streaming Multiprocessor，SM）。</li>
 </ul>
 <p>深度学习工作负载以矩阵乘法（在 $O(n^2)$ 数据上执行 $O(n^3)$ 操作）为主，这是天然并行的。70B 模型的单次 transformer 前向传播每个 token 需要约 140 TFLOP 计算量——非常适合 GPU 的吞吐能力。</p></div></div>
-<h3 id="nvidia-gpu-microarchitecture-generations">NVIDIA GPU 微架构代际演进</h3>
+<h3 id="nvidia-gpu-microarchitecture-generations"><span class="sec-num">2.1.2</span>NVIDIA GPU 微架构代际演进</h3>
 <p>NVIDIA 已经发布了一系列 GPU 架构，每一代都为深度学习带来关键创新：</p>
 <div class="table-wrap"><div class="table-caption">面向深度学习的 NVIDIA GPU 微架构时间线。</div><table><thead><tr><th><strong>架构</strong></th><th><strong>年份</strong></th><th><strong>旗舰</strong></th><th><strong>深度学习关键创新</strong></th></tr></thead><tbody><tr><td>Pascal</td><td>2016</td><td>P100</td><td>首款 HBM GPU；FP16 支持；NVLink 1</td></tr><tr><td>Volta</td><td>2017</td><td>V100</td><td><strong>Tensor Cores</strong>（第一代）；混合精度训练</td></tr><tr><td>Turing</td><td>2018</td><td>T4</td><td>INT8 推理；RT cores（非 ML 用途）</td></tr><tr><td>Ampere</td><td>2020</td><td>A100</td><td>BF16 Tensor Cores；TF32；第 3 代 NVLink；MIG</td></tr><tr><td>Hopper</td><td>2022</td><td>H100</td><td>FP8 Tensor Cores；TMA；Transformer Engine；NVLink 4</td></tr><tr><td>Blackwell</td><td>2024</td><td>B200</td><td>第 2 代 Transformer Engine；NVLink 5（1.8 TB/s）；FP4</td></tr></tbody></table></div>
-<h3 id="common-gpus-for-llm-training-and-inference">LLM 训练与推理常用 GPU</h3>
+<h3 id="common-gpus-for-llm-training-and-inference"><span class="sec-num">2.1.3</span>LLM 训练与推理常用 GPU</h3>
 <div class="table-wrap"><div class="table-caption">与 LLM 工作负载相关的 GPU 规格。所有带宽数字均为双向。</div><table><thead><tr><th><strong>GPU</strong></th><th><strong>架构</strong></th><th><strong>HBM</strong></th><th><strong>BF16 TF</strong></th><th><strong>HBM 带宽</strong></th><th><strong>NVLink</strong></th><th><strong>LLM 角色</strong></th></tr></thead><tbody><tr><td>V100-32GB</td><td>Volta</td><td>32 GB</td><td>125 TF*</td><td>900 GB/s</td><td>300 GB/s</td><td>旧型号；小模型微调</td></tr><tr><td>A100-40GB</td><td>Ampere</td><td>40 GB</td><td>312 TF</td><td>1.5 TB/s</td><td>600 GB/s</td><td>经济型训练/推理</td></tr><tr><td>A100-80GB</td><td>Ampere</td><td>80 GB</td><td>312 TF</td><td>2.0 TB/s</td><td>600 GB/s</td><td>标准 RLHF（70B 模型用 8–64 卡）</td></tr><tr><td>H100 SXM</td><td>Hopper</td><td>80 GB</td><td>990 TF</td><td>3.35 TB/s</td><td>900 GB/s</td><td>训练快 3$\times$</td></tr><tr><td>H200 SXM</td><td>Hopper</td><td>141 GB</td><td>990 TF</td><td>4.8 TB/s</td><td>900 GB/s</td><td>用更少 GPU 装下 70B 策略+参考模型</td></tr><tr><td>B200 SXM</td><td>Blackwell</td><td>192 GB</td><td>2250 TF</td><td>8.0 TB/s</td><td>1800 GB/s</td><td>新一代；比 H100 快 2$\times$</td></tr><tr><td colspan="7"><em>AMD 和 Google 替代方案：</em></td></tr><tr><td>MI300X</td><td>CDNA3</td><td>192 GB</td><td>1300 TF</td><td>5.3 TB/s</td><td>N/A</td><td>显存最大；ROCm</td></tr><tr><td>TPU v5e</td><td>Google</td><td>16 GB</td><td>197 TF</td><td>1.6 TB/s</td><td>ICI 1.6 TB/s</td><td>仅云端；JAX/XLA</td></tr></tbody></table></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>如何选择 GPU？</span></div><div class="callout-body"><ul>
 <li><strong>训练 70B+ 模型</strong>：带 NVLink 的 H100/B200 节点（张量并行需要快速互联）。每个实例至少 8$\times$H100。</li>
@@ -119,7 +119,7 @@
 <li><strong>微调 7B–13B 模型</strong>：A100-80GB 性价比高。用 LoRA 单卡即可。</li>
 <li><strong>预算紧张</strong>：A100-40GB，甚至用 A10（24GB）在 7B 模型上跑 LoRA。</li>
 </ul></div></div>
-<h3 id="gpu-internal-architecture-the-streaming-multiprocessor-sm">GPU 内部架构——流式多处理器（SM）</h3>
+<h3 id="gpu-internal-architecture-the-streaming-multiprocessor-sm"><span class="sec-num">2.1.4</span>GPU 内部架构——流式多处理器（SM）</h3>
 <p>GPU 由一组<strong>流式多处理器（Streaming Multiprocessor，SM）</strong>阵列组成，每个 SM 都是独立的处理器，拥有自己的寄存器文件、共享内存和执行单元。理解 SM 是理解 GPU 性能的关键。</p>
 <figure class="doc-figure"><img src="../../assets/figures/fig_016_fig16.png" alt="左：A100 单个流式多处理器（SM）的内部结构——64 个 FP32 CUDA cores、4 个 Tensor Cores、4 个 warp 调度器、256 KB 寄存器文件以及 192 KB 共享内存/L1 缓存。右：完整 A100 芯片包含 108 个 SM，共享 40 MB L2 缓存和 80 GB HBM2e。左侧边栏的带宽标注显示了从寄存器到 HBM 的急剧下降。"><figcaption>左：A100 单个流式多处理器（SM）的内部结构——64 个 FP32 CUDA cores、4 个 Tensor Cores、4 个 warp 调度器、256 KB 寄存器文件以及 192 KB 共享内存/L1 缓存。右：完整 A100 芯片包含 108 个 SM，共享 40 MB L2 缓存和 80 GB HBM2e。左侧边栏的带宽标注显示了从寄存器到 HBM 的急剧下降。</figcaption></figure>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SM 的关键组件</span></div><div class="callout-body"><ul>
@@ -131,10 +131,10 @@
 </ul></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>SIMT 执行模型</span></div><div class="callout-body"><p>GPU 采用单指令多线程（Single Instruction, Multiple Threads，SIMT）执行模型。在一个 warp（32 个线程）内，所有线程执行相同指令但作用于不同数据。当线程出现分支（例如 <code>if/else</code>）时，两条路径都会被串行执行——称为 <em>warp 分支（warp divergence）</em>。这就是为什么 GPU 内核必须最小化分支的原因。</p>
 <p>对于 LLM 工作负载，主要运算（GEMM、attention、softmax）在线程间具有统一的控制流，非常适合 SIMT 执行。</p></div></div>
-<h3 id="gpu-chip-scaling-across-generations">各代际 GPU 芯片的扩展</h3>
+<h3 id="gpu-chip-scaling-across-generations"><span class="sec-num">2.1.5</span>各代际 GPU 芯片的扩展</h3>
 <p>NVIDIA GPU 架构的演进显示出在计算密度、片上内存和深度学习专用单元方面持续扩展：</p>
 <div class="table-wrap"><div class="table-caption">各代 NVIDIA 架构在 SM 层面的扩展。</div><table><thead><tr><th><strong>架构</strong></th><th><strong>SM 数</strong></th><th><strong>TCs/SM</strong></th><th><strong>SRAM/SM</strong></th><th><strong>L2</strong></th><th><strong>关键变化</strong></th></tr></thead><tbody><tr><td>Volta (V100)</td><td>80</td><td>8</td><td>128 KB</td><td>6 MB</td><td>引入 Tensor Cores</td></tr><tr><td>Ampere (A100)</td><td>108</td><td>4</td><td>192 KB</td><td>40 MB</td><td>BF16/TF32；更大的 L2</td></tr><tr><td>Hopper (H100)</td><td>132</td><td>4</td><td>256 KB</td><td>50 MB</td><td>TMA；FP8；Thread Block Clusters</td></tr><tr><td>Blackwell (B200)</td><td>148</td><td>4</td><td>256 KB</td><td>128 MB</td><td>2$\times$ 裸片；FP4；TMEM；NVLink 5</td></tr></tbody></table></div>
-<h3 id="gpu-memory-hierarchy-and-bandwidth">GPU 内存层级与带宽</h3>
+<h3 id="gpu-memory-hierarchy-and-bandwidth"><span class="sec-num">2.1.6</span>GPU 内存层级与带宽</h3>
 <p>现代 GPU 训练和推理性能几乎完全取决于<em>你如何管理数据在内存层级之间的搬运</em>。理解内存层级不是可选项——它是后续章节讨论每一种优化技术的基础。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>GPU 内存层级——A100 80GB 参考数字</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>层级</strong></th><th><strong>容量</strong></th><th><strong>带宽</strong></th><th><strong>延迟</strong></th><th><strong>位置</strong></th></tr></thead><tbody><tr><td>寄存器</td><td>$\sim$256 KB/SM</td><td>$&gt;$100 TB/s</td><td>1 周期</td><td>片上，每线程</td></tr><tr><td>SRAM (shared)</td><td>164 KB/SM</td><td>$\sim$19 TB/s</td><td>$\sim$20 周期</td><td>片上，每 SM</td></tr><tr><td>L2 缓存</td><td>共 40 MB</td><td>$\sim$5 TB/s</td><td>$\sim$200 周期</td><td>片上，共享</td></tr><tr><td>HBM2e (VRAM)</td><td>80 GB</td><td>2 TB/s</td><td>$\sim$200 ns</td><td>封装上（5 个堆栈）</td></tr><tr><td>CPU DRAM</td><td>512 GB+</td><td>$\sim$25 GB/s</td><td>$\sim$10 $\mu$s</td><td>主机（PCIe 4）</td></tr><tr><td>NVMe SSD</td><td>TB 级</td><td>7 GB/s</td><td>$\sim$100 $\mu$s</td><td>主机存储</td></tr></tbody></table></div></div></div>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何各层级差距如此巨大</span></div><div class="callout-body"><p>内存层级中每一级大约比上一级<strong>慢 10$\times$，大 100–1000$\times$</strong>。A100 有 312 TFLOP/s 的 BF16 tensor-core 吞吐，但 HBM 带宽只有 2 TB/s。这意味着从 HBM 每加载一字节，你可以在下一字节到达之前完成 $312 \times 10^{12} / (2 \times 10^{12}) \approx 156$ 次浮点运算。如果你的内核每字节运算少于 156 FLOPs，它就是<em>内存密集（Memory-Bound）</em>的——计算单元在空等数据。</p></div></div>
@@ -150,7 +150,7 @@
 <p>GPU HBM 与 CPU DRAM 之间的数据传输需经过 PCIe 总线。PCIe Gen4 $\times$16 每方向提供约 32 GB/s（双向 64 GB/s）；Gen5 翻倍。这相对于 HBM（每方向）是约 60$\times$ 的带宽下降。CPU 卸载（ZeRO-Infinity、DeepSpeed）利用这条链路，但必须谨慎使用以免成为瓶颈。</p>
 <h4 class="para-heading">NVMe。</h4>
 <p>NVMe SSD（例如 Samsung 990 Pro）顺序读取可达约 7 GB/s。ZeRO-Infinity 可以将优化器状态卸载到 NVMe，但只有在计算与 I/O 比率非常高（大 batch 尺寸、训练步骤较慢）时才可行。</p>
-<h3 id="arithmetic-intensity-and-the-roofline-model">算术强度与 Roofline 模型</h3>
+<h3 id="arithmetic-intensity-and-the-roofline-model"><span class="sec-num">2.1.7</span>算术强度与 Roofline 模型</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>算术强度（Arithmetic Intensity）</span></div><div class="callout-body"><div class="math-block">$$
 I = \frac{\text{FLOPs}}{\text{从 HBM 访问的字节数}}
   \quad \text{(FLOPs / Byte)}
@@ -183,14 +183,14 @@ $$</div>
 I = \frac{4n^2 d}{4 \cdot n \cdot d \cdot 2} = \frac{n}{2} = \frac{4096}{2} = 2048 \text{ FLOP/Byte}
 $$</div>
 <p>这比脊点（156）高出 $13\times$——<strong>深度计算密集</strong>。GPU 跑满峰值 312 TFLOPS，只需要 $312\text{T}/2048 \approx 152$ GB/s 带宽（HBM 容量的 7.6%）。内存不再是瓶颈。</p></div></div>
-<h3 id="attention-is-memory-bound-ffn-is-compute-bound">Attention 是内存密集的；FFN 是计算密集的</h3>
+<h3 id="attention-is-memory-bound-ffn-is-compute-bound"><span class="sec-num">2.1.8</span>Attention 是内存密集的；FFN 是计算密集的</h3>
 <div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Transformer 中的两种区间</span></div><div class="callout-body"><p>一个 transformer 块有两个主要组件，它们的算术强度截然不同：</p>
 <ul>
 <li><strong>Attention：</strong>作用于 $n \times d$ 张量。$QK^T$ 乘积是 $O(n^2 d)$ FLOPs，但注意力分数需要 $O(n^2)$ 内存。在长序列下，内存流量占主导地位——attention 是<em>内存密集（Memory-Bound）</em>的。</li>
 <li><strong>FFN（MLP）：</strong>两个大型线性层，权重矩阵形状为 $[d_{\text{model}}, 4d_{\text{model}}]$。这些是高算术强度的大型 GEMM——FFN 是<em>计算密集（Compute-Bound）</em>的。</li>
 </ul>
 <p>这就是为什么 FlashAttention（内存优化）对 attention 有效但对 FFN 无效，而量化（缩小权重体积）对 FFN 的帮助比对 attention 更大。</p></div></div>
-<h3 id="tensor-cores">Tensor Cores</h3>
+<h3 id="tensor-cores"><span class="sec-num">2.1.9</span>Tensor Cores</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>什么是 Tensor Cores？</span></div><div class="callout-body"><p>张量核心（Tensor Core）是 Volta 架构（2017）引入的专用矩阵乘加（MMA）单元。每个 Tensor Core 在单个时钟周期内执行一次 $4\times4\times4$ 矩阵乘法：</p>
 <div class="math-block">$$
 D = A \times B + C \quad (4\times4 \text{ matrices})
@@ -203,7 +203,7 @@ $$</div>
 <li><strong>WGMMA（H100）：</strong>Hopper 引入了 warpgroup 级别的 MMA 指令，作用于更大的分块（64$\times$256$\times$16），并可与 TMA（Tensor Memory Accelerator）数据搬运形成流水线。</li>
 </ul>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>Tensor Core 陷阱</span></div><div class="callout-body"><p>只有当你的内核是<em>计算密集（Compute-Bound）</em>时，Tensor Cores 才有用。如果你跑的是小 batch（batch size 1 的推理），GEMM 分块很小，Tensor Core 利用率很低，你又回到内存密集区间。这就是为什么推理引擎要激进地对请求进行 batch。</p></div></div>
-<h3 id="communication-architecture-nvlink-infiniband-and-pcie">通信架构——NVLink、InfiniBand 与 PCIe</h3>
+<h3 id="communication-architecture-nvlink-infiniband-and-pcie"><span class="sec-num">2.1.10</span>通信架构——NVLink、InfiniBand 与 PCIe</h3>
 <p>分布式 LLM 训练和推理需要在 GPU、节点和存储之间搬运海量数据。通信结构往往是大规模训练的瓶颈。</p>
 <h4 class="para-heading">PCIe——主机与设备的链路。</h4>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>PCIe 各代</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>代际</strong></th><th><strong>x16 带宽（每方向）</strong></th><th><strong>双向</strong></th><th><strong>备注</strong></th></tr></thead><tbody><tr><td>PCIe Gen3</td><td>16 GB/s</td><td>32 GB/s</td><td>常见于较旧服务器</td></tr><tr><td>PCIe Gen4</td><td>32 GB/s</td><td>64 GB/s</td><td>A100 PCIe、当前主流服务器</td></tr><tr><td>PCIe Gen5</td><td>64 GB/s</td><td>128 GB/s</td><td>H100 PCIe，正在普及</td></tr></tbody></table></div></div></div>
@@ -251,9 +251,9 @@ $$</div>
 <li><strong>数据并行（DP）：</strong>梯度的 AllReduce——可以通过 IB 跨节点。在快速 IB 下扩展性良好。</li>
 <li><strong>FSDP/ZeRO：</strong>AllGather + ReduceScatter——类似于 DP 但会分片优化器状态。对于大模型优于 DP。</li>
 </ul></div></div>
-<h2 id="vllm-pagedattention-and-high-throughput-inference">vLLM——分页注意力与高吞吐推理</h2>
+<h2 id="vllm-pagedattention-and-high-throughput-inference"><span class="sec-num">2.2</span>vLLM——分页注意力与高吞吐推理</h2>
 <p>vLLM <a class="cite-link" href="../../references/index.html#bib-kwon2023efficient" title="Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and others (2023). Efficient Memory Management for Large Language Model Serving with PagedAttention">[186]</a> 引入了分页注意力（PagedAttention），它借鉴操作系统用于管理 RAM 的分页抽象，并将其应用于 GPU 的键值缓存（KV Cache）。在 LLM 推理过程中，<em>KV cache</em>——存储了所有先前 token 的 key 和 value 张量——是最大的内存消耗者。高效管理 KV cache 是高吞吐推理的核心挑战。</p>
-<h3 id="the-kv-cache-fragmentation-problem">KV cache 碎片化问题</h3>
+<h3 id="the-kv-cache-fragmentation-problem"><span class="sec-num">2.2.1</span>KV cache 碎片化问题</h3>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>KV cache 显存计算公式</span></div><div class="callout-body"><p>对于具有 $L$ 层、$H$ 个头、头维度 $d$、序列长度为 $n$ 个 token 的模型：</p>
 <div class="math-block">$$
 \text{KV cache 大小} = 2 \times L \times H \times d \times n \times \text{每元素字节数}
@@ -267,7 +267,7 @@ $$</div>
 <p><strong>内部碎片：</strong>一条只生成 500 token 的序列仍然占据为 4096 token 预留的块。未使用的 3596 个 token 槽位被浪费。</p>
 <p><strong>外部碎片：</strong>许多序列完成后，剩余空闲内存由许多小的不连续空隙组成。即使总空闲内存足够，新的长序列也无法被分配，因为没有任何一块连续区域足够大。</p>
 <p>实际中，朴素分配下的 GPU 显存利用率通常只有 20–40%。</p></div></div>
-<h3 id="pagedattention-virtual-memory-for-kv-caches">分页注意力——为 KV cache 引入虚拟内存</h3>
+<h3 id="pagedattention-virtual-memory-for-kv-caches"><span class="sec-num">2.2.2</span>分页注意力——为 KV cache 引入虚拟内存</h3>
 <p>分页注意力（PagedAttention，Kwon 等，2023）借鉴了操作系统的<em>分页</em>抽象。它不再为每条序列分配一块连续内存，而是把 KV cache 切分成固定大小的<strong>页（page）</strong>（即块），并通过一个间接表——类似 CPU 页表——将每条序列的逻辑 token 位置翻译为分散的物理 GPU 内存地址。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>PagedAttention 核心概念</span></div><div class="callout-body"><ul>
 <li><strong>块大小：</strong>通常每块 16 个 token（可调）。每个块存储 $16 \times 2 \times L \times H \times d$ 个元素。</li>
@@ -281,7 +281,7 @@ $$</div>
 <li>序列 B（5 个 token）：逻辑块 [0,1] $\to$ 物理块 [1, 5]</li>
 </ul>
 <p>物理块 3 持有序列 A 的 token 0–3。物理块 7 持有序列 A 的 token 4–6（部分填充）。序列 A 的注意力内核按顺序从物理块 3 和 7 读取，并以块表作为间接层。</p></div></div>
-<h3 id="benefits-of-pagedattention">PagedAttention 的收益</h3>
+<h3 id="benefits-of-pagedattention"><span class="sec-num">2.2.3</span>PagedAttention 的收益</h3>
 <h4 class="para-heading">近零浪费。</h4>
 <p>内部碎片至多为每条序列一个部分填充块（最后一个块）。当块大小为 16 时，最差浪费为每条序列 15 个 token——可忽略不计。外部碎片被消除，因为块是固定大小、可互换的。</p>
 <h4 class="para-heading">动态分配。</h4>
@@ -296,7 +296,7 @@ $$</div>
 </ul></div></div>
 <h4 class="para-heading">通过 swap 抢占。</h4>
 <p>当 GPU 显存耗尽时，vLLM 可以通过把某条序列的 KV 块换出到 CPU DRAM（或者直接丢弃，之后重新计算）来<em>抢占</em>该序列。这之所以可行，是因为块是自包含且非连续的——若是连续分配则需要复制整个缓冲区。</p>
-<h3 id="continuous-batching">连续批处理</h3>
+<h3 id="continuous-batching"><span class="sec-num">2.2.4</span>连续批处理</h3>
 <p>传统的批处理（“静态批处理”）会等到一批中<em>所有</em>序列都完成后才开始新批次。如果一条序列生成 500 个 token、另一条生成 10 个，那么 GPU 在短序列上有 490 步是空闲的。这极其浪费。</p>
 <div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>连续批处理（Continuous Batching）</span></div><div class="callout-body"><p>连续批处理（Continuous Batching，也叫迭代级调度）一次处理一个<em>解码步</em>。每一步之后：</p>
 <ol>
@@ -306,7 +306,7 @@ $$</div>
 <li>在更新后的批上运行下一解码步</li>
 </ol>
 <p>批次组成每一步都在变化——序列动态地加入和离开。这让 GPU 利用率接近 100%，并大幅提升吞吐（相对静态批处理提升 1.5–3$\times$）。PagedAttention 在这里至关重要：在批次中动态添加/移除序列需要动态分配/释放 KV 块，只有在分页内存下才高效。</p></div></div>
-<h3 id="speculative-decoding-integration">vLLM 中的投机解码</h3>
+<h3 id="speculative-decoding-integration"><span class="sec-num">2.2.5</span>vLLM 中的投机解码</h3>
 <p>投机解码（Speculative Decoding）使用一个小型<em>草稿模型</em>（draft model，例如 1B 参数）快速提出 $k$ 个候选 token，再由大型<em>目标模型</em>（target model）在一次前向传播中验证。从第一个被拒绝处之前的所有 token 都会被接受（预期接受数：每次验证 3–5 个 token）。这为延迟敏感的单序列生成带来 2–3$\times$ 提速，且无质量损失。</p>
 <p>vLLM 将投机解码与 PagedAttention 集成：</p>
 <ul>
@@ -315,7 +315,7 @@ $$</div>
 <li>接受时，投机块被提升为主序列的一部分</li>
 <li>块表更新为 $O(k)$——只需更新少量表项</li>
 </ul>
-<h3 id="concrete-memory-savings-70b-model-at-scale">具体显存节约——大规模 70B 模型</h3>
+<h3 id="concrete-memory-savings-70b-model-at-scale"><span class="sec-num">2.2.6</span>具体显存节约——大规模 70B 模型</h3>
 <div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>显存预算——70B BF16 推理</span></div><div class="callout-body"><p><strong>设定：</strong>Llama-3 70B，BF16，单个 A100 80GB 节点（8 GPU，张量并行）。</p>
 <p><strong>模型权重：</strong>$70 \times 10^9 \times 2$ 字节 $= 140$ GB $\div$ 8 GPU $= 17.5$ GB/GPU。</p>
 <p><strong>KV cache 可用部分：</strong>$80 - 17.5 - 3$（开销）$= 59.5$ GB/GPU。</p>
@@ -324,11 +324,11 @@ $$</div>
 <p><strong>当 128 条并发序列每条 4096 个 token 时：</strong>$128 \times 4096 = 524{,}288$ 个 token——完全在预算之内。</p>
 <p><strong>若不使用 PagedAttention</strong>（为每条序列预分配最大长度 4096）：同样的计算，但碎片化平均浪费约 50% $\to$ 只能容纳 64 条序列。</p></div></div>
 <div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>块大小的权衡</span></div><div class="callout-body"><p>更大的块大小可减少块表开销，并提高内存访问局部性（更少的分散读取）。更小的块大小可减少内部碎片，并支持更细粒度的前缀共享。vLLM 默认每块 16 个 token，是一个不错的平衡。对于非常长的序列（10 万+ token），更大的块（32–64）可能更合适。</p></div></div>
-<h3 id="vllm-end-to-end-system">vLLM：端到端系统</h3>
+<h3 id="vllm-end-to-end-system"><span class="sec-num">2.2.7</span>vLLM：端到端系统</h3>
 <p>vLLM 将 PagedAttention 封装在一整套服务栈中：连续批处理（Continuous Batching）、前缀缓存（Prefix Caching）、投机解码（Speculative Decoding）以及张量并行的模型分片协同工作，最大化每美元 GPU 的吞吐。</p>
-<h3 id="architecture-overview">架构总览</h3>
+<h3 id="architecture-overview"><span class="sec-num">2.2.8</span>架构总览</h3>
 <figure class="doc-figure"><img src="../../assets/figures/fig_019_fig19.png" alt="vLLM 架构：请求自上而下流动。Scheduler 管理准入与抢占，Block Manager 负责虚拟到物理 KV cache 映射（像操作系统页表一样），Model Executor 在 GPU HBM 中从预分配的块池读取数据并执行批量推理。"><figcaption>vLLM 架构：请求自上而下流动。Scheduler 管理准入与抢占，Block Manager 负责虚拟到物理 KV cache 映射（像操作系统页表一样），Model Executor 在 GPU HBM 中从预分配的块池读取数据并执行批量推理。</figcaption></figure>
-<h3 id="core-components">核心组件</h3>
+<h3 id="core-components"><span class="sec-num">2.2.9</span>核心组件</h3>
 <ul>
 <li><strong>API Server</strong>：接收 OpenAI 兼容的请求（completions、chat）。对输入进行 tokenize，并创建“序列组（sequence groups）”（用于 beam search 或多样本）。</li>
 <li><p><strong>Scheduler</strong>：vLLM 的大脑。维护三个队列：</p>
@@ -348,7 +348,7 @@ $$</div>
 <li><strong>Model Executor</strong>：执行实际的 LLM 前向传播。管理跨 GPU 的张量并行，调度从分页 KV cache 块读取的注意力内核。</li>
 <li><strong>KV Cache Pool</strong>：预分配的 GPU 内存，划分为固定大小的块（默认每块 16 token $\times$ num_heads $\times$ head_dim $\times$ 2 字节）。运行时无动态分配 $\rightarrow$ 零碎片。</li>
 </ul>
-<h3 id="request-lifecycle-end-to-end-flow">请求生命周期（端到端流程）</h3>
+<h3 id="request-lifecycle-end-to-end-flow"><span class="sec-num">2.2.10</span>请求生命周期（端到端流程）</h3>
 <ol>
 <li><strong>到达</strong>：客户端发送 prompt。API server 将其 tokenize，创建一个 <code>SequenceGroup</code>，放入 <code>waiting</code> 队列。</li>
 <li><p><strong>调度</strong>：每一步，调度器执行：</p>
@@ -363,7 +363,7 @@ $$</div>
 <li><strong>块分配</strong>：每个 decode 步后，如果某条序列的最后一个块已满，Block Manager 分配一个新的物理块并将其映射到下一逻辑块。</li>
 <li><strong>完成</strong>：当一条序列遇到 EOS 或达到最大长度时，它会从 <code>running</code> 中移除。其物理块立即被释放 $\rightarrow$ 可供其他序列使用。响应被流式回传给客户端。</li>
 </ol>
-<h3 id="prefix-caching-automatic-prompt-caching">前缀缓存（自动 Prompt 缓存）</h3>
+<h3 id="prefix-caching-automatic-prompt-caching"><span class="sec-num">2.2.11</span>前缀缓存（自动 Prompt 缓存）</h3>
 <p>当多个请求共享相同前缀（系统 prompt、few-shot 示例）时：</p>
 <ol>
 <li>对每个逻辑块的 token 内容计算哈希。</li>
@@ -372,8 +372,8 @@ $$</div>
 <li>驱逐：LRU 策略。缓存块仅在内存压力需要时才被释放。</li>
 </ol>
 <p><strong>影响</strong>：对于具有长系统提示（2K+ token、所有用户共享）的聊天应用，前缀缓存可降低 TTFT 60–80%。</p>
-<h3 id="secvllm-guided-decoding">vLLM 中的引导（受约束）解码</h3>
-<p>vLLM 通过可插拔的后端原生支持受约束解码（参见 Section <a class="xref-link" href="../../part-1/ch01/index.html#secconstrained-decoding">受限解码（Constrained Decoding，结构化生成 Structured Generation）</a>），可以在服务期间以极小的性能开销<em>保证</em>结构化输出。</p>
+<h3 id="secvllm-guided-decoding"><span class="sec-num">2.2.12</span>vLLM 中的引导（受约束）解码</h3>
+<p>vLLM 通过可插拔的后端原生支持受约束解码（参见 Section <a class="xref-link" href="../../part-1/ch01/index.html#secconstrained-decoding">1.12.11 受限解码（Constrained Decoding，结构化生成 Structured Generation）</a>），可以在服务期间以极小的性能开销<em>保证</em>结构化输出。</p>
 <h4 class="para-heading">支持的约束类型。</h4>
 <p>OpenAI 兼容 API 通过 <code>guided_*</code> 参数或 <code>response_format</code> 字段接受约束：</p>
 <div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from openai import OpenAI
@@ -441,30 +441,30 @@ response = client.completions.create(
     </article>
     <aside class="doc-toc" aria-label="本页目录">
   <p class="toc-label">本页目录</p>
-  <div id="toc-list"><a href="#gpu-architecture-from-silicon-to-llm-training" class="toc-item toc-h2" data-target="gpu-architecture-from-silicon-to-llm-training">GPU 架构——从硅片到 LLM 训练</a>
-<a href="#why-gpus-for-deep-learning" class="toc-item toc-h3" data-target="why-gpus-for-deep-learning">为什么深度学习要用 GPU？</a>
-<a href="#nvidia-gpu-microarchitecture-generations" class="toc-item toc-h3" data-target="nvidia-gpu-microarchitecture-generations">NVIDIA GPU 微架构代际演进</a>
-<a href="#common-gpus-for-llm-training-and-inference" class="toc-item toc-h3" data-target="common-gpus-for-llm-training-and-inference">LLM 训练与推理常用 GPU</a>
-<a href="#gpu-internal-architecture-the-streaming-multiprocessor-sm" class="toc-item toc-h3" data-target="gpu-internal-architecture-the-streaming-multiprocessor-sm">GPU 内部架构——流式多处理器（SM）</a>
-<a href="#gpu-chip-scaling-across-generations" class="toc-item toc-h3" data-target="gpu-chip-scaling-across-generations">各代际 GPU 芯片的扩展</a>
-<a href="#gpu-memory-hierarchy-and-bandwidth" class="toc-item toc-h3" data-target="gpu-memory-hierarchy-and-bandwidth">GPU 内存层级与带宽</a>
-<a href="#arithmetic-intensity-and-the-roofline-model" class="toc-item toc-h3" data-target="arithmetic-intensity-and-the-roofline-model">算术强度与 Roofline 模型</a>
-<a href="#attention-is-memory-bound-ffn-is-compute-bound" class="toc-item toc-h3" data-target="attention-is-memory-bound-ffn-is-compute-bound">Attention 是内存密集的；FFN 是计算密集的</a>
-<a href="#tensor-cores" class="toc-item toc-h3" data-target="tensor-cores">Tensor Cores</a>
-<a href="#communication-architecture-nvlink-infiniband-and-pcie" class="toc-item toc-h3" data-target="communication-architecture-nvlink-infiniband-and-pcie">通信架构——NVLink、InfiniBand 与 PCIe</a>
-<a href="#vllm-pagedattention-and-high-throughput-inference" class="toc-item toc-h2" data-target="vllm-pagedattention-and-high-throughput-inference">vLLM——分页注意力与高吞吐推理</a>
-<a href="#the-kv-cache-fragmentation-problem" class="toc-item toc-h3" data-target="the-kv-cache-fragmentation-problem">KV cache 碎片化问题</a>
-<a href="#pagedattention-virtual-memory-for-kv-caches" class="toc-item toc-h3" data-target="pagedattention-virtual-memory-for-kv-caches">分页注意力——为 KV cache 引入虚拟内存</a>
-<a href="#benefits-of-pagedattention" class="toc-item toc-h3" data-target="benefits-of-pagedattention">PagedAttention 的收益</a>
-<a href="#continuous-batching" class="toc-item toc-h3" data-target="continuous-batching">连续批处理</a>
-<a href="#speculative-decoding-integration" class="toc-item toc-h3" data-target="speculative-decoding-integration">vLLM 中的投机解码</a>
-<a href="#concrete-memory-savings-70b-model-at-scale" class="toc-item toc-h3" data-target="concrete-memory-savings-70b-model-at-scale">具体显存节约——大规模 70B 模型</a>
-<a href="#vllm-end-to-end-system" class="toc-item toc-h3" data-target="vllm-end-to-end-system">vLLM：端到端系统</a>
-<a href="#architecture-overview" class="toc-item toc-h3" data-target="architecture-overview">架构总览</a>
-<a href="#core-components" class="toc-item toc-h3" data-target="core-components">核心组件</a>
-<a href="#request-lifecycle-end-to-end-flow" class="toc-item toc-h3" data-target="request-lifecycle-end-to-end-flow">请求生命周期（端到端流程）</a>
-<a href="#prefix-caching-automatic-prompt-caching" class="toc-item toc-h3" data-target="prefix-caching-automatic-prompt-caching">前缀缓存（自动 Prompt 缓存）</a>
-<a href="#secvllm-guided-decoding" class="toc-item toc-h3" data-target="secvllm-guided-decoding">vLLM 中的引导（受约束）解码</a></div>
+  <div id="toc-list"><a href="#gpu-architecture-from-silicon-to-llm-training" class="toc-item toc-h2" data-target="gpu-architecture-from-silicon-to-llm-training">2.1 GPU 架构——从硅片到 LLM 训练</a>
+<a href="#why-gpus-for-deep-learning" class="toc-item toc-h3" data-target="why-gpus-for-deep-learning">2.1.1 为什么深度学习要用 GPU？</a>
+<a href="#nvidia-gpu-microarchitecture-generations" class="toc-item toc-h3" data-target="nvidia-gpu-microarchitecture-generations">2.1.2 NVIDIA GPU 微架构代际演进</a>
+<a href="#common-gpus-for-llm-training-and-inference" class="toc-item toc-h3" data-target="common-gpus-for-llm-training-and-inference">2.1.3 LLM 训练与推理常用 GPU</a>
+<a href="#gpu-internal-architecture-the-streaming-multiprocessor-sm" class="toc-item toc-h3" data-target="gpu-internal-architecture-the-streaming-multiprocessor-sm">2.1.4 GPU 内部架构——流式多处理器（SM）</a>
+<a href="#gpu-chip-scaling-across-generations" class="toc-item toc-h3" data-target="gpu-chip-scaling-across-generations">2.1.5 各代际 GPU 芯片的扩展</a>
+<a href="#gpu-memory-hierarchy-and-bandwidth" class="toc-item toc-h3" data-target="gpu-memory-hierarchy-and-bandwidth">2.1.6 GPU 内存层级与带宽</a>
+<a href="#arithmetic-intensity-and-the-roofline-model" class="toc-item toc-h3" data-target="arithmetic-intensity-and-the-roofline-model">2.1.7 算术强度与 Roofline 模型</a>
+<a href="#attention-is-memory-bound-ffn-is-compute-bound" class="toc-item toc-h3" data-target="attention-is-memory-bound-ffn-is-compute-bound">2.1.8 Attention 是内存密集的；FFN 是计算密集的</a>
+<a href="#tensor-cores" class="toc-item toc-h3" data-target="tensor-cores">2.1.9 Tensor Cores</a>
+<a href="#communication-architecture-nvlink-infiniband-and-pcie" class="toc-item toc-h3" data-target="communication-architecture-nvlink-infiniband-and-pcie">2.1.10 通信架构——NVLink、InfiniBand 与 PCIe</a>
+<a href="#vllm-pagedattention-and-high-throughput-inference" class="toc-item toc-h2" data-target="vllm-pagedattention-and-high-throughput-inference">2.2 vLLM——分页注意力与高吞吐推理</a>
+<a href="#the-kv-cache-fragmentation-problem" class="toc-item toc-h3" data-target="the-kv-cache-fragmentation-problem">2.2.1 KV cache 碎片化问题</a>
+<a href="#pagedattention-virtual-memory-for-kv-caches" class="toc-item toc-h3" data-target="pagedattention-virtual-memory-for-kv-caches">2.2.2 分页注意力——为 KV cache 引入虚拟内存</a>
+<a href="#benefits-of-pagedattention" class="toc-item toc-h3" data-target="benefits-of-pagedattention">2.2.3 PagedAttention 的收益</a>
+<a href="#continuous-batching" class="toc-item toc-h3" data-target="continuous-batching">2.2.4 连续批处理</a>
+<a href="#speculative-decoding-integration" class="toc-item toc-h3" data-target="speculative-decoding-integration">2.2.5 vLLM 中的投机解码</a>
+<a href="#concrete-memory-savings-70b-model-at-scale" class="toc-item toc-h3" data-target="concrete-memory-savings-70b-model-at-scale">2.2.6 具体显存节约——大规模 70B 模型</a>
+<a href="#vllm-end-to-end-system" class="toc-item toc-h3" data-target="vllm-end-to-end-system">2.2.7 vLLM：端到端系统</a>
+<a href="#architecture-overview" class="toc-item toc-h3" data-target="architecture-overview">2.2.8 架构总览</a>
+<a href="#core-components" class="toc-item toc-h3" data-target="core-components">2.2.9 核心组件</a>
+<a href="#request-lifecycle-end-to-end-flow" class="toc-item toc-h3" data-target="request-lifecycle-end-to-end-flow">2.2.10 请求生命周期（端到端流程）</a>
+<a href="#prefix-caching-automatic-prompt-caching" class="toc-item toc-h3" data-target="prefix-caching-automatic-prompt-caching">2.2.11 前缀缓存（自动 Prompt 缓存）</a>
+<a href="#secvllm-guided-decoding" class="toc-item toc-h3" data-target="secvllm-guided-decoding">2.2.12 vLLM 中的引导（受约束）解码</a></div>
 </aside>
   </main>
   <footer class="doc-footer">

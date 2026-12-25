@@ -2,6 +2,11 @@
 
 > _The Hitchhiker's Guide to Agentic AI: From Foundations to Systems_ 中文翻译版在线阅读网站。
 
+🌐 **在线阅读网址（GitHub Pages）**：[https://weiyuansuisuipingan.github.io/agentic-ai-guide-web/](https://weiyuansuisuipingan.github.io/agentic-ai-guide-web/)
+
+[![Online Docs](https://img.shields.io/badge/在线阅读-GitHub%20Pages-10b981?style=for-the-badge)](https://weiyuansuisuipingan.github.io/agentic-ai-guide-web/)
+[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-blue?style=for-the-badge)](https://creativecommons.org/licenses/by-sa/4.0/)
+
 本项目基于 [Chasing1020/agentic-ai-guide-zh](https://github.com/Chasing1020/agentic-ai-guide-zh)（原作：Haggai Roitman《The Hitchhiker's Guide to Agentic AI: From Foundations to Systems》v1.3），将全书 6 大部分、30 章正文、5 篇卷首导读、72 张原书配图、108 道测验题与完整参考文献构建为静态在线阅读站点。
 
 ## 网站特性
