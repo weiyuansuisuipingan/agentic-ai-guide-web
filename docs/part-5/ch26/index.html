@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 26 章 · Agent 开发框架 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="is-active">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article is-current" href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 5 · 第 26 章</p>
+      <h1>第 26 章 · Agent 开发框架</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 36 分钟阅读</span><span class="doc-meta-pill">37 个小节</span><span class="doc-meta-pill">3 段代码</span><span class="doc-meta-pill">5 张图示</span></div>
+      
+      <p>从研究原型迁移到生产级 Agent 系统，是当前 AI 开发中最具挑战性的工程任务之一。学术论文往往在受控环境中展示惊艳的能力，而真实部署却暴露出远超任务性能本身的众多问题：对抗性输入下的可靠性、内部推理过程的可观测性、复杂多步骤 Workflow 的可测试性，以及在每天数百万请求规模下进行服务时的运维开销。本节梳理 Agent 开发框架的全景图——这些为应对上述挑战而出现的工具、库与平台——并就如何构建、测试、部署及迭代生产级 Agent 系统给出实用指引。</p>
+<h2 id="subsecengineering-gap">动机：工程能力的鸿沟</h2>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>为什么 Agent 工程化如此困难</span></div><div class="callout-body"><p>在 Jupyter notebook 中搭一个能干活的 Agent 并不难；但要让它在生产环境中稳定运行——处理边界情况、从故障中恢复、随负载扩展并持续改进——则需要完全不同的工程纪律。</p></div></div>
+<p>研究原型通常假设一个友善的环境：格式良好的输入、可用的 Tool、响应及时的 API，以及一位耐心的人类观察者随时准备在出错时重启流程。生产 Agent 享受不到这些奢侈条件。原型与生产之间的工程鸿沟体现在多个维度：</p>
+<h4 class="para-heading">可靠性。</h4>
+<p>生产级 Agent 必须优雅处理 Tool 失败、从部分状态损坏中恢复，并避免死循环或失控的 API 调用。错误处理必须是系统化的，而不能临时拼凑。</p>
+<h4 class="para-heading">可观测性。</h4>
+<p>当 Agent 给出错误答案或采取意外行动时，运维人员需要弄清楚<em>原因</em>。这要求对每一次 LLM 调用、Tool 调用和状态迁移都进行结构化日志记录，而不仅仅记录最终输出。</p>
+<h4 class="para-heading">可测试性。</h4>
+<p>Agent 行为是非确定性且依赖上下文的，传统的单元测试远不足以覆盖。完整的 Agent 测试需要专门的评测框架、黄金轨迹（golden trajectory）对比，以及行为测试套件。</p>
+<h4 class="para-heading">部署。</h4>
+<p>Agent 是有状态、长时间运行的进程，单次执行可能跨越数分钟乃至数小时。服务基础设施必须支持异步执行、检查点、故障后续跑（resumption），以及多租户隔离。</p>
+<h4 class="para-heading">迭代。</h4>
+<p>随着外部世界变化、API 演进以及用户行为漂移，生产 Agent 的表现会随时间退化。持续改进需要系统化的失败分析、Prompt 版本管理和微调流水线。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Agent 开发成熟度模型</span></div><div class="callout-body"><p>Agent 开发遵循如下成熟度演进路径：</p>
+<ol>
+<li><strong>原型阶段（Prototype）</strong>：单文件脚本、硬编码 Prompt、人工测试</li>
+<li><strong>Alpha 阶段</strong>：模块化代码、基本错误处理、人工评测</li>
+<li><strong>Beta 阶段</strong>：基于框架、自动化测试、预发布环境</li>
+<li><strong>生产阶段（Production）</strong>：完整可观测性、CI/CD、自动扩缩容、服务等级协议（SLA）</li>
+<li><strong>成熟阶段（Mature）</strong>：持续学习、A/B 测试、自我改进闭环</li>
+</ol>
+<p>大多数团队都低估了从第 2 阶段到第 3 阶段的跨度。</p></div></div>
+<h2 id="subsecagent-lifecycle">Agent 开发生命周期</h2>
+<p>结构化的开发生命周期能帮助团队系统地从概念走向生产。图 <a class="xref-link" href="../../part-5/ch26/index.html#figagent-lifecycle">相关图示</a> 展示了五个主要阶段。</p>
+<figure class="doc-figure" id="figagent-lifecycle"><img src="../../assets/figures/fig_072_agent-lifecycle.png" alt="Agent 开发生命周期。每个阶段的反馈环确保持续改进。"><figcaption>Agent 开发生命周期。每个阶段的反馈环确保持续改进。</figcaption></figure>
+<h3 id="phase-1-design">阶段 1：设计</h3>
+<p>设计阶段在尚未写下一行代码之前，先确定 Agent 的<em>能力边界（capability envelope）</em>——它能做什么、不能做什么。</p>
+<p><strong>定义能力。</strong> 从能力矩阵开始：以结构化清单列出 Agent 应处理的任务、必须拒绝的边界情况、以及明确不在范围内的行为。该文档将成为后续评测标准的依据。</p>
+<p><strong>Tool 选择。</strong> 每个 Tool 都应有明确的目的、定义良好的输入输出，以及失败模式规范。过度配置 Tool 是常见错误：Tool 过多的 Agent 会因 Tool 选择混乱而表现退化，同时延迟也会上升。</p>
+<p><strong>约束规范。</strong> 生产 Agent 需要显式约束：每次请求允许的最大 Tool 调用次数、网页浏览的允许域名、数据访问权限以及输出格式要求。这些约束应同时编入系统 Prompt <em>并且</em>以程序方式强制执行。</p>
+<h3 id="phase-2-implementation">阶段 2：实现</h3>
+<p>实现阶段涉及三件相互交织的事：Prompt 工程、Tool 集成和编排逻辑。</p>
+<p><strong>Prompt 工程。</strong> 生产 Agent 的系统 Prompt 是活的文档，需要版本控制、结构化测试和谨慎的变更管理。常用技术包括思维链（Chain-of-Thought, CoT）脚手架、少样本（Few-shot）示例、显式输出格式说明以及角色（persona）定义。</p>
+<p><strong>Tool 集成。</strong> 每个 Tool 都实现为带类型接口的函数，具备完善的错误处理，并在可能时保证幂等性。Tool 的描述（LLM 用于判断何时调用）与 Tool 实现本身同等重要。</p>
+<p><strong>编排。</strong> 编排层管理 Agent 循环：调用 LLM、解析 Tool 调用、执行 Tool、更新状态、并决定何时终止。框架选型（见 <a class="xref-link" href="../../part-5/ch26/index.html#subsecframeworks">主流框架深度剖析</a> 节）会显著影响该层的组织方式。</p>
+<h3 id="phase-3-testing">阶段 3：测试</h3>
+<p>Agent 测试将在 <a class="xref-link" href="../../part-5/ch26/index.html#subsecagent-testing">Agent 测试与评测</a> 节深入介绍。核心原则是<em>在多个粒度上测试</em>：单个 Tool、完整 Agent 循环以及端到端的用户场景。</p>
+<h3 id="phase-4-deployment">阶段 4：部署</h3>
+<p>部署相关问题见 <a class="xref-link" href="../../part-5/ch26/index.html#subsecproduction-deployment">生产部署模式</a> 节。关键抉择包括同步与异步执行、状态持久化策略以及扩展架构。</p>
+<h3 id="phase-5-iteration">阶段 5：迭代</h3>
+<p>迭代阶段闭合「生产行为」与「系统改进」之间的反馈环。它需要：</p>
+<ul>
+<li><strong>失败日志</strong>：每一次 Agent 失败都连带完整上下文（输入、轨迹、错误）一起记录</li>
+<li><strong>失败分类</strong>：按类型（Tool 错误、推理错误、幻觉、循环）对失败进行分类，以识别系统性问题</li>
+<li><strong>Prompt 更新</strong>：Prompt 改动在部署前先通过回归测试套件检验</li>
+<li><strong>微调</strong>：当 Prompt 工程触及瓶颈时，在精选轨迹上微调可以提升表现</li>
+<li><strong>A/B 测试</strong>：以严谨的统计方法在生产流量上验证新版 Agent</li>
+</ul>
+<h2 id="subsecframeworks">主流框架深度剖析</h2>
+<p>Agent 框架生态快速增长，每个框架都体现了不同的设计哲学与目标场景。我们深入剖析当下采用最广泛的几个框架。</p>
+<h3 id="subsubseclanggraph">LangGraph</h3>
+<p>LangGraph <a class="cite-link" href="../../references/index.html#bib-langchain2024langgraph" title="LangChain Inc (2024). LangGraph: Build Stateful Multi-Actor Applications with LLMs">[191]</a> 由 LangChain Inc.\ 开发，将 Agent 执行建模为一个<em>有向图</em>：节点表示计算步骤，边表示步骤之间的迁移。这种基于图的抽象提供了对 Agent 流程的显式控制，使复杂多步骤行为更易于推理、测试与调试。</p>
+<h4 class="para-heading">核心概念。</h4>
+<ul>
+<li><strong>State（状态）</strong>：一个带类型的字典（使用 Python 的 <code>TypedDict</code> 或 Pydantic），它在图中流动，并由每个节点更新</li>
+<li><strong>Nodes（节点）</strong>：接收当前状态并返回状态更新的 Python 函数</li>
+<li><strong>Edges（边）</strong>：节点之间的迁移，可以是无条件的，也可以是条件的（按状态路由）</li>
+<li><strong>Checkpointing（检查点）</strong>：内置的图状态持久化，支持暂停／恢复以及人机协同（Human-in-the-Loop）Workflow</li>
+<li><strong>Subgraphs（子图）</strong>：可组合、可嵌套到更大图中的图组件</li>
+</ul>
+<h4 class="para-heading">状态管理。</h4>
+<p>LangGraph 的状态管理是其最强大的特性之一。状态 schema 充当节点之间的契约，使数据流显式且类型安全：</p>
+<h4 class="para-heading">检查点与人机协同。</h4>
+<p>LangGraph 的 checkpointer 在每次节点执行后保存图状态。它支持：</p>
+<ul>
+<li><strong>续跑</strong>：长时间运行的 Agent 可以暂停并恢复而不丢失进度</li>
+<li><strong>人工审批</strong>：图可以在指定节点暂停，等待人工输入后再继续</li>
+<li><strong>时光回溯</strong>：运维人员可以从任意检查点重放执行以进行调试</li>
+</ul>
+<p>下面两段代码把上述全部要素——状态 schema、Tool 节点、条件路由、检查点与调用——组合成一个完整的研究型 Agent：迭代收集信息并综合输出报告。</p>
+<figure class="doc-figure" id="figlanggraph-graph"><img src="../../assets/figures/fig_073_langgraph-graph.png" alt="研究型 Agent 的 LangGraph 执行图。条件边实现了 Tool 使用循环与错误处理。"><figcaption>研究型 Agent 的 LangGraph 执行图。条件边实现了 Tool 使用循环与错误处理。</figcaption></figure>
+<h3 id="subsubsecautogen">AutoGen（Microsoft）</h3>
+<p>AutoGen <a class="cite-link" href="../../references/index.html#bib-wu2023autogen" title="Wu, Qingyun and Bansal, Gagan and Zhang, Jieyu and others (2023). AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation">[374]</a> 由 Microsoft Research 开发，采用了截然不同的思路：它将 Agent 建模为通过结构化消息传递进行通信的<em>可对话实体（conversable entity）</em>。AutoGen 不局限于单个 Agent 循环，而是支持多个 Agent 在共享会话中协作以求解复杂任务。</p>
+<h4 class="para-heading">Conversable Agents。</h4>
+<p>每个 AutoGen Agent 都是一个 <code>ConversableAgent</code>，具备：</p>
+<ul>
+<li>一条 <strong>系统消息</strong>，定义其角色与能力</li>
+<li>一种 <strong>人类输入模式</strong>，控制何时征求人工输入（<code>ALWAYS</code>、<code>NEVER</code>、<code>TERMINATE</code>）</li>
+<li>一份 <strong>代码执行配置</strong>，指定是否以及如何运行代码</li>
+<li>一份可调用 Tool 的 <strong>函数映射表</strong></li>
+</ul>
+<h4 class="para-heading">群聊（Group Chat）模式。</h4>
+<p>AutoGen 的 <code>GroupChat</code> 让多个 Agent 在同一会话中协作。<code>GroupChatManager</code> 负责协调发言轮转，可采用轮询（round-robin）、基于 LLM 的发言者选择或自定义路由逻辑。</p>
+<h4 class="para-heading">代码执行 Agent。</h4>
+<p>代码执行能力是 AutoGen 的一大特色。<code>UserProxyAgent</code> 可在沙箱环境（Docker 容器或本地进程）中执行 Python 与 shell 代码，使 Agent 能够迭代地编写、测试和修复代码。</p>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>AutoGen 安全注意事项</span></div><div class="callout-body"><p>代码执行 Agent 可以运行任意代码。在生产环境中务必使用 Docker 进行隔离。将 <code>code_execution_config</code> 配置为 <code>&quot;use_docker&quot;: True</code> 并限制网络访问。绝不可以高权限运行 AutoGen 的代码执行 Agent。</p></div></div>
+<h3 id="subsubseccrewai">CrewAI</h3>
+<p>CrewAI <a class="cite-link" href="../../references/index.html#bib-moura2023crewai" title="Moura, João (2023). CrewAI: Framework for Orchestrating Role-Playing Autonomous AI Agents">[252]</a> 为多 Agent 系统引入了一种<em>基于角色（role-based）</em>的范式，灵感来自组织管理学。Agent 通过其职业角色、目标和背景故事来定义——这一设计借力 LLM 对人类组织结构的理解。</p>
+<h4 class="para-heading">核心抽象。</h4>
+<ul>
+<li><strong>Agent</strong>：由 <code>role</code>（角色）、<code>goal</code>（目标）、<code>backstory</code>（背景故事）和可用 <code>tools</code>（工具）定义</li>
+<li><strong>Task</strong>：一项具体任务，包含 <code>description</code>（描述）、<code>expected_output</code>（预期输出）以及指定的 <code>agent</code></li>
+<li><strong>Crew</strong>：Agent 与任务的集合，附带执行 <code>process</code>（顺序或层级）</li>
+<li><strong>Process</strong>：执行策略——<code>sequential</code>（任务按顺序运行）或 <code>hierarchical</code>（由 manager Agent 进行任务分派）</li>
+</ul>
+<h4 class="para-heading">层级化执行（Hierarchical Process）。</h4>
+<p>在层级模式下，CrewAI 会自动创建一个 manager Agent，根据各 worker Agent 的角色与能力把任务分派下去。这种方式贴近真实组织结构，能在无需显式排序的情况下处理复杂且相互依赖的 Workflow。</p>
+<h3 id="subsubsecopenai-agents">OpenAI Assistants API 与 Agents SDK</h3>
+<p>OpenAI 为 Agent 开发提供了两套互补产品：<strong>Assistants API</strong>，面向有状态 Agent 的托管基础设施；以及 <strong>Agents SDK</strong> <a class="cite-link" href="../../references/index.html#bib-openai2024agentssdk" title="OpenAI (2025). OpenAI Agents SDK">[268]</a>（前身为 Swarm），一个面向多 Agent 编排的轻量 Python 库。</p>
+<h4 class="para-heading">Assistants API 架构。</h4>
+<p>Assistants API 通过三个核心对象在服务端管理 Agent 状态：</p>
+<ul>
+<li><strong>Assistant</strong>：一个已配置的 Agent，包含模型、指令和 Tool</li>
+<li><strong>Thread</strong>：与用户会话关联的持久化对话历史</li>
+<li><strong>Run</strong>：Assistant 在某 Thread 上的一次执行，具有状态生命周期（<code>queued</code> $\to$ <code>in_progress</code> $\to$ <code>requires_action</code> $\to$ <code>completed</code>）</li>
+</ul>
+<h4 class="para-heading">内置 Tool。</h4>
+<p>Assistants API 提供三种无需外部基础设施的托管 Tool：</p>
+<ul>
+<li><strong>Code Interpreter</strong>：在带文件 I/O 的沙箱环境中执行 Python</li>
+<li><strong>File Search</strong>：基于向量库（vector store）的上传文档检索</li>
+<li><strong>Web Search</strong>：实时网页浏览（在部分模型中可用）</li>
+</ul>
+<h4 class="para-heading">OpenAI Agents SDK：Swarm 模式。</h4>
+<p>Agents SDK 提供了一个面向多 Agent 交接（handoff）的轻量框架。核心原语是 <em>handoff</em>：一个 Agent 可以把控制权连同上下文一起移交给另一个 Agent，从而支持由专门化 Agent 处理特定子任务的模块化架构。</p>
+<h3 id="subsubsecdspy">DSPy</h3>
+<p>DSPy <a class="cite-link" href="../../references/index.html#bib-khattab2023dspy" title="Khattab, Omar and Singhvi, Arnav and Maheshwari, Paridhi and others (2024). DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines">[172]</a>（Declarative Self-improving Python，声明式自改进 Python）采用了截然不同的 Agent 开发思路：与其手工调 Prompt，DSPy 通过自动化优化<em>编译</em>高层程序规约（program specification）为优化后的 Prompt。</p>
+<h4 class="para-heading">核心理念。</h4>
+<p>DSPy 把模块<em>应做什么</em>（signature）与<em>应怎样做</em>（Prompt）分离开来。然后由优化器搜索最佳 Prompt 与少样本示例，使其在开发集上的某项指标最大化。这让 DSPy 程序对模型更替更鲁棒，并省去了手工 Prompt 调优的麻烦。</p>
+<h4 class="para-heading">优化器（Optimizer）。</h4>
+<p>DSPy 的优化器可以自动改进程序性能：</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>何时使用 DSPy</span></div><div class="callout-body"><p>DSPy 在以下场景表现尤佳：(1) 有明确的评测指标；(2) 拥有 50 条以上样本的开发集；(3) 需要把 Agent 在不同 LLM 之间迁移；或 (4) 手工 Prompt 工程已陷入瓶颈。它不太适合那种「正确」输出本身就主观的高度创意类任务。</p></div></div>
+<h3 id="subsubsecsemantic-kernel">Semantic Kernel（Microsoft）</h3>
+<p>Semantic Kernel <a class="cite-link" href="../../references/index.html#bib-microsoft2023semantickernel" title="Microsoft (2023). Semantic Kernel: SDK for Integrating AI Models into Applications">[246]</a>（SK）是 Microsoft 面向企业的 Agent 框架，专为与已有软件系统及组织级 Workflow 集成而设计。它提供一种<em>插件架构（plugin architecture）</em>，让开发者能把已有业务逻辑暴露为 AI 可调用的函数。</p>
+<h4 class="para-heading">插件架构。</h4>
+<p>插件是 kernel 可调用的函数集合（即「skill」），可通过以下方式定义：</p>
+<ul>
+<li><strong>原生函数</strong>：使用 <code>@kernel_function</code> 装饰的普通 Python/C# 方法</li>
+<li><strong>Prompt 函数</strong>：以文件形式存放的参数化 Prompt 模板</li>
+<li><strong>OpenAPI 插件</strong>：从 OpenAPI 规范自动生成</li>
+</ul>
+<h4 class="para-heading">记忆与连接器。</h4>
+<p>Semantic Kernel 的记忆系统通过统一接口支持多种后端（Azure Cognitive Search、Chroma、Pinecone、Weaviate）。其连接器系统支持与 Microsoft 365、Azure DevOps 以及自定义 REST API 等企业服务的集成。</p>
+<h4 class="para-heading">聚焦企业集成。</h4>
+<p>SK 特别适合企业部署，原因包括：</p>
+<ul>
+<li>针对 .NET 生态的原生 C# 支持</li>
+<li>与 Azure OpenAI 的集成，支持托管身份（managed identity）认证</li>
+<li>合规友好的架构，自带审计日志</li>
+<li>支持本地（on-premises）模型部署</li>
+</ul>
+<h3 id="subsubsecnooa">NVIDIA OO Agents（NOOA）</h3>
+<p>NOOA <a class="cite-link" href="../../references/index.html#bib-nvidia_oo_agents_2026" title="Furgale, Paul and Klingler, Severin and Nolan, James and Staats, Matt and Di Lorenzo, Gaia and Martinez Abad, Elisa and Schueler, Christian and Dinu, Razvan and Devoto, Alessio and Berard, Pascal and Kaplun, Gal and Sarafian, Elad and Roveri, Riccardo and Derczynski, Leon and Silveira Cabral, Ricardo (2026). NVIDIA-labs OO Agents: Native Python Object-Oriented Agents">[452]</a> 是 NVIDIA 的模型无关框架，建立在一个激进的前提之上：<strong>Agent 就是一个 Python 对象</strong>。其他框架引入 DSL、图定义或重度装饰器抽象，而 NOOA 把 Agent 概念直接映射到 Python 的原生构造上——字段即状态，方法即能力，docstring 即提示，类型注解即契约。方法体为字面 <code>...</code>（Python 的 <code>Ellipsis</code>）的方法成为<em>智能体方法（agentic method）</em>：在运行时由 LLM 驱动的循环实现。方法体为普通代码的方法保持为确定性 Python，开发者与模型都可以调用。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>NOOA 设计映射</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>Agent 概念</strong></th><th><strong>Python 构造</strong></th></tr></thead><tbody><tr><td>Agent 身份与指令</td><td>类 + 类 docstring</td></tr><tr><td>持久状态</td><td>实例字段（带类型）</td></tr><tr><td>能力 / 工具</td><td><code>self</code> 上的方法</td></tr><tr><td>提示</td><td>方法 docstring</td></tr><tr><td>I/O 契约</td><td>类型注解</td></tr><tr><td>LLM 驱动行为</td><td>方法体 = <code>...</code></td></tr><tr><td>确定性逻辑</td><td>方法体 = 普通代码</td></tr></tbody></table></div></div></div>
+<h4 class="para-heading">核心编程模型。</h4>
+<p>该框架的核心洞见是：Python 早已具备 Agent 所需的抽象。考虑一个总结论文并维护阅读清单的研究 Agent：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">NOOA Agent：状态、确定性方法与智能体方法</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from nooa import Agent
+from nooa.unifiedllm import get_llm_client
+from pydantic import BaseModel, Field
+
+llm = get_llm_client(&quot;claude-sonnet-4-5-20250514&quot;)
+
+class PaperSummary(BaseModel):
+    title: str
+    key_findings: list[str]
+    relevance_score: float = Field(ge=0, le=1)
+
+class ResearchAgent(Agent, llm=llm):
+    &quot;&quot;&quot;You are a research assistant specializing in ML papers.
+    Summarize concisely. Score relevance to the user&#x27;s topic.&quot;&quot;&quot;
+
+    # 状态：实例上的类型化字段
+    topic: str
+    reading_list: list[PaperSummary] = []
+
+    # 确定性方法：普通 Python，可由模型或开发者调用
+    def top_papers(self, n: int = 5) -&gt; list[PaperSummary]:
+        &quot;&quot;&quot;Return the highest-relevance papers seen so far.&quot;&quot;&quot;
+        return sorted(
+            self.reading_list,
+            key=lambda p: p.relevance_score,
+            reverse=True
+        )[:n]
+
+    # 智能体方法：由 LLM 在运行时实现
+    async def summarize(self, abstract: str) -&gt; PaperSummary:
+        &quot;&quot;&quot;Read the abstract and produce a structured summary.
+        Score relevance against self.topic.&quot;&quot;&quot;
+        ...
+
+    async def literature_review(self, abstracts: list[str]) -&gt; str:
+        &quot;&quot;&quot;Summarize each abstract, add to reading_list,
+        then synthesize a literature review of the top findings.&quot;&quot;&quot;
+        ...</code></pre></div>
+<p>三件事同时发生：(1) <code>top_papers</code> 是普通方法——可单元测试、确定性，并且在智能体执行期间也可作为可调用工具提供给 LLM；(2) <code>summarize</code> 返回带类型的 <code>PaperSummary</code>——框架会依据 Pydantic schema 自动校验 LLM 输出，失败时重试；(3) <code>literature_review</code> 可以在内部同时调用 <code>summarize</code> 与 <code>top_papers</code>，在单一控制流中组合智能体逻辑与确定性逻辑。</p>
+<h4 class="para-heading">代码即动作。</h4>
+<p>当模型执行一个智能体方法时，它不输出 JSON 工具调用。相反，它在 Jupyter 风格的 REPL 中编写 Python 代码，可以访问 <code>self</code>、import 与任何辅助方法。这意味着模型的动作空间是整个 Python 语言——它可以循环、分支、捕获异常、组合方法调用，而框架无需把每个可能的动作定义成独立的工具 schema：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">LLM 在智能体方法内部生成的内容</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 在 literature_review(...) 中，模型会写：
+for abstract in abstracts:
+    summary = await self.summarize(abstract)
+    self.reading_list.append(summary)
+
+top = self.top_papers(n=5)
+review = &quot;Key findings from top papers:\n&quot;
+for p in top:
+    review += f&quot;- {p.title}: {&#x27;, &#x27;.join(p.key_findings)}\n&quot;
+return review</code></pre></div>
+<p>模型编写的代码会调用 <code>self.summarize</code>——它本身也是一个智能体方法。这就产生了嵌套的 Agent 循环：外层 <code>literature_review</code> 循环把每篇论文委派给内层 <code>summarize</code> 循环，并完整追踪父子 span 层级。</p>
+<h4 class="para-heading">按引用传递与活对象。</h4>
+<p>与把工具输入序列化为 JSON 的框架不同，NOOA 按引用传递 Python 对象。当方法收到 <code>Order</code> 或 <code>Database</code> 对象时，模型可以在沙箱化的 REPL 中调用它的方法、检查它的字段、修改它的状态。这消除了 Agent 对象模型与序列化边界之间的阻抗失配。</p>
+<h4 class="para-heading">多 Agent 组合。</h4>
+<p>Agent 通过 Python 的对象模型自然组合——一个 Agent 持有对另一个 Agent 的引用：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">NOOA 通过对象引用做多 Agent 组合</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">class PlannerAgent(Agent, llm=llm):
+    &quot;&quot;&quot;Decompose complex research tasks into sub-tasks.&quot;&quot;&quot;
+
+    researcher: ResearchAgent  # 子智能体，从父智能体继承 llm
+
+    async def deep_dive(self, question: str) -&gt; str:
+        &quot;&quot;&quot;Break the question into sub-questions, delegate each
+        to self.researcher, then synthesize a final answer.&quot;&quot;&quot;
+        ...</code></pre></div>
+<p>规划者的智能体方法可以直接调用 <code>self.researcher.summarize(...)</code> 或 <code>self.researcher.literature_review(...)</code>——没有消息总线、没有序列化协议，只是恰好会触发嵌套 LLM 循环的 Python 方法调用。</p>
+<h4 class="para-heading">追踪与可观测性。</h4>
+<p>默认情况下，每次 LLM 调用、代码执行与方法调用都会被追踪，并保留父子 span 关系。内置的追踪查看器（<code>nooa start-dev</code>）为嵌套的智能体执行提供实时可见性，无需外部可观测性基础设施。</p>
+<h4 class="para-heading">模型无关性。</h4>
+<p>NOOA 支持任何通过其 <code>UnifiedLLM</code> 层可访问的模型：Anthropic、OpenAI、通过 Ollama 的本地模型，或通过 vLLM 的自托管端点。同一个 Agent 类可以在不同提供商之间原样工作——模型选择是构造参数，而不是架构决策。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>何时选择 NOOA</span></div><div class="callout-body"><p>当你有以下需求时，NOOA 是合适的选择：</p>
+<ul>
+<li>极小的抽象开销——懂 Python 就懂这个框架</li>
+<li>带自动校验与重试的类型安全 I/O</li>
+<li>通过标准 <code>pytest</code> 可测试（mock 掉 LLM，正常测试确定性方法）</li>
+<li>代码即动作，而非僵硬的工具 schema</li>
+<li>无序列化边界的嵌套 Agent 组合</li>
+</ul>
+<p>权衡：NOOA 是研究级软件（2026 年 7 月），没有 LangGraph 或 Semantic Kernel 那样的生产加固、托管部署或生态集成。它优先的是编程模型的清晰，而非运维成熟度。</p></div></div>
+<h2 id="subsecopen-source-tooling">开源 Agent 工具链</h2>
+<p>除主要的商业框架外，围绕 Agent 开发的具体环节也涌现出丰富的开源工具生态。相比全栈框架，这些工具往往提供更高的灵活度和透明度。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>开源 Agent 哲学</span></div><div class="callout-body"><p>开源 Agent 工具优先追求可组合性而非便利性。它们并不强加一套完整架构，而是提供定义良好的构件，由开发者按需自由组装。</p></div></div>
+<h3 id="modular-agent-architectures">模块化 Agent 架构</h3>
+<p>模块化方案把 Agent 系统拆解为可独立替换的组件：</p>
+<figure class="doc-figure" id="figmodular-arch"><img src="../../assets/figures/fig_074_modular-arch.png" alt="模块化 Agent 架构。编排器将任务派发给各核心服务；每个服务自管其存储。虚线表示可选的跨服务通信。"><figcaption>模块化 Agent 架构。编排器将任务派发给各核心服务；每个服务自管其存储。虚线表示可选的跨服务通信。</figcaption></figure>
+<h3 id="key-open-source-building-blocks">关键开源构件</h3>
+<h4 class="para-heading">Prompt 管理。</h4>
+<ul>
+<li><strong>Promptflow</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>（Microsoft）：可视化的 Prompt 工程与评测</li>
+<li><strong>Guidance</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>（Microsoft）：代码与 Prompt 交织的约束生成</li>
+<li><strong>LMQL</strong> <a class="cite-link" href="../../references/index.html#bib-beurerkellner2023lmql" title="Beurer-Kellner, Luca and Fischer, Marc and Vechev, Martin (2023). Prompting Is Programming: A Query Language for Large Language Models">[25]</a>：类 SQL 的 LLM Prompt 查询语言，支持约束</li>
+<li><strong>Outlines</strong> <a class="cite-link" href="../../references/index.html#bib-willard2023outlines" title="Willard, Brandon T. and Louf, Rémi (2023). Efficient Guided Generation for Large Language Models">[367]</a>：基于正则与 JSON schema 约束的结构化生成</li>
+</ul>
+<h4 class="para-heading">Tool 注册表。</h4>
+<ul>
+<li><strong>Composio</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：250+ 个预置 Tool 集成，自带 OAuth 管理</li>
+<li><strong>Toolhouse</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：带沙箱的托管 Tool 执行</li>
+<li><strong>E2B</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：面向 Agent 代码运行的代码执行沙箱</li>
+</ul>
+<h4 class="para-heading">记忆存储。</h4>
+<ul>
+<li><strong>Mem0</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：带自动摘要的自适应记忆层</li>
+<li><strong>Zep</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：带时间感知（temporal awareness）的长期记忆</li>
+<li><strong>Letta</strong> <a class="cite-link" href="../../references/index.html#bib-packer2023memgpt" title="Packer, Charles and Fang, Vivian and Patil, Shishir G. and Lin, Kevin and Wooders, Sarah and Gonzalez, Joseph E. (2023). MemGPT: Towards LLMs as Operating Systems">[271]</a>（原名 MemGPT）：具备自管理记忆层级的 Agent</li>
+</ul>
+<h4 class="para-heading">评测框架。</h4>
+<ul>
+<li><strong>RAGAS</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：面向 RAG 的专用评测指标</li>
+<li><strong>DeepEval</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：面向 LLM 输出的单元测试框架</li>
+<li><strong>Promptfoo</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：基于 CLI 的 Prompt 评测与红队测试</li>
+<li><strong>AgentBench</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span>：面向 Agent 能力的标准化基准</li>
+</ul>
+<h4 class="para-heading">自托管 Agent 运行时。</h4>
+<p><strong>OpenClaw</strong><span class="inline-note">（注：<span class="lit-dollar">$</span>）</span> 是一个自托管的网关，通过模块化的 <em>skill</em> 系统把 LLM 接入真实世界的 Tool。与上文的开发框架不同，OpenClaw 强调的是<em>部署</em>层：多渠道集成（Slack、Discord、WhatsApp、Teams）、事件驱动的常驻执行、沙箱化的 Tool 运行，以及面向高影响动作的审批门控。其架构将 <em>tools</em>（低层动作，例如 shell 命令或 API 调用）与 <em>skills</em>（更高层的能力，用规划逻辑来编排 tools）分离，使得在无需重写核心代码的前提下，扩展 Agent 的能力面变得轻而易举。</p>
+<h3 id="interoperability-standards">互操作标准</h3>
+<p>Agent 生态正在向若干互操作标准收敛：</p>
+<ul>
+<li><strong>模型上下文协议（Model Context Protocol, MCP）</strong> <a class="cite-link" href="../../references/index.html#bib-anthropic-mcp-2024" title="Anthropic (2024). Model Context Protocol">[9]</a>：Anthropic 提出的 Tool 与资源暴露开放标准，使任何 MCP 兼容 Tool 都能与任何 MCP 兼容 Agent 协作（详见第 <a class="xref-link" href="../../part-5/ch22/index.html">第 22 章</a> 章）</li>
+<li><strong>智能体到智能体协议（Agent-to-Agent, A2A）</strong> <a class="cite-link" href="../../references/index.html#bib-google-a2a-2025" title="Google (2025). Agent2Agent (A2A) Protocol">[107]</a>：Google 提出的 Agent 间通信与任务委派开放标准（详见第 <a class="xref-link" href="../../part-5/ch24/index.html">第 24 章</a> 章）</li>
+<li><strong>Tool 的 OpenAPI 化</strong>：用 OpenAPI 规范定义 Tool 接口，实现 Tool 的自动发现与集成（见下文）</li>
+</ul>
+<h4 class="para-heading">OpenAPI 作为 Tool 接口层。</h4>
+<p>OpenAPI 规范13（前身为 Swagger）以机器可读形式描述 REST API——端点、参数、请求/响应 schema 以及认证要求。Agent 框架越来越多地把 OpenAPI 规范当作<em>零代码 Tool 定义</em>层：不再为每个 API 手写 Tool 包装器，Agent 在运行时解析规范并自动生成可调用 Tool。</p>
+<p>转换流水线工作流程如下：</p>
+<ol>
+<li><strong>解析</strong>：读取 OpenAPI 规范（JSON/YAML），并解析 <code>$ref</code> 引用。</li>
+<li><strong>发现</strong>：提取每个操作（<code>GET /pets/{id}</code>、<code>POST /orders</code> 等）。</li>
+<li><strong>生成</strong>：把每个操作转换为函数调用 schema——Tool 名取自 <code>operationId</code>，描述取自 <code>summary</code>，参数取自规范的 <code>parameters</code> 与 <code>requestBody</code> 字段。</li>
+<li><strong>执行</strong>：当 LLM 发出 Tool 调用时，根据其提供的参数构造 HTTP 请求（URL、header、查询参数、body）并发送。</li>
+<li><strong>返回</strong>：将 API 响应回灌到 Agent 的上下文中。</li>
+</ol>
+<p>该模式被 Google ADK14、Semantic Kernel（作为「OpenAPI 插件」）、LangChain 的 <code>OpenAPIToolkit</code> 以及 <code>openapi-llm</code>15 等独立库支持。其关键优势在于：任何已有 API 文档的组织都可以让自家 API 在不写额外代码的情况下被 Agent 调用——规范<em>就是</em> Tool 定义。</p>
+<h2 id="subsecagent-testing">Agent 测试与评测</h2>
+<p>测试 Agent 需要一套多层策略，以应对非确定性、有状态、多步骤系统所特有的挑战。</p>
+<figure class="doc-figure" id="figtesting-pyramid"><img src="../../assets/figures/fig_075_testing-pyramid.png" alt="Agent 测试金字塔。下层数量多且更快；上层提供更高的可信度。"><figcaption>Agent 测试金字塔。下层数量多且更快；上层提供更高的可信度。</figcaption></figure>
+<h3 id="unit-testing-individual-tools">Tool 的单元测试</h3>
+<p>每个 Tool 都应单独接受完整测试套件覆盖：正常路径、错误情况和边界情况：</p>
+<h3 id="integration-testing-full-agent-loops">完整 Agent 循环的集成测试</h3>
+<p>集成测试用于验证 Agent 能正确编排 Tool 以完成任务：</p>
+<h3 id="regression-testing-with-golden-trajectories">基于黄金轨迹的回归测试</h3>
+<p>黄金轨迹测试捕获已知正确的 Agent 行为，并检测回归：</p>
+<h3 id="behavioral-testing">行为测试</h3>
+<p>行为测试用于验证 Agent 遵守既定约束与策略：</p>
+<h3 id="cost-and-latency-testing">成本与延迟测试</h3>
+<h2 id="subsecobservability">可观测性与调试</h2>
+<p>生产级 Agent 系统需要完整的可观测性，以诊断故障、优化性能并保证合规。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Agent 可观测性的三大支柱</span></div><div class="callout-body"><ol>
+<li><strong>Trace（轨迹）</strong>：每一次 LLM 调用、Tool 调用与状态迁移的完整执行记录</li>
+<li><strong>Metric（指标）</strong>：成本、延迟、成功率和 Tool 使用情况的聚合统计</li>
+<li><strong>Log（日志）</strong>：用于调试与审计的结构化事件日志</li>
+</ol></div></div>
+<h3 id="tracing-agent-execution">追踪 Agent 执行</h3>
+<p>现代 Agent 可观测平台提供了针对 LLM 工作负载定制的分布式追踪：</p>
+<ul>
+<li><strong>LangSmith</strong>16：与 LangChain/LangGraph 深度集成；在每一步捕获完整的 prompt/response 对、Token 数量与延迟</li>
+<li><strong>Arize Phoenix</strong>17：带 LLM 专用指标（幻觉检测、相关性打分）的开源可观测性</li>
+<li><strong>Braintrust</strong>18：聚焦评测的平台，支持 A/B 测试与 Prompt 版本管理</li>
+<li><strong>Weights &amp; Biases Weave</strong>：将实验追踪扩展到 Agent 轨迹</li>
+<li><strong>OpenTelemetry</strong>19：标准化的可观测性插桩协议，对 LLM 的支持日益完善</li>
+</ul>
+<h3 id="failure-categorization">失败分类</h3>
+<p>系统化的失败分析需要一套失败模式分类法。如果缺少结构化分类，工程团队就会被即兴调试耗尽——只医表象、不治根因。下面这套分类涵盖了生产 Agent 系统中最常见的六类失败，以及它们的可观察症状、自动化检测机制和经过验证的修复策略。</p>
+<p>每种失败类型对系统设计的含义各不相同：<em>Tool 错误</em>属于基础设施故障，需要重试逻辑与断路器；<em>推理错误</em>属于模型层故障，需要迭代 Prompt；<em>幻觉</em>需要引入接地（grounding）机制；<em>死循环</em>则需要硬性架构保护。在实际场景中，用户可见的单次失败往往跨越多个类别（例如：Tool 错误触发 Agent 尝试自救时的推理错误，进一步演变为死循环）。</p>
+<div class="table-wrap"><div class="table-caption">Agent 失败分类，附检测与修复策略</div><table><thead><tr><th><strong>失败类型</strong></th><th><strong>症状</strong></th><th><strong>检测</strong></th><th><strong>修复策略</strong></th></tr></thead><tbody><tr><td>Tool 错误</td><td>Tool 调用抛异常、返回空结果</td><td>错误率监控</td><td>重试逻辑、回退 Tool</td></tr><tr><td>推理错误</td><td>选错 Tool、参数错误</td><td>轨迹分析</td><td>改进 Prompt、加入 Few-shot 示例</td></tr><tr><td>幻觉</td><td>捏造事实、编造 Tool 结果</td><td>事实核查、接地校验</td><td>检索增强生成（RAG）、强制要求引用</td></tr><tr><td>死循环</td><td>反复调用同一 Tool 而无进展</td><td>循环检测、最大迭代次数</td><td>硬性上限、破环 Prompt</td></tr><tr><td>上下文溢出</td><td>历史被截断、丢失上下文</td><td>Token 计数</td><td>摘要、上下文管理</td></tr><tr><td>拒绝</td><td>对合法任务也予以拒绝</td><td>输出分类</td><td>调整 Prompt、微调 guardrail</td></tr></tbody></table></div>
+<h3 id="replay-and-debugging-workflows">重放与调试 Workflow</h3>
+<p>当生产环境出现故障时，能精确重放当时的执行过程是无价的：</p>
+<h2 id="subsecproduction-deployment">生产部署模式</h2>
+<p>要大规模部署 Agent，必须在执行模型、状态管理和资源分配三方面格外审慎。</p>
+<figure class="doc-figure" id="figdeployment-arch"><img src="../../assets/figures/fig_076_deployment-arch.png" alt="基于队列的异步 Agent 部署。worker 从队列拉取任务，并独立持久化各自状态。"><figcaption>基于队列的异步 Agent 部署。worker 从队列拉取任务，并独立持久化各自状态。</figcaption></figure>
+<h3 id="async-agent-execution">异步 Agent 执行</h3>
+<p>长时间运行的 Agent 应异步执行，以避免阻塞 API 连接。Celery20 是 Python 生态中广泛使用的分布式任务队列，能处理重试、worker 扩缩容与结果持久化：</p>
+<h3 id="multi-tenant-isolation">多租户隔离</h3>
+<p>面向多个客户的生产 Agent 系统必须实现严格隔离：</p>
+<ul>
+<li><strong>命名空间隔离</strong>：每个租户的状态、记忆和 Tool 配置存储在独立命名空间中</li>
+<li><strong>限流</strong>：按租户限定 LLM 调用、Tool 调用与计算时间的速率</li>
+<li><strong>资源配额</strong>：为每个租户设置最大并发 Agent 数、Token 预算和存储上限</li>
+<li><strong>审计日志</strong>：所有 Agent 动作连同租户 ID 一并记录，用于合规与计费</li>
+</ul>
+<h3 id="cost-optimization-strategies-dup2">成本优化策略</h3>
+<ul>
+<li><strong>模型路由</strong>：在简单子任务（分类、抽取）上使用更小更便宜的模型，把大模型留给复杂推理</li>
+<li><strong>Prompt 缓存</strong>：OpenAI 与 Anthropic 都提供对重复系统 Prompt 的缓存，可为高流量 Agent 降低多达 90% 的成本</li>
+<li><strong>结果缓存</strong>：在一定时间窗口内对相同输入的 Tool 结果进行缓存</li>
+<li><strong>批处理</strong>：在延迟允许时，把多次独立的 LLM 调用合并批处理</li>
+<li><strong>提前终止</strong>：检测到 Agent 已掌握足够信息可作答时，及早结束循环</li>
+</ul>
+<h3 id="auto-scaling-strategies">自动扩缩容策略</h3>
+<p>Agent 工作负载呈现突发且难以预测的特征。有效的自动扩缩容需要：</p>
+<ul>
+<li><strong>基于队列深度的扩缩</strong>：根据任务队列深度而非 CPU 利用率来调整 worker 数量</li>
+<li><strong>预测式扩缩</strong>：利用历史模式（时段、星期）在需求高峰之前提前扩容</li>
+<li><strong>抢占式实例</strong>：长任务可结合检查点使用 spot/可抢占（preemptible）实例以节省成本</li>
+<li><strong>优雅停机</strong>：worker 在缩容前完成当前任务，避免状态损坏</li>
+</ul>
+<h2 id="subsecframework-comparison-dup2">框架对比</h2>
+<div class="callout callout-question"><div class="callout-title"><span>❓</span><span>如何选择合适的框架</span></div><div class="callout-body"><p>「最佳」框架取决于你的具体需求。先问自己几个问题：</p>
+<ul>
+<li>需要对 Agent 流程显式控制？$\to$ <strong>LangGraph</strong></li>
+<li>在构建带代码执行的多 Agent 系统？$\to$ <strong>AutoGen</strong></li>
+<li>希望以最少样板代码实现基于角色的 Agent？$\to$ <strong>CrewAI</strong></li>
+<li>基于 OpenAI 生态进行开发？$\to$ <strong>Agents SDK</strong></li>
+<li>希望自动化优化 Prompt？$\to$ <strong>DSPy</strong></li>
+<li>处于企业级 .NET/Azure 环境？$\to$ <strong>Semantic Kernel</strong></li>
+</ul></div></div>
+<h2 id="subsecimplementation-example">完整实现示例：生产级研究型 Agent</h2>
+<p>下面给出一个基于 LangGraph 构建的完整、生产可用的研究型 Agent，演示 Tool 定义、状态 schema、图构建、错误处理与部署配置。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>生产级研究 Agent 架构</span></div><div class="callout-body"><p>本示例实现的研究 Agent：(1) 接收研究主题，(2) 在网络上检索相关来源，(3) 阅读并综合关键文档，(4) 撰写结构化报告，(5) 通过重试逻辑优雅处理错误。Agent 使用检查点实现可恢复性，使用结构化日志实现可观测性。</p></div></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>生产检查清单</span></div><div class="callout-body"><p>在将 Agent 部署到生产前，请逐项核对：</p>
+<ul>
+<li>所有 Tool 都具备重试逻辑与错误处理</li>
+<li>已强制设定最大迭代次数</li>
+<li>敏感数据不会被记录到 trace 中</li>
+<li>已按租户配置限流</li>
+<li>长任务已启用检查点</li>
+<li>行为测试通过（无有害输出）</li>
+<li>已校验成本与延迟上限</li>
+<li>回滚流程已文档化并经过演练</li>
+<li>值班手册（runbook）覆盖常见失败模式</li>
+</ul></div></div>
+<h2 id="subsecagent-dev-summary">小结</h2>
+<p>Agent 开发框架已显著成熟，为构建生产级 AI Agent 的工程挑战提供了结构化解法。本节的关键要点如下：</p>
+<ol>
+<li><strong>框架选型很重要</strong>：不同框架针对不同问题做优化。LangGraph 擅长复杂可控的 Workflow；AutoGen 擅长多 Agent 协作；CrewAI 擅长基于角色的简洁建模；DSPy 擅长自动化优化。</li>
+<li><strong>测试不可妥协</strong>：基于 LLM 的 Agent 具有非确定性，全面的测试（单元、集成、行为、性能）是生产可靠性的必要条件。</li>
+<li><strong>可观测性驱动迭代</strong>：缺少详细的 Agent 执行轨迹，故障诊断与性能改进只能靠猜。要尽早投入可观测性基础设施。</li>
+<li><strong>异步执行是常态</strong>：生产 Agent 是长时间运行的进程，需要基于队列的执行、检查点以及优雅的失败处理。</li>
+<li><strong>成本管理至关重要</strong>：LLM API 成本随使用量线性增长。模型路由、缓存与提前终止可以在不牺牲质量的前提下把成本降低 50–90%。</li>
+<li><strong>生命周期本质上是迭代的</strong>：Agent 开发不是一次性工程。持续的监控、失败分析与改进，是在外部世界不断变化的同时维持性能的关键。</li>
+</ol>
+<p>该领域演进迅猛，新的框架、工具与最佳实践层出不穷。但本节涵盖的原则——显式状态管理、全面测试、深度可观测性以及系统化迭代——无论当下流行哪些具体工具，都为之提供了稳固的基础。</p>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-5/ch25/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 25 章 · 多智能体系统（Multi-Agent Systems）</span></a>
+        <a class="pager-btn pager-next" href="../../part-5/ch27/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 27 章 · Agentic UI 框架</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#subsecengineering-gap" class="toc-item toc-h2" data-target="subsecengineering-gap">动机：工程能力的鸿沟</a>
+<a href="#subsecagent-lifecycle" class="toc-item toc-h2" data-target="subsecagent-lifecycle">Agent 开发生命周期</a>
+<a href="#phase-1-design" class="toc-item toc-h3" data-target="phase-1-design">阶段 1：设计</a>
+<a href="#phase-2-implementation" class="toc-item toc-h3" data-target="phase-2-implementation">阶段 2：实现</a>
+<a href="#phase-3-testing" class="toc-item toc-h3" data-target="phase-3-testing">阶段 3：测试</a>
+<a href="#phase-4-deployment" class="toc-item toc-h3" data-target="phase-4-deployment">阶段 4：部署</a>
+<a href="#phase-5-iteration" class="toc-item toc-h3" data-target="phase-5-iteration">阶段 5：迭代</a>
+<a href="#subsecframeworks" class="toc-item toc-h2" data-target="subsecframeworks">主流框架深度剖析</a>
+<a href="#subsubseclanggraph" class="toc-item toc-h3" data-target="subsubseclanggraph">LangGraph</a>
+<a href="#subsubsecautogen" class="toc-item toc-h3" data-target="subsubsecautogen">AutoGen（Microsoft）</a>
+<a href="#subsubseccrewai" class="toc-item toc-h3" data-target="subsubseccrewai">CrewAI</a>
+<a href="#subsubsecopenai-agents" class="toc-item toc-h3" data-target="subsubsecopenai-agents">OpenAI Assistants API 与 Agents SDK</a>
+<a href="#subsubsecdspy" class="toc-item toc-h3" data-target="subsubsecdspy">DSPy</a>
+<a href="#subsubsecsemantic-kernel" class="toc-item toc-h3" data-target="subsubsecsemantic-kernel">Semantic Kernel（Microsoft）</a>
+<a href="#subsubsecnooa" class="toc-item toc-h3" data-target="subsubsecnooa">NVIDIA OO Agents（NOOA）</a>
+<a href="#subsecopen-source-tooling" class="toc-item toc-h2" data-target="subsecopen-source-tooling">开源 Agent 工具链</a>
+<a href="#modular-agent-architectures" class="toc-item toc-h3" data-target="modular-agent-architectures">模块化 Agent 架构</a>
+<a href="#key-open-source-building-blocks" class="toc-item toc-h3" data-target="key-open-source-building-blocks">关键开源构件</a>
+<a href="#interoperability-standards" class="toc-item toc-h3" data-target="interoperability-standards">互操作标准</a>
+<a href="#subsecagent-testing" class="toc-item toc-h2" data-target="subsecagent-testing">Agent 测试与评测</a>
+<a href="#unit-testing-individual-tools" class="toc-item toc-h3" data-target="unit-testing-individual-tools">Tool 的单元测试</a>
+<a href="#integration-testing-full-agent-loops" class="toc-item toc-h3" data-target="integration-testing-full-agent-loops">完整 Agent 循环的集成测试</a>
+<a href="#regression-testing-with-golden-trajectories" class="toc-item toc-h3" data-target="regression-testing-with-golden-trajectories">基于黄金轨迹的回归测试</a>
+<a href="#behavioral-testing" class="toc-item toc-h3" data-target="behavioral-testing">行为测试</a>
+<a href="#cost-and-latency-testing" class="toc-item toc-h3" data-target="cost-and-latency-testing">成本与延迟测试</a>
+<a href="#subsecobservability" class="toc-item toc-h2" data-target="subsecobservability">可观测性与调试</a>
+<a href="#tracing-agent-execution" class="toc-item toc-h3" data-target="tracing-agent-execution">追踪 Agent 执行</a>
+<a href="#failure-categorization" class="toc-item toc-h3" data-target="failure-categorization">失败分类</a>
+<a href="#replay-and-debugging-workflows" class="toc-item toc-h3" data-target="replay-and-debugging-workflows">重放与调试 Workflow</a>
+<a href="#subsecproduction-deployment" class="toc-item toc-h2" data-target="subsecproduction-deployment">生产部署模式</a>
+<a href="#async-agent-execution" class="toc-item toc-h3" data-target="async-agent-execution">异步 Agent 执行</a>
+<a href="#multi-tenant-isolation" class="toc-item toc-h3" data-target="multi-tenant-isolation">多租户隔离</a>
+<a href="#cost-optimization-strategies-dup2" class="toc-item toc-h3" data-target="cost-optimization-strategies-dup2">成本优化策略</a>
+<a href="#auto-scaling-strategies" class="toc-item toc-h3" data-target="auto-scaling-strategies">自动扩缩容策略</a>
+<a href="#subsecframework-comparison-dup2" class="toc-item toc-h2" data-target="subsecframework-comparison-dup2">框架对比</a>
+<a href="#subsecimplementation-example" class="toc-item toc-h2" data-target="subsecimplementation-example">完整实现示例：生产级研究型 Agent</a>
+<a href="#subsecagent-dev-summary" class="toc-item toc-h2" data-target="subsecagent-dev-summary">小结</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

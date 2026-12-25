@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 6 章 · DPO——直接偏好优化 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="is-active">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article is-current" href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 2 · 第 06 章</p>
+      <h1>第 6 章 · DPO——直接偏好优化</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 45 分钟阅读</span><span class="doc-meta-pill">29 个小节</span><span class="doc-meta-pill">10 段代码</span></div>
+      
+      <h2 id="motivation">动机</h2>
+<p>PPO 需要在显存中维持 4 个模型（policy、reference、reward 模型、value head）、复杂的 RL 基础设施，并且以不稳定著称。DPO <a class="cite-link" href="../../references/index.html#bib-rafailov2023direct" title="Rafailov, Rafael and Sharma, Archit and Mitchell, Eric and Manning, Christopher D. and Ermon, Stefano and Finn, Chelsea (2023). Direct Preference Optimization: Your Language Model Is Secretly a Reward Model">[296]</a> 提出的问题是：<em>我们能否跳过 RL，直接从偏好中学习？</em></p>
+<p><strong>关键洞察</strong>：在 RLHF 目标（reward 最大化 + KL 惩罚）下的最优 policy 拥有<strong>解析解</strong>。由此我们可以推导出一个有监督 loss，隐式优化同一个目标。</p>
+<h2 id="mathematical-derivation">数学推导</h2>
+<p><strong>第 1 步</strong>：RLHF 目标：$\max_\pi \mathbb{E}_{x,y\sim\pi}[r(x,y)] - \beta D_\text{KL}[\pi\|\pi_\text{ref}]$</p>
+<p><strong>第 2 步</strong>：最优解为：$\pi^*(y|x) = \frac{1}{Z(x)} \pi_\text{ref}(y|x) \exp\left(\frac{r(x,y)}{\beta}\right)$</p>
+<p><strong>第 3 步</strong>：重排式子，用 policy 表达 reward：$r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_\text{ref}(y|x)} + \beta \log Z(x)$</p>
+<p><strong>第 4 步</strong>：代入 Bradley-Terry 偏好模型 $P(y_w \succ y_l) = \sigma(r(y_w) - r(y_l))$。$Z(x)$ 项相互抵消！</p>
+<div class="math-block">$$
+\boxed{\mathcal{L}_\text{DPO}(\theta) = -\mathbb{E}_{(x, y_w, y_l)}\left[\log\sigma\left(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_\text{ref}(y_w|x)} - \beta\log\frac{\pi_\theta(y_l|x)}{\pi_\text{ref}(y_l|x)}\right)\right]}
+$$</div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>DPO 实际在做什么</span></div><div class="callout-body"><p>将<strong>隐式 reward</strong> 定义为 $\hat{r}(x,y) = \beta\log\frac{\pi_\theta(y|x)}{\pi_\text{ref}(y|x)}$。</p>
+<p>DPO 在最小化一个交叉熵 loss，其中“标签”是：被选回答的隐式 reward 应高于被拒回答。Margin 由 $\beta$ 控制：</p>
+<ul>
+<li>$\beta$ 较大：需要较大的 margin $\rightarrow$ policy 移动得更激进 $\rightarrow$ 有遗忘风险</li>
+<li>$\beta$ 较小：较小的 margin 就够了 $\rightarrow$ policy 更靠近 reference $\rightarrow$ 更保守</li>
+</ul>
+<p>Reference 模型起到正则化作用：policy 必须用偏好对齐来“证明”自己偏离 reference 的合理性。</p></div></div>
+<h2 id="gradient-analysis">Gradient 分析</h2>
+<p>DPO 的 gradient 可分解为：</p>
+<div class="math-block">$$
+\nabla_\theta \mathcal{L} = -\beta \cdot \underbrace{\sigma(-\hat{r}_w + \hat{r}_l)}_{\text{weight: higher when model is wrong}} \cdot \left[\nabla_\theta \log\pi_\theta(y_w|x) - \nabla_\theta \log\pi_\theta(y_l|x)\right]
+$$</div>
+<p><strong>解读</strong>：Gradient 会提升“被选”项的概率，降低“被拒”项的概率。当模型当前更偏好错误答案时，权重最大——也就是说，它把学习重点放在“易混淆”的成对样本上。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>一个具体的 DPO 例子</span></div><div class="callout-body"><p><strong>Prompt</strong>：“向一个 10 岁的小孩解释量子纠缠。”</p>
+<p><strong>被选</strong>（$y_w$）：“想象你有两枚魔法硬币。你抛其中一枚，如果它是正面，另一枚不管离多远都会立刻变成反面！”&lt;br&gt;</p>
+<p>$\log\pi_\theta(y_w|x) = -15.3$，$\log\pi_\text{ref}(y_w|x) = -16.1$</p>
+<p><strong>被拒</strong>（$y_l$）：“量子纠缠是一种现象，其中两个粒子相互关联，以致于一个粒子的量子态无法被独立描述。”&lt;br&gt;</p>
+<p>$\log\pi_\theta(y_l|x) = -12.8$，$\log\pi_\text{ref}(y_l|x) = -12.5$</p>
+<p><strong>隐式 reward</strong>：$\hat{r}_w = 0.1 \times ((-15.3) - (-16.1)) = 0.08$，$\hat{r}_l = 0.1 \times ((-12.8) - (-12.5)) = -0.03$</p>
+<p><strong>Loss 输入</strong>：$\sigma(0.08 - (-0.03)) = \sigma(0.11) = 0.527$</p>
+<p><strong>Loss</strong>：$-\log(0.527) = 0.64$——模型仅略微偏好被选回答。Gradient 会用力推动。</p>
+<p>训练之后：被选回答的概率提升、被拒回答的概率下降，直到 margin 稳定在约 $1/(2\beta)$。</p></div></div>
+<h2 id="trl-implementation-dup2">TRL 实现</h2>
+<p>下面给出一个使用 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import LoraConfig
+from datasets import load_dataset
+
+model = AutoModelForCausalLM.from_pretrained(&quot;meta-llama/Llama-3.1-8B-Instruct&quot;,
+    torch_dtype=torch.bfloat16, attn_implementation=&quot;flash_attention_2&quot;)
+tokenizer = AutoTokenizer.from_pretrained(&quot;meta-llama/Llama-3.1-8B-Instruct&quot;)
+
+# 数据集格式：{&quot;prompt&quot;: str, &quot;chosen&quot;: str, &quot;rejected&quot;: str}
+dataset = load_dataset(&quot;argilla/ultrafeedback-binarized-preferences&quot;)
+
+lora_config = LoraConfig(r=64, lora_alpha=16, lora_dropout=0.05,
+    target_modules=[&quot;q_proj&quot;,&quot;k_proj&quot;,&quot;v_proj&quot;,&quot;o_proj&quot;,&quot;gate_proj&quot;,&quot;up_proj&quot;,&quot;down_proj&quot;])
+
+dpo_config = DPOConfig(
+    output_dir=&quot;./dpo_output&quot;,
+    beta=0.1,                    # KL 正则强度
+    learning_rate=5e-7,          # 学习率非常低，利于稳定
+    loss_type=&quot;sigmoid&quot;,         # 标准 DPO loss
+    max_length=2048,             # 最大序列长度
+    max_prompt_length=1024,      # prompt 截断长度
+    per_device_train_batch_size=2,
+    gradient_accumulation_steps=8,  # 有效 batch = 16
+    gradient_checkpointing=True,
+    bf16=True,
+    num_train_epochs=1,          # DPO 易过拟合——只跑 1 个 epoch！
+    warmup_ratio=0.1,
+    logging_steps=10,
+    eval_strategy=&quot;steps&quot;,
+    eval_steps=200,
+    save_strategy=&quot;steps&quot;,
+    save_steps=500,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=None,             # 配合 LoRA 时，ref = base 模型（无需另外拷贝！）
+    args=dpo_config,
+    train_dataset=dataset[&quot;train&quot;],
+    eval_dataset=dataset[&quot;test&quot;],
+    tokenizer=tokenizer,
+    peft_config=lora_config,
+)
+trainer.train()
+# 需要监控的关键指标：train/rewards/chosen、train/rewards/rejected、train/rewards/margins</code></pre></div>
+<h2 id="how-dpo-works-full-mechanics">DPO 的完整机制</h2>
+<p>本节给出 DPO 的完整计算细节——训练时在 token 级别究竟发生了什么。</p>
+<h3 id="sequence-level-log-probabilities">序列级对数概率</h3>
+<p>DPO 中的关键量是：在给定 prompt $x$ 下，<strong>整段序列</strong> $y = (y_1, y_2, \ldots, y_T)$ 的对数概率。它是<strong>逐 token 对数概率之和</strong>：</p>
+<div class="math-block">$$
+\boxed{\log \pi_\theta(y|x) = \sum_{t=1}^{T} \log \pi_\theta(y_t \mid x, y_{&lt;t})}
+$$</div>
+<p>其中每一项 $\log \pi_\theta(y_t | x, y_{&lt;t})$ 都是位置 $t$ 处的 log-softmax 输出，对应序列中<em>实际</em>出现的 token $y_t$。这与标准语言建模中的交叉熵 loss 完全一致——只是这里我们<strong>求和</strong>而非求均值。</p>
+<p><strong>关键细节</strong>：Gradient 会流过 $y_w$ 和 $y_l$ 中的<strong>每一个 token 位置</strong>。中间 token 不做掩码——每个 token 都对序列级对数概率有贡献。</p>
+<h3 id="the-dpo-loss-decomposed">DPO Loss 的分解</h3>
+<p>从 loss 开始：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}}\!\left[\log \sigma\!\left(\beta \cdot h_\theta(x, y_w, y_l)\right)\right]
+$$</div>
+<p>其中“隐式 reward margin” $h_\theta$ 为：</p>
+<div class="math-block">$$
+h_\theta(x, y_w, y_l) = \underbrace{\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)}}_{\text{chosen reward proxy}} - \underbrace{\log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}}_{\text{rejected reward proxy}}
+$$</div>
+<p>展开为 token 级各项：</p>
+<div class="math-block">$$
+\boxed{h_\theta = \sum_{t=1}^{|y_w|}\!\left[\log\pi_\theta(y_w^t | x, y_w^{&lt;t}) - \log\pi_{\text{ref}}(y_w^t | x, y_w^{&lt;t})\right] - \sum_{t=1}^{|y_l|}\!\left[\log\pi_\theta(y_l^t | x, y_l^{&lt;t}) - \log\pi_{\text{ref}}(y_l^t | x, y_l^{&lt;t})\right]}
+$$</div>
+<h3 id="forward-pass-step-by-step">Forward Pass：逐步详解</h3>
+<p>对一个训练样本 $(x, y_w, y_l)$：</p>
+<ol>
+<li><strong>拼接</strong>：组成两条序列：$[x; y_w]$ 与 $[x; y_l]$。在 batch 内 pad 到相同长度。</li>
+<li><strong>Forward pass（policy $\pi_\theta$）</strong>：把两条序列都喂进模型；在每个回答位置收集 logits。</li>
+<li><strong>提取对数概率</strong>：在回答中每个位置 $t$ 处，取 $\log\text{softmax}(\text{logits}_t)[y_t]$——即实际 token 的对数概率。</li>
+<li><p><strong>对 token 求和</strong>：</p>
+<div class="math-block">$$
+\begin{aligned}
+\text{logp\_chosen} &amp;= \sum_{t \in \text{response positions}} \log\pi_\theta(y_w^t | x, y_w^{&lt;t}) \\
+\text{logp\_rejected} &amp;= \sum_{t \in \text{response positions}} \log\pi_\theta(y_l^t | x, y_l^{&lt;t})
+\end{aligned}
+$$</div></li>
+<li><p><strong>减去参考</strong>（预计算或来自第二次 forward pass）：</p>
+<div class="math-block">$$
+\begin{aligned}
+\text{ratio\_w} &amp;= \text{logp\_chosen} - \text{ref\_logp\_chosen} \\
+\text{ratio\_l} &amp;= \text{logp\_rejected} - \text{ref\_logp\_rejected}
+\end{aligned}
+$$</div></li>
+<li><strong>计算 loss</strong>：$\mathcal{L} = -\log\sigma(\beta \cdot (\text{ratio\_w} - \text{ratio\_l}))$</li>
+<li><strong>Backward pass</strong>：Gradient 沿步骤 5 $\rightarrow$ 4 $\rightarrow$ 3 $\rightarrow$ 2 回传，更新 $\theta$。</li>
+</ol>
+<h3 id="token-level-gradient-analysis">Token 级 Gradient 分析</h3>
+<p><strong>是不是每个 token 都收到 gradient？</strong> 是。在被选序列中，位置 $t$ 处 logits 上的 gradient 为：</p>
+<div class="math-block">$$
+\frac{\partial \mathcal{L}}{\partial \text{logits}_t^{(w)}} = -\underbrace{\sigma(-\beta \cdot h_\theta)}_{\text{scaling factor}} \cdot \beta \cdot \frac{\partial \log\pi_\theta(y_w^t | \cdot)}{\partial \text{logits}_t^{(w)}}
+$$</div>
+<p><strong>关键洞察</strong>：缩放因子 $\sigma(-\beta \cdot h_\theta)$ 在两条序列的<strong>所有 token 间共享</strong>，相当于一个自适应学习率：</p>
+<ul>
+<li>当 $h_\theta$ 较小（模型分不清被选与被拒）：缩放 $\approx 0.5$——gradient 强，激进地学。</li>
+<li>当 $h_\theta$ 较大（模型已经偏好被选）：缩放 $\approx 0$——gradient 可忽略，避免过拟合。</li>
+</ul>
+<p><strong>对被选 token 的影响</strong>：概率被<em>提升</em>（对数概率被推高）。&lt;br&gt;</p>
+<p><strong>对被拒 token 的影响</strong>：概率被<em>降低</em>（对数概率被压低）。&lt;br&gt;</p>
+<p><strong>相对 reference</strong>：只有相对 $\pi_{\text{ref}}$ 的<em>差值</em>才重要。如果模型本就给被选回答高概率（与 reference 一致），那么 gradient 就几乎为零。</p>
+<h3 id="per-token-vs-sequence-level-length-normalization">逐 Token vs. 序列级：长度归一化</h3>
+<p>一个微妙问题：越长的序列对数概率天然越低（求和的项更多，且每项 $\leq 0$）。若 $|y_w| \gg |y_l|$，loss 会偏向于偏好更短的回答。</p>
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li><strong>长度归一化的 DPO</strong>：用 $\frac{1}{|y|}\sum_t \log\pi_\theta(y_t|\cdot)$ 替换 $\log\pi_\theta(y|x)$。一些实现采用此做法（SimPO 即如此）。</li>
+<li><strong>标准 DPO</strong>：使用原始求和（不归一化）。这会<em>隐式</em>惩罚冗长——模型必须对被选回答中的每个 token 都赋予高概率。</li>
+<li><strong>实际影响</strong>：在 benchmark 上，长度归一化的 DPO 能减少长度博弈，但可能损害指令遵循质量。生产中更常用未归一化的标准版本。</li>
+</ul>
+<h3 id="label-masking-what-gets-gradients">标签掩码：哪些 token 会收到 Gradient</h3>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>DPO 中哪些 token 收到 Gradient</span></div><div class="callout-body"><ul>
+<li><strong>Prompt token</strong>（$x$）：<strong>无 gradient</strong>。Loss 仅在回答位置上计算。Prompt token 提供上下文，但其 logits 不参与 $\log\pi(y|x)$。</li>
+<li><strong>被选回答 token</strong>（$y_w$）：<strong>所有 token 都收到 gradient</strong>。每个 $y_w^t$ 都贡献到求和；gradient 推高它们的概率。</li>
+<li><strong>被拒回答 token</strong>（$y_l$）：<strong>所有 token 都收到 gradient</strong>。每个 $y_l^t$ 都贡献到求和；gradient 压低它们的概率。</li>
+<li><strong>Padding token</strong>：<strong>无 gradient</strong>。通过 attention mask 屏蔽掉。</li>
+</ul></div></div>
+<h3 id="pseudocode-dpo-training-step">伪代码：DPO 训练步</h3>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>DPO Forward + Backward（PyTorch 风格）</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">def dpo_loss(model, ref_model, batch, beta=0.1):
+    &quot;&quot;&quot;一个 DPO 训练步。&quot;&quot;&quot;
+    # batch 包含：input_ids_chosen、input_ids_rejected、
+    #            labels_chosen、labels_rejected（prompt 被掩为 -100）
+
+    # 1. Forward pass：得到逐 token 对数概率
+    logps_chosen = get_sequence_logprob(model, batch[&quot;chosen&quot;])
+    logps_rejected = get_sequence_logprob(model, batch[&quot;rejected&quot;])
+
+    # 2. 参考模型对数概率（预计算或在此处计算）
+    with torch.no_grad():
+        ref_logps_chosen = get_sequence_logprob(ref_model, batch[&quot;chosen&quot;])
+        ref_logps_rejected = get_sequence_logprob(ref_model, batch[&quot;rejected&quot;])
+
+    # 3. 计算隐式 reward margin
+    chosen_rewards = beta * (logps_chosen - ref_logps_chosen)
+    rejected_rewards = beta * (logps_rejected - ref_logps_rejected)
+
+    # 4. DPO loss = -log(sigmoid(被选 reward - 被拒 reward))
+    loss = -F.logsigmoid(chosen_rewards - rejected_rewards).mean()
+    return loss
+
+def get_sequence_logprob(model, sequences):
+    &quot;&quot;&quot;仅在回答 token 上求和的对数概率。&quot;&quot;&quot;
+    outputs = model(sequences[&quot;input_ids&quot;], attention_mask=sequences[&quot;mask&quot;])
+    logits = outputs.logits[:, :-1, :]  # 为 next-token 预测做位移
+
+    # 收集实际 token 的对数概率
+    labels = sequences[&quot;labels&quot;][:, 1:]  # 位移后的标签
+    log_probs = F.log_softmax(logits, dim=-1)
+    token_logps = log_probs.gather(-1, labels.unsqueeze(-1)).squeeze(-1)
+
+    # 掩码：只对回答 token 求和（labels != -100）
+    mask = (labels != -100).float()
+    return (token_logps * mask).sum(dim=-1)  # 形状：[batch_size]</code></pre></div></div></div>
+<h3 id="common-pitfalls">常见陷阱</h3>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>DPO 实现中的陷阱</span></div><div class="callout-body"><ul>
+<li><strong>忘记屏蔽 prompt</strong>：如果 prompt token 被纳入对数概率求和，模型就会优化 prompt 的似然（无意义），且有效 $\beta$ 也会出错。</li>
+<li><strong>用均值替代求和</strong>：$\frac{1}{T}\sum_t \log\pi$ 与 $\sum_t \log\pi$ 会带来不同的隐式长度惩罚。$\pi_\theta$ 与 $\pi_{\text{ref}}$ 之间必须保持一致。</li>
+<li><strong>过期的参考模型</strong>：若 $\pi_{\text{ref}}$ 与 $\pi_\theta$ 相距过远（如 base 模型 vs. 微调后的模型），KL 项会占主导，gradient 消失。解决办法：使用 SFT checkpoint（而非 base）作为 reference。</li>
+<li><strong>$\beta$ 过大</strong>：放大对数概率差值 $\rightarrow$ sigmoid 饱和 $\rightarrow$ gradient 归零。从 $\beta = 0.1$ 起步，在 $[0.05, 0.5]$ 区间内调参。</li>
+<li><strong>$\beta$ 过小</strong>：理论上允许 policy 更大程度地偏离 reference（KL 约束更弱），但 gradient $\propto \beta \cdot \sigma(-\beta h)$ 会变得极小 $\rightarrow$ loss 地形平坦 $\rightarrow$ 收敛极慢。模型“被允许”走得很远，却几乎收不到任何告诉它<em>往哪走</em>的信号。</li>
+</ul></div></div>
+<h2 id="dpo-variants-and-when-each-fails">DPO 变体及其各自的失败场景</h2>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>DPO 何时会失败</span></div><div class="callout-body"><p><strong>1. 分布漂移</strong>：偏好数据来自旧模型。当前 policy 生成的文本截然不同 $\rightarrow$ loss 在无关样本上做优化。</p>
+<p><strong>2. 无探索</strong>：无法发现数据集之外的行为。陷入局部最优。</p>
+<p><strong>3. Reference 崩塌</strong>：Reference 太强，policy 动弹不得；太弱则失去正则化作用。</p>
+<p><strong>4. 数据质量</strong>：噪声标签会毒化训练。与对大量样本平均的 PPO 不同，DPO 会“记住”单个的样本对。</p>
+<p><strong>5. 偏好数据多样性</strong>：要确保被选/被拒成对样本覆盖质量差异的完整谱系（而不仅是“好 vs 极差”）。在<em>解法思路</em>上有差异的样本对（而不仅是质量差异）能教出更丰富的 policy 区分能力。</p></div></div>
+<h2 id="beta-selection-guide">$\beta$ 选择指南</h2>
+<div class="table-wrap"><table><thead><tr><th>$\beta$</th><th><strong>风格</strong></th><th><strong>使用场景</strong></th></tr></thead><tbody><tr><td>0.01</td><td>非常激进</td><td>仅当数据极其干净、且你需要大幅度分布迁移时使用</td></tr><tr><td>0.05</td><td>激进</td><td>数据较好，希望相对 SFT 取得明显改进</td></tr><tr><td>0.1</td><td>标准</td><td>默认起点。质量与稳定性的良好平衡</td></tr><tr><td>0.2</td><td>保守</td><td>噪声较多，或模型已接近期望行为</td></tr><tr><td>0.5</td><td>非常保守</td><td>安全微调场景，必须保住已有能力</td></tr></tbody></table></div>
+<h2 id="dpo-batch-size-configuration-and-scaling">DPO 的 Batch Size 配置与扩展</h2>
+<p>与在单序列 token 预测上工作的标准 SFT 不同，DPO 使用一个比较“被偏好序列与被拒序列”的<strong>成对 loss</strong>。这从根本上改变了显存利用与优化稳定性。</p>
+<h3 id="global-batch-size-target">全局 Batch Size 目标</h3>
+<p>跨多种 DPO 实现的经验证据给出了一个最佳全局 batch size 范围：</p>
+<div class="math-block">$$
+\boxed{B_{\text{global}} \in [32, 128]}
+$$</div>
+<ul>
+<li>$B_{\text{global}} &lt; 32$：隐式 reward 估计中的 gradient 噪声严重 $\rightarrow$ policy 在多个对齐目标之间（如有用 vs 安全）破坏性振荡。</li>
+<li>$B_{\text{global}} &gt; 128$：收敛速度边际收益递减；分布式算力间通信开销巨大。</li>
+</ul>
+<h3 id="mathematical-decomposition">数学分解</h3>
+<p>由于 DPO 同时加载<strong>两份</strong>模型副本（活动 policy $\pi_\theta$ + 冻结 reference $\pi_{\text{ref}}$），每条序列的显存翻倍。全局 batch size 可分解为：</p>
+<div class="math-block">$$
+\boxed{B_{\text{global}} = B_{\text{micro}} \times N_{\text{GPUs}} \times K_{\text{accum}}}
+$$</div>
+<ul>
+<li>$B_{\text{micro}}$：每设备 micro-batch 大小（每次 forward pass 的偏好对数）。</li>
+<li>$N_{\text{GPUs}}$：并行处理数据的设备数量。</li>
+<li>$K_{\text{accum}}$：在权重更新前累计 gradient 的步数。</li>
+</ul>
+<p><strong>成对倍数因子</strong>：单个 DPO 数据样本包含 prompt（$x$）、被选（$y_w$）和被拒（$y_l$）。每个 micro-batch 的实际 tensor 负载为：</p>
+<div class="math-block">$$
+T_{\text{sequences}} = 2 \times B_{\text{micro}}
+$$</div>
+<p>对于在 80GB GPU 上、上下文长度 4096–8192 token 的 $&gt;$7B 参数模型，物理上限被刚性约束在 $B_{\text{micro}} \in [1, 2]$。</p>
+<h3 id="distributed-scaling-configurations">分布式扩展配置</h3>
+<div class="table-wrap"><div class="table-caption">DPO 训练的分布式扩展配置（目标 $B_{\text{global}} = 64$）。</div><table><thead><tr><th><strong>配置</strong></th><th><strong>单 GPU</strong></th><th><strong>8 卡节点</strong></th></tr></thead><tbody><tr><td>$B_{\text{global}}$</td><td>64</td><td>64</td></tr><tr><td>$B_{\text{micro}}$</td><td>2（4 条序列）</td><td>2（4 条序列）</td></tr><tr><td>$N_{\text{GPUs}}$</td><td>1</td><td>8</td></tr><tr><td>$K_{\text{accum}}$</td><td>32 步</td><td>4 步</td></tr><tr><td>吞吐</td><td>串行/慢</td><td>高并行吞吐</td></tr></tbody></table></div>
+<h3 id="vram-optimization-pre-computing-reference-log-probabilities">显存优化：预计算 Reference 对数概率</h3>
+<p>DPO loss：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)}\!\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]
+$$</div>
+<p>由于 $\pi_{\text{ref}}$ 在整个训练过程中<strong>完全静态</strong>，其输出可被预先计算：</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Reference 模型驱逐策略</span></div><div class="callout-body"><ol>
+<li>训练开始前，仅用 $\pi_{\text{ref}}$ 对数据集 $\mathcal{D}$ 执行一次 forward pass。</li>
+<li>将标量 $\log \pi_{\text{ref}}(y_w|x)$ 和 $\log \pi_{\text{ref}}(y_l|x)$ 缓存到磁盘。</li>
+<li><strong>把 $\pi_{\text{ref}}$ 完全从 GPU 显存中驱逐。</strong></li>
+</ol>
+<p><strong>效果</strong>：可用 GPU 显存翻倍 $\rightarrow$ $B_{\text{micro}}$ 可从 1–2 提升到 4–8，从而最大化硬件利用率与训练吞吐。</p>
+<p><em>实现</em>：在 TRL 中，于 <code>DPOConfig</code> 设置 <code>precompute_ref_log_probs=True</code>。对 70B 模型，这能在整个集群上节省约 140GB 的 GPU 显存。</p></div></div>
+<h2 id="secdpo-variants">DPO 扩展与变体</h2>
+<p>直接偏好优化（Direct Preference Optimization, DPO）通过推导 reward 函数与最优 policy 之间的解析映射，把 RLHF 重新表述为一个有监督学习问题。标准 DPO loss 为：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(q,y_w,y_l)}\!\left[
+    \log \sigma\!\left(
+      \beta \log \frac{\pi_\theta(y_w|q)}{\pi_{\text{ref}}(y_w|q)}
+      - \beta \log \frac{\pi_\theta(y_l|q)}{\pi_{\text{ref}}(y_l|q)}
+    \right)
+  \right],
+$$</div>
+<p>其中 $y_w$ 为被偏好（获胜）的回答，$y_l$ 为被拒（失败）的回答，$\beta$ 控制 KL 惩罚强度。下面的小节涵盖最重要的扩展与变体。</p>
+<h3 id="secfdpo">f-DPO——广义 f-Divergence DPO</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>超越反向 KL</span></div><div class="callout-body"><p>标准 DPO 使用反向 KL 散度作为 policy 与 reference 之间的正则项。反向 KL 是<em>寻峰</em>的：它倾向于把概率质量集中在少数高 reward 回答上。前向 KL 则是<em>覆盖</em>的：它把概率质量分散去覆盖所有合理回答。f-DPO <a class="cite-link" href="../../references/index.html#bib-wang2023fdpo" title="Wang, Junkang and Duan, Jianfei and Liu, Yue and Yue, Zhangchen and Tong, Hanghang and Wang, James (2024). Beyond Reverse KL: Generalizing Direct Preference Optimization with Diverse Divergence Constraints">[353]</a> 推广到任意 f-散度，允许实践者在这些行为间做权衡。</p></div></div>
+<p>f-DPO loss 用 f-散度生成器的导数替换对数比：</p>
+<div class="math-block">$$
+\mathcal{L}_{f\text{-DPO}} = -\mathbb{E}\!\left[
+    f&#x27;\!\left(\frac{\pi_\theta(y_w|q)}{\pi_{\text{ref}}(y_w|q)}\right)
+    - f&#x27;\!\left(\frac{\pi_\theta(y_l|q)}{\pi_{\text{ref}}(y_l|q)}\right)
+  \right],
+$$</div>
+<p>其中 $f&#x27;$ 是 f-散度生成器函数的导数。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>TRL 中的 f-Divergence 选项</span></div><div class="callout-body"><ul>
+<li><strong>reverse_kl</strong>：$f&#x27;(u) = \log u$。即标准 DPO。寻峰。</li>
+<li><strong>forward_kl</strong>：$f&#x27;(u) = -1/u$。覆盖式。多样性更好。</li>
+<li><strong>js_divergence</strong>：$f&#x27;(u) = \log(2u/(u+1))$。寻峰/覆盖之间的平衡。</li>
+<li><strong>alpha_divergence</strong>：$f&#x27;(u) = u^{\alpha-1}$。在前向 KL 与反向 KL 之间插值。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 f-DPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+# Jensen-Shannon 散度（平衡）
+config = DPOConfig(
+    f_divergence_type=&quot;js_divergence&quot;,
+    beta=0.1,
+)
+
+# Alpha 散度（alpha=0：前向 KL；alpha=1：反向 KL）
+config_alpha = DPOConfig(
+    f_divergence_type=&quot;alpha_divergence&quot;,
+    f_alpha_divergence_coef=0.5,   # alpha 参数
+    beta=0.1,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 f-DPO</span></div><div class="callout-body"><ul>
+<li>当你想在多样性与质量之间取得平衡时，使用 <strong>JS 散度</strong>。</li>
+<li>对多样性至关重要的创意任务，使用<strong>前向 KL</strong>。</li>
+<li>对有唯一正确答案的任务，使用<strong>反向 KL</strong>（即标准 DPO）。</li>
+<li>使用<strong>alpha 散度</strong>可连续插值并精调这一权衡。</li>
+</ul></div></div>
+<h3 id="secrobust-dpo">Robust DPO</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>偏好数据中的噪声标签</span></div><div class="callout-body"><p>人类偏好标注是有噪声的。标注者会意见分歧、会出错，有时会把“被偏好/被拒”的标签搞反。标准 DPO 把所有标签视为 ground truth，可能导致模型对噪声过拟合。Robust DPO <a class="cite-link" href="../../references/index.html#bib-chowdhury2024robustdpo" title="Chowdhury, Sayak Ray and Chakraborty, Anush and Natarajan, Srinadh and Agarwal, Alekh and Sontag, David (2024). Provably Robust DPO: Aligning Language Models with Noisy Feedback">[55]</a> 在已知噪声模型下解析性地对 loss 去偏。</p></div></div>
+<p>假设每个标签以概率 $\epsilon$（噪声率）被翻转。去偏后的 loss 为：</p>
+<div class="math-block">$$
+\boxed{
+    \mathcal{L}_{\text{robust}} =
+    \frac{(1-\epsilon)\,\mathcal{L}_{\text{DPO}}(y_w, y_l)
+          - \epsilon\,\mathcal{L}_{\text{DPO}}(y_l, y_w)}{1 - 2\epsilon},
+  }
+$$</div>
+<p>其中 $\mathcal{L}_{\text{DPO}}(y_w, y_l)$ 是把 $y_w$ 视为被偏好的标准 DPO loss，而 $\mathcal{L}_{\text{DPO}}(y_l, y_w)$ 是把标签翻转后的 loss。该修正去除了标签噪声引入的偏置。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Robust DPO 的直觉</span></div><div class="callout-body"><p>该公式是一个线性组合，把翻转标签的贡献“减掉”。当 $\epsilon=0$ 时，它退化为标准 DPO；当 $\epsilon=0.5$ 时，分母趋于零——标签纯属噪声，无法学习。实际中，$\epsilon \in [0.05, 0.2]$ 覆盖了大多数真实标注噪声水平。</p></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 Robust DPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;robust&quot;,
+    label_smoothing=0.1,   # 对应 epsilon = 0.1
+    beta=0.1,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<h3 id="sectr-dpo">TR-DPO——信任域 DPO</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>过期 Reference 模型问题</span></div><div class="callout-body"><p>标准 DPO 在整个训练过程中使用固定的 reference 模型 $\pi_{\text{ref}}$。随着 policy $\pi_\theta$ 改进，KL 惩罚 $\beta \log(\pi_\theta/\pi_{\text{ref}})$ 不断增长，最终会主导 loss 并阻止进一步改进。TR-DPO <a class="cite-link" href="../../references/index.html#bib-gorbatenko2024trdpo" title="Gorbatenko, Alexander (2024). Online DPO with Synchronised Reference Model Updates">[109]</a> 周期性地更新 reference 模型，使其跟随当前 policy。</p></div></div>
+<p>TR-DPO 使用指数滑动平均（EMA）更新 reference 模型：</p>
+<div class="math-block">$$
+\pi_{\text{ref}}^{(t+1)} \leftarrow
+    \alpha \cdot \pi_\theta^{(t)} + (1-\alpha) \cdot \pi_{\text{ref}}^{(t)},
+$$</div>
+<p>其中 $\alpha \in (0,1)$ 是混合系数。每 $T_{\text{sync}}$ 个 gradient 步执行一次。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 TR-DPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;sigmoid&quot;,        # 标准 DPO loss
+    sync_ref_model=True,        # 启用 TR-DPO
+    ref_model_mixup_alpha=0.6,  # alpha：混入当前 policy 的比例
+    ref_model_sync_steps=512,   # T_sync：每 512 步同步一次
+    beta=0.1,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 TR-DPO</span></div><div class="callout-body"><ul>
+<li>Policy 已偏离初始 reference 较远的长训练任务。</li>
+<li>当观察到 DPO loss 因 KL 惩罚主导而过早平台化时。</li>
+<li>从当前 policy 收集新偏好数据的迭代 DPO 流水线。</li>
+<li>$\alpha$ 接近 1 表示快更新 reference；接近 0 表示慢更新。</li>
+</ul></div></div>
+<h3 id="secexo">EXO——精确优化</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>DPO 的 KL 方向问题</span></div><div class="callout-body"><p>DPO 是在反向 KL 约束下求解最优 policy 而推导出的。然而，由此得到的 loss 实际上在 reward 空间中优化的是一个<em>前向</em> KL 目标，这个方向是错的。EXO <a class="cite-link" href="../../references/index.html#bib-ji2024exo" title="Ji, Jiatao and Fisch, Adam and Weston, Jason and Sukhbaatar, Sainbayar (2024). Towards Exact Optimization of Language Model Alignment">[155]</a> 通过使用反向 KL 概率匹配修正了这一点，这正是对齐在理论上正确的目标。</p></div></div>
+<p>EXO 最小化模型分布与目标（reward 最优）分布之间的反向 KL：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{EXO}} = \mathbb{E}_{y \sim \pi_\theta}\!\left[
+    \log \frac{\pi_\theta(y|q)}{p^*(y|q)}
+  \right],
+$$</div>
+<p>其中 $p^*(y|q) \propto \pi_{\text{ref}}(y|q) \exp(r(y,q)/\beta)$ 即最优 policy。实践中，EXO 利用可用的偏好对来近似该量：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{EXO}} \approx -\mathbb{E}\!\left[
+    \log \sigma\!\left(
+      \beta \log \frac{\pi_{\text{ref}}(y_w|q)}{\pi_\theta(y_w|q)}
+      - \beta \log \frac{\pi_{\text{ref}}(y_l|q)}{\pi_\theta(y_l|q)}
+    \right)
+  \right].
+$$</div>
+<p>注意：相对于 DPO，$\pi_\theta$ 与 $\pi_{\text{ref}}$ 的角色被<em>对调</em>了。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 EXO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;exo_pair&quot;,
+    beta=0.1,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<h3 id="secnca">NCA——噪声对比对齐</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>DPO 的似然崩塌</span></div><div class="callout-body"><p>DPO 已知的失败模式之一是<em>似然崩塌</em>：模型学到了降低被拒回答的概率，但同时也降低了被选回答的概率（因为 loss 只在意它们的<em>差值</em>）。NCA <a class="cite-link" href="../../references/index.html#bib-chen2024nca" title="Chen, Huayu and Zheng, Guande and Kim, Yimeng and Chen, Yiwen (2024). Noise Contrastive Alignment of Language Models with Explicit Rewards">[44]</a> 增加了一个绝对似然项以防止这一点。</p></div></div>
+<p>NCA 把对齐重新表述为噪声对比估计。Loss 包含三项：</p>
+<div class="math-block">$$
+\boxed{
+    \mathcal{L}_{\text{NCA}} =
+      -\log \sigma(r_w)
+      - \tfrac{1}{2}\log \sigma(-r_w)
+      - \tfrac{1}{2}\log \sigma(-r_l),
+  }
+$$</div>
+<p>其中 $r_y = \beta \log(\pi_\theta(y|q)/\pi_{\text{ref}}(y|q))$ 是隐式 reward。第一项鼓励 $y_w$ 获得高 reward；第二、三项则同时惩罚 $y_w$ 与 $y_l$ 上的高 reward（防止崩塌）。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 NCA</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;nca_pair&quot;,
+    beta=0.01,   # beta 较小：绝对似然项占主导
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 NCA</span></div><div class="callout-body"><ul>
+<li>当观察到 DPO 训练过程中被选回答的概率在下降时。</li>
+<li>对于看重绝对回答质量、而不仅仅是相对排序的任务。</li>
+<li>使用较小的 $\beta$（如 0.01）让绝对似然项获得更高权重。</li>
+</ul></div></div>
+<h3 id="secslic">SLiC-HF——序列似然校准</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>作为简化替代的 Hinge Loss</span></div><div class="callout-body"><p>DPO 中的 log-sigmoid loss 虽然平滑，但当 margin 较大时收敛缓慢。SLiC-HF <a class="cite-link" href="../../references/index.html#bib-zhao2023slichf" title="Zhao, Yao and Joshi, Rishabh and Liu, Tianqi and Khalman, Misha and Saleh, Mohammad and Liu, Peter J. (2023). SLiC-HF: Sequence Likelihood Calibration with Human Feedback">[417]</a> 使用 hinge loss：当 margin 超过阈值时为零，否则为线性。它更简单、更快，且效果出乎意料地有竞争力。</p></div></div>
+<p>SLiC-HF loss 为：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{SLiC}} = \max\!\left(0,\;
+    \delta - \beta\log\frac{\pi_\theta(y_w|q)}{\pi_{\text{ref}}(y_w|q)}
+    + \beta\log\frac{\pi_\theta(y_l|q)}{\pi_{\text{ref}}(y_l|q)}
+  \right),
+$$</div>
+<p>其中 $\delta$ 是 margin 阈值。当模型在被选与被拒回答之间已经赋予 $\delta$ 大小的 margin 时，loss 为零。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 SLiC-HF</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;hinge&quot;,
+    beta=0.1,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<h3 id="secrpo">Iterative RPO——推理偏好优化</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>DPO 会“忘记”如何生成</span></div><div class="callout-body"><p>标准 DPO 训练模型去<em>判别</em>被选与被拒回答的优劣。但对于推理任务，模型还需要<em>生成</em>正确的推理轨迹。一个能判别却不能生成的模型在推理时毫无用处。RPO 在被选回答上加入一个 NLL（负对数似然）项，确保模型学会生成它。</p></div></div>
+<p>RPO loss 将 DPO 与 SFT 结合：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{RPO}} =
+    \lambda_1 \mathcal{L}_{\text{DPO}}(y_w, y_l)
+    + \lambda_2 \mathcal{L}_{\text{NLL}}(y_w),
+$$</div>
+<p>其中 $\mathcal{L}_{\text{NLL}}(y_w) = -\log \pi_\theta(y_w|q)$ 是作用于被选回答的标准语言建模 loss。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 Iterative RPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;sigmoid&quot;,            # 标准 DPO loss
+    rpo_alpha=1.0,                  # NLL 正则权重（RPO）
+    beta=0.1,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 RPO</span></div><div class="callout-body"><ul>
+<li>模型必须生成逐步解答的推理任务（数学、代码、逻辑）。</li>
+<li>当 DPO 训练导致模型流畅度或生成质量下降时。</li>
+<li>迭代式流水线：生成 rollout、打标签、用 RPO 训练、再重复。</li>
+<li>NLL 项起到正则化作用，防止 policy 崩塌。</li>
+</ul></div></div>
+<h3 id="secsimpo">SimPO——简化版偏好优化</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>无参考模型的偏好学习</span></div><div class="callout-body"><p>DPO 需要一个 reference 模型来计算隐式 reward，这会让显存翻倍并增加复杂度。SimPO <a class="cite-link" href="../../references/index.html#bib-meng2024simpo" title="Meng, Yu and Xia, Mengzhou and Chen, Danqi (2024). SimPO: Simple Preference Optimization with a Reference-Free Reward">[241]</a> 取消了 reference 模型，转而用回答的<em>平均对数概率</em>作为隐式 reward，并通过长度归一化项防止模型偏好短回答。</p></div></div>
+<p>SimPO 将隐式 reward 定义为：</p>
+<div class="math-block">$$
+r_{\text{SimPO}}(y|q) = \frac{\beta}{|y|} \log \pi_\theta(y|q),
+$$</div>
+<p>而 loss 为：</p>
+<div class="math-block">$$
+\boxed{
+    \mathcal{L}_{\text{SimPO}} = -\mathbb{E}\!\left[
+      \log \sigma\!\left(
+        \frac{\beta}{|y_w|}\log\pi_\theta(y_w|q)
+        - \frac{\beta}{|y_l|}\log\pi_\theta(y_l|q)
+        - \gamma
+      \right)
+    \right],
+  }
+$$</div>
+<p>其中 $\gamma &gt; 0$ 是目标 reward margin，确保被选回答的 reward 至少比被拒回答高出 $\gamma$。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SimPO vs DPO vs ORPO</span></div><div class="callout-body"><ul>
+<li><strong>DPO</strong>：使用 reference 模型；基于比率的隐式 reward。</li>
+<li><strong>ORPO</strong>：无 reference；在 SFT loss 上加入 odds-ratio 项。</li>
+<li><strong>SimPO</strong>：无 reference；长度归一化的对数概率 reward + margin。</li>
+<li>SimPO 比 DPO 简单（无 reference 模型），且比 ORPO 更具理论性。</li>
+<li>SimPO 中的长度归一化至关重要：若没有它，模型会偏好长回答。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 SimPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+config = DPOConfig(
+    loss_type=&quot;simpo&quot;,
+    simpo_gamma=0.5,   # 目标 reward margin gamma
+    beta=2.5,          # 长度归一化系数
+    # 无需 ref_model！
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=None,    # SimPO 是无 reference 的
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-2/ch05/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 5 章 · PPO——近端策略优化</span></a>
+        <a class="pager-btn pager-next" href="../../part-2/ch07/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 7 章 · GRPO —— 组相对策略优化</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#motivation" class="toc-item toc-h2" data-target="motivation">动机</a>
+<a href="#mathematical-derivation" class="toc-item toc-h2" data-target="mathematical-derivation">数学推导</a>
+<a href="#gradient-analysis" class="toc-item toc-h2" data-target="gradient-analysis">Gradient 分析</a>
+<a href="#trl-implementation-dup2" class="toc-item toc-h2" data-target="trl-implementation-dup2">TRL 实现</a>
+<a href="#how-dpo-works-full-mechanics" class="toc-item toc-h2" data-target="how-dpo-works-full-mechanics">DPO 的完整机制</a>
+<a href="#sequence-level-log-probabilities" class="toc-item toc-h3" data-target="sequence-level-log-probabilities">序列级对数概率</a>
+<a href="#the-dpo-loss-decomposed" class="toc-item toc-h3" data-target="the-dpo-loss-decomposed">DPO Loss 的分解</a>
+<a href="#forward-pass-step-by-step" class="toc-item toc-h3" data-target="forward-pass-step-by-step">Forward Pass：逐步详解</a>
+<a href="#token-level-gradient-analysis" class="toc-item toc-h3" data-target="token-level-gradient-analysis">Token 级 Gradient 分析</a>
+<a href="#per-token-vs-sequence-level-length-normalization" class="toc-item toc-h3" data-target="per-token-vs-sequence-level-length-normalization">逐 Token vs. 序列级：长度归一化</a>
+<a href="#label-masking-what-gets-gradients" class="toc-item toc-h3" data-target="label-masking-what-gets-gradients">标签掩码：哪些 token 会收到 Gradient</a>
+<a href="#pseudocode-dpo-training-step" class="toc-item toc-h3" data-target="pseudocode-dpo-training-step">伪代码：DPO 训练步</a>
+<a href="#common-pitfalls" class="toc-item toc-h3" data-target="common-pitfalls">常见陷阱</a>
+<a href="#dpo-variants-and-when-each-fails" class="toc-item toc-h2" data-target="dpo-variants-and-when-each-fails">DPO 变体及其各自的失败场景</a>
+<a href="#beta-selection-guide" class="toc-item toc-h2" data-target="beta-selection-guide">$\beta$ 选择指南</a>
+<a href="#dpo-batch-size-configuration-and-scaling" class="toc-item toc-h2" data-target="dpo-batch-size-configuration-and-scaling">DPO 的 Batch Size 配置与扩展</a>
+<a href="#global-batch-size-target" class="toc-item toc-h3" data-target="global-batch-size-target">全局 Batch Size 目标</a>
+<a href="#mathematical-decomposition" class="toc-item toc-h3" data-target="mathematical-decomposition">数学分解</a>
+<a href="#distributed-scaling-configurations" class="toc-item toc-h3" data-target="distributed-scaling-configurations">分布式扩展配置</a>
+<a href="#vram-optimization-pre-computing-reference-log-probabilities" class="toc-item toc-h3" data-target="vram-optimization-pre-computing-reference-log-probabilities">显存优化：预计算 Reference 对数概率</a>
+<a href="#secdpo-variants" class="toc-item toc-h2" data-target="secdpo-variants">DPO 扩展与变体</a>
+<a href="#secfdpo" class="toc-item toc-h3" data-target="secfdpo">f-DPO——广义 f-Divergence DPO</a>
+<a href="#secrobust-dpo" class="toc-item toc-h3" data-target="secrobust-dpo">Robust DPO</a>
+<a href="#sectr-dpo" class="toc-item toc-h3" data-target="sectr-dpo">TR-DPO——信任域 DPO</a>
+<a href="#secexo" class="toc-item toc-h3" data-target="secexo">EXO——精确优化</a>
+<a href="#secnca" class="toc-item toc-h3" data-target="secnca">NCA——噪声对比对齐</a>
+<a href="#secslic" class="toc-item toc-h3" data-target="secslic">SLiC-HF——序列似然校准</a>
+<a href="#secrpo" class="toc-item toc-h3" data-target="secrpo">Iterative RPO——推理偏好优化</a>
+<a href="#secsimpo" class="toc-item toc-h3" data-target="secsimpo">SimPO——简化版偏好优化</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

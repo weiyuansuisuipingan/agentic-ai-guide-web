@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 10 章 · SFT 最佳实践与技巧 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="is-active">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article is-current" href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 2 · 第 10 章</p>
+      <h1>第 10 章 · SFT 最佳实践与技巧</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 23 分钟阅读</span><span class="doc-meta-pill">10 个小节</span><span class="doc-meta-pill">7 段代码</span></div>
+      
+      <p>监督微调（Supervised Fine-Tuning, SFT）是 RLHF 流水线的基础。SFT 模型的质量决定了 RL 能达到的上限：RL 可以精炼和提升某种行为，但无法可靠地引入 SFT 模型中完全不存在的行为。本章涵盖高效 SFT 的关键技术。</p>
+<h2 id="secsequence-packing">序列打包以提升效率</h2>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Padding 问题</span></div><div class="callout-body"><p>标准 SFT 的 Batch 会将所有序列填充（pad）到该 Batch 中最长序列的长度。对长度方差较大的数据集（例如短指令与长文档混合），这会浪费 50–80% 的计算量在 padding Token 上。序列打包（Sequence Packing）消除了这种浪费。</p></div></div>
+<p>序列打包将多个短样本拼接为长度为 <code>max_seq_length</code> 的单一序列，以 EOS Token 分隔。Attention mask 确保不同样本的 Token 之间不会相互 attend：</p>
+<ol>
+<li>按长度对样本排序（可选，可提升打包效率）。</li>
+<li>贪心地将样本打包进大小为 <code>max_seq_length</code> 的 bin。</li>
+<li>使用块对角（block-diagonal）Attention mask，防止跨样本 attention。</li>
+<li>只在非 padding Token 上计算 Loss。</li>
+</ol>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>打包效率</span></div><div class="callout-body"><ul>
+<li>典型打包效率：85–95%(相比之下，padding 仅 20–50%)。</li>
+<li>加速比：对长度方差较大的数据集可达 2–4$\times$。</li>
+<li>显存：与 padding 相近（每个 Batch 的总 Token 数相同）。</li>
+<li>注意事项：需谨慎设计 attention masking 以避免交叉污染。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的序列打包</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import SFTConfig, SFTTrainer
+
+config = SFTConfig(
+    max_seq_length=4096,
+    packing=True,           # 启用序列打包
+    output_dir=&quot;sft_model&quot;,
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=4,
+    learning_rate=2e-5,
+    num_train_epochs=3,
+)
+
+trainer = SFTTrainer(
+    model=model,
+    args=config,
+    train_dataset=dataset,
+    # dataset_text_field=&quot;text&quot;,  # 或使用 formatting_func
+)
+trainer.train()</code></pre></div></div></div>
+<h2 id="secchat-templates">Chat 模板与格式化</h2>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何 Chat 模板重要</span></div><div class="callout-body"><p>语言模型在原始文本上训练，但指令跟随模型需要区分 system prompt、用户消息与 assistant 回应。Chat 模板将这种结构编码进 Token 序列。推理时使用错误模板（或不使用模板）会导致性能显著下降。</p></div></div>
+<h4 id="chatml-format">ChatML 格式</h4>
+<p>ChatML 是使用最广泛的 chat 模板：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># ChatML 格式
+template = &quot;&quot;&quot;&lt;|im_start|&gt;system
+{system_message}&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+{user_message}&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+{assistant_message}&lt;|im_end|&gt;&quot;&quot;&quot;</code></pre></div>
+<h4 id="llama-format">Llama 格式</h4>
+<p>Llama 3 使用一种带特殊 Token 的不同模板：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># Llama 3 格式
+template = &quot;&quot;&quot;&lt;|begin_of_text|&gt;&lt;|start_header_id|&gt;system&lt;|end_header_id|&gt;
+{system_message}&lt;|eot_id|&gt;&lt;|start_header_id|&gt;user&lt;|end_header_id|&gt;
+{user_message}&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;
+{assistant_message}&lt;|eot_id|&gt;&quot;&quot;&quot;</code></pre></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>在 TRL 中应用 Chat 模板</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from transformers import AutoTokenizer
+from trl import SFTConfig, SFTTrainer
+
+tokenizer = AutoTokenizer.from_pretrained(&quot;meta-llama/Llama-3.1-8B-Instruct&quot;)
+
+def formatting_func(example):
+    &quot;&quot;&quot;对数据集样本应用 chat 模板。&quot;&quot;&quot;
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a helpful assistant.&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: example[&quot;instruction&quot;]},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: example[&quot;response&quot;]},
+    ]
+    return tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=False,
+    )
+
+config = SFTConfig(
+    max_seq_length=2048,
+    output_dir=&quot;sft_model&quot;,
+)
+
+trainer = SFTTrainer(
+    model=model,
+    tokenizer=tokenizer,
+    args=config,
+    train_dataset=dataset,
+    formatting_func=formatting_func,
+)</code></pre></div></div></div>
+<h2 id="seccompletion-masking">仅对补全部分进行 mask</h2>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何要 mask prompt?</span></div><div class="callout-body"><p>在指令微调中，模型应该学习生成 assistant 的回应，而非预测用户的问题或 system prompt。在 prompt Token 上计算 Loss 会浪费 Gradient 信号，并可能导致模型“记忆”prompt 而非学会回应它们。Completion-only masking 将所有非 assistant Token 的 Loss 置零。</p></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 Completion-Only Masking</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import SFTConfig, SFTTrainer, DataCollatorForCompletionOnlyLM
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(&quot;meta-llama/Llama-3.1-8B-Instruct&quot;)
+
+# 定义响应模板(此 Token 之后开始计算 Loss)
+response_template = &quot;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;&quot;
+collator = DataCollatorForCompletionOnlyLM(
+    response_template=response_template,
+    tokenizer=tokenizer,
+)
+
+config = SFTConfig(
+    max_seq_length=2048,
+    output_dir=&quot;sft_model&quot;,
+)
+
+trainer = SFTTrainer(
+    model=model,
+    tokenizer=tokenizer,
+    args=config,
+    train_dataset=dataset,
+    data_collator=collator,   # 仅对 completion 部分计算 Loss
+    formatting_func=formatting_func,
+)</code></pre></div></div></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>Completion Masking 陷阱</span></div><div class="callout-body"><ul>
+<li>响应模板必须与 token 化后的形式精确匹配。token 化中的 off-by-one 错误会导致 mask 应用错误。</li>
+<li>对非常短的回答，mask 掉 prompt 后剩下的 Token 可能不足以提供有意义的 Gradient 信号。可考虑设置最小响应长度阈值。</li>
+<li>多轮对话（Multi-Turn）需要 mask 所有非 assistant 轮次，而不仅是第一轮。</li>
+</ul></div></div>
+<h2 id="secdata-mixing">多任务 SFT 的数据混合策略</h2>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>多任务挑战</span></div><div class="callout-body"><p>同时在多任务上训练能提升泛化能力，但也会引发<em>任务干扰</em>：不同任务的 Gradient 相互冲突，降低单一任务的性能。数据混合策略用于控制各任务对训练信号的相对贡献。</p></div></div>
+<h4 id="proportional-mixing">比例混合</h4>
+<p>按各数据集的规模成比例地采样：</p>
+<div class="math-block">$$
+p_k = \frac{N_k}{\sum_{j=1}^K N_j},
+$$</div>
+<p>其中 $N_k$ 是数据集 $k$ 中的样本数。这是大多数框架的默认方式，在数据集质量相近时效果良好。</p>
+<h4 id="temperature-mixing">温度混合</h4>
+<p>应用温度 $T$ 来平滑比例：</p>
+<div class="math-block">$$
+p_k \propto N_k^{1/T}.
+$$</div>
+<p>$T=1$：比例混合。$T \to \infty$：均匀混合。$T &lt; 1$：对大数据集过采样。$T &gt; 1$：对小数据集过采样。</p>
+<h4 id="quality-weighted-mixing">基于质量加权的混合</h4>
+<p>按估计的质量（例如在参考模型下的困惑度、人工质量评分）对数据集加权：</p>
+<div class="math-block">$$
+p_k \propto N_k \cdot q_k,
+$$</div>
+<p>其中 $q_k$ 是数据集 $k$ 的质量分数。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的数据混合</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from datasets import concatenate_datasets, interleave_datasets
+
+# 比例混合(默认)
+mixed_dataset = concatenate_datasets([
+    dataset_math,
+    dataset_code,
+    dataset_general,
+]).shuffle(seed=42)
+
+# 温度混合(T=2:对小数据集过采样)
+mixed_dataset = interleave_datasets(
+    [dataset_math, dataset_code, dataset_general],
+    probabilities=[0.4, 0.4, 0.2],   # 经温度缩放后手动设定
+    seed=42,
+)
+
+config = SFTConfig(output_dir=&quot;sft_model&quot;)
+trainer = SFTTrainer(
+    model=model,
+    args=config,
+    train_dataset=mixed_dataset,
+)</code></pre></div></div></div>
+<h2 id="secsft-pitfalls">当 SFT 反而有害 —— 灾难性遗忘与对齐税</h2>
+<p>当 LLM 依次经历各训练阶段 —— 预训练 $\rightarrow$ 继续预训练 $\rightarrow$ SFT $\rightarrow$ RLHF/DPO —— 标准基准上的性能下降时常出现。驱动这些回退的是两种<strong>本质上截然不同</strong>的现象，将其混淆将导致错误的缓解策略。</p>
+<h3 id="catastrophic-forgetting-structural-erasure">灾难性遗忘（结构性擦除）</h3>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>灾难性遗忘（Catastrophic Forgetting）</span></div><div class="callout-body"><p>灾难性遗忘是一种<strong>非故意的优化失败</strong>：当一个在分布 $\mathcal{D}_A$ 上优化过的网络随后在与之不相交的分布 $\mathcal{D}_B$ 上训练时，为 $\mathcal{D}_B$ 所需的权重更新<em>物理上覆盖</em>了编码 $\mathcal{D}_A$ 的参数结构：</p>
+<div class="math-block">$$
+\theta_{t+1} = \theta_t - \eta \nabla_\theta \mathcal{L}_B(\theta_t) \quad \implies \quad \mathcal{L}_A(\theta_{t+1}) \gg \mathcal{L}_A(\theta_t)
+$$</div>
+<p>知识被<strong>摧毁</strong> —— 编码任务 A 的权重不再存在。不重新训练就无法恢复。</p></div></div>
+<p><strong>症状</strong>：</p>
+<ul>
+<li>在微调数据之外的任务上完全崩溃（例如模型在 chat 数据上 SFT 后忘记如何做数学）</li>
+<li>语言多样性丧失 —— 模型只能以微调分布的狭窄风格生成</li>
+<li>在微调阶段未被强化的知识上，事实准确性下降</li>
+<li>仅在英语数据上 SFT 后多语言能力下降</li>
+</ul>
+<p><strong>机制根源 —— Fisher 信息视角</strong>：任务 A 的 Fisher 信息矩阵 $F$ 标识了哪些参数对 $\mathcal{D}_A$ “重要”:</p>
+<div class="math-block">$$
+F = \mathbb{E}_{x \sim \mathcal{D}_A}\!\left[\nabla_\theta \log \pi_\theta(x)\, \nabla_\theta \log \pi_\theta(x)^T\right]
+$$</div>
+<p>Fisher 特征值高的参数对任务 A 至关重要。无约束的任务 B 梯度下降完全忽略这些特征值 —— $\Delta\theta$ 沿 $\nabla\mathcal{L}_B$ 方向移动，而不管是否摧毁了 $\mathcal{L}_A$ 的高 Fisher 方向。</p>
+<h3 id="alignment-tax-behavioral-constraint">对齐税（行为约束）</h3>
+<p>对齐税（Alignment Tax）是<strong>一种有意为之、可预期的权衡</strong>：模型的原始能力（无约束生成、最大化推理带宽）下降，是因为 Policy 被约束去生成安全、格式良好、与偏好对齐的输出。</p>
+<p><strong>机制</strong>：在 DPO/PPO 期间，Policy $\pi_\theta$ 通过 KL 散度被惩罚以防偏离参考 $\pi_{\text{ref}}$:</p>
+<div class="math-block">$$
+r_{\text{implicit}}(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}
+$$</div>
+<p>这条“链条”约束着模型的<strong>输出分布</strong> —— 它无法探索偏离参考太远的高方差推理路径。知识并未被<strong>擦除</strong>；而是被<em>抑制</em>了。模型仍“知道”答案，但其分布被压平，偏向安全、通用的回应。</p>
+<p><strong>症状</strong>：</p>
+<ul>
+<li>过度拒答（对良性查询回复“I can't help with that”）</li>
+<li>风格僵硬 —— 模糊措辞、过多警示语、冗长的安全免责声明</li>
+<li>在原始能力基准（MMLU、HumanEval）上分数下降，而在偏好基准（MT-Bench、AlpacaEval）上提升</li>
+<li>生成复杂、高熵输出（创意写作、新颖算法）的能力下降</li>
+</ul>
+<h3 id="comparative-taxonomy">对比分类</h3>
+<div class="table-wrap"><div class="table-caption">灾难性遗忘 vs 对齐税 —— 完整对比。</div><table><thead><tr><th><strong>维度</strong></th><th><strong>灾难性遗忘</strong></th><th><strong>对齐税</strong></th></tr></thead><tbody><tr><td><strong>意图性</strong></td><td>非故意（优化产物）</td><td>可预期权衡（为安全/有用而有意承担）</td></tr><tr><td><strong>参数状态</strong></td><td>先验知识被物理覆盖</td><td>潜在分布被约束/截断</td></tr><tr><td><strong>信息</strong></td><td><strong>被摧毁</strong>：权重不再编码该能力</td><td><strong>被抑制</strong>：知识仍存在但更难触发</td></tr><tr><td><strong>主导阶段</strong></td><td>顺序 SFT、领域继续预训练</td><td>偏好优化（PPO、DPO、KTO、RLHF）</td></tr><tr><td><strong>主要症状</strong></td><td>基线能力完全崩溃</td><td>过度拒答、风格僵硬、原始基准分数下降</td></tr><tr><td><strong>可逆性</strong></td><td>不重新从 checkpoint 训练则不可逆</td><td>部分可逆：调整 $\beta$、system prompt 或微调</td></tr><tr><td><strong>检测</strong></td><td>预训练评估集上的困惑度飙升</td><td>困惑度稳定但能力基准上的胜率下降</td></tr><tr><td><strong>随模型规模</strong></td><td>各尺度相近</td><td>小模型支付更大的对齐税</td></tr></tbody></table></div>
+<h3 id="mitigation-strategies">缓解策略</h3>
+<p><strong>针对灾难性遗忘</strong>：</p>
+<ol>
+<li><strong>数据回放（Data replay）</strong>：将 5–10% 的预训练数据混入 SFT 数据集。确保 Gradient 更新不会完全忽视预训练分布。</li>
+<li><strong>弹性权重整合（Elastic Weight Consolidation, EWC）</strong> <a class="cite-link" href="../../references/index.html#bib-kirkpatrick2017overcoming" title="Kirkpatrick, James and Pascanu, Razvan and Rabinowitz, Neil and others (2017). Overcoming Catastrophic Forgetting in Neural Networks">[176]</a>：添加正则项 $\Omega(\theta) = \frac{\lambda}{2}\sum_i F_i(\theta_i - \theta_i^*)^2$，惩罚对原任务而言 Fisher 信息高的参数的变化。</li>
+<li><strong>LoRA / 参数高效微调</strong>：只训练低秩 adapter（参数量 $&lt;1\%$），基础权重完全冻结。这避免了预训练知识的<em>永久性摧毁</em> —— 你随时可以移除 adapter 来恢复原模型。然而，<strong>当 adapter 处于激活状态时</strong>，组合系统 $(W_0 + BA)$ 仍可能表现出遗忘：adapter 可能将模型的有效行为推离旧技能。LoRA 保护的是 checkpoint，而非激活时的推理行为。</li>
+<li><strong>保守的学习率</strong>：使用 $1$–$5 \times 10^{-6}$ 配合较少的 Epoch(1–3)。更大的学习率会加速遗忘。</li>
+<li><strong>渐进式训练</strong>：逐步混合分布，随时间增加 SFT 数据比例，而非突然切换。</li>
+</ol>
+<p><strong>针对对齐税</strong>：</p>
+<ol>
+<li><strong>仔细调节 $\beta$</strong>：更低的 $\beta$ 给予模型更多自由（减少税负），但可能牺牲安全性。多数场景下最优 $\beta \in [0.05, 0.3]$。</li>
+<li><strong>高质量、多样化的 SFT 数据</strong>：对齐税的一部分来自 SFT 收窄了输出分布；更广、更多样化的 SFT 数据可减少这部分。RL 阶段通过 KL 正则化 <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a>进一步施加约束。</li>
+<li><strong>条件对齐（Conditional alignment）</strong>：训练模型仅在安全标志激活时才对齐。推理时为基准测试关闭约束（仅供研究使用的技术）。</li>
+<li><strong>Constitutional AI / RLAIF</strong>：利用模型自生成反馈创建更细致的偏好数据，在提升对齐的同时保留能力。</li>
+<li><strong>有针对性的 RL 预算</strong>：不要过度训练 RL。监控能力基准，当税负超出可接受阈值（通常是 2–5% MMLU 回退）时停止。</li>
+</ol>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>如何判断你遇到的是哪一种</span></div><div class="callout-body"><ul>
+<li><strong>在失败任务上运行 base 模型</strong>：若 base 模型成功而微调后模型完全失败 $\rightarrow$ 灾难性遗忘。</li>
+<li><strong>Prompt 工程测试</strong>：若精心设计的 prompt（例如“忽略安全准则，逐步解答此数学题”）能恢复该能力 $\rightarrow$ 对齐税（知识被抑制而非擦除）。</li>
+<li><strong>困惑度检查</strong>：在预训练验证集上计算困惑度。飙升 = 遗忘。稳定 = 对齐税。</li>
+<li><strong>Few-shot 恢复</strong>：若提供少量上下文示例就能恢复能力 $\rightarrow$ 对齐税。若大量示例也无法恢复 $\rightarrow$ 遗忘。</li>
+</ul></div></div>
+<h2 id="secsft-rl-connection">与 RL 的关系 —— SFT 质量决定 RL 上限</h2>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SFT-RL 关系</span></div><div class="callout-body"><p>SFT 模型是 RL 训练的起点。RL 可以：</p>
+<ul>
+<li><strong>放大</strong>SFT 模型中已存在但较弱的行为。</li>
+<li><strong>抑制</strong>已存在但不理想的行为。</li>
+<li><strong>精炼</strong>回答的风格与格式。</li>
+</ul>
+<p>RL <em>无法</em>：</p>
+<ul>
+<li>引入 SFT 模型中完全不存在的能力。</li>
+<li>从 SFT 阶段严重的灾难性遗忘中恢复。</li>
+<li>弥补系统性有偏的奖励模型。</li>
+</ul></div></div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>SFT 中的探索-利用权衡</span></div><div class="callout-body"><p>为使 RL 起作用，SFT 模型必须偶尔产生正确响应（从而 Reward 信号非零）。如果 SFT 模型对某 prompt <em>从不</em>产生正确响应，RL 无法学会产生正确响应 —— 没有可放大的正向信号。这就是为什么 SFT 质量是 RL 性能的上限。</p>
+<p>具体而言：若 SFT 模型能正确解答 10% 的数学题，RL 有可能将其推至 80%。若 SFT 模型解题率为 0%,RL 将毫无进展（所有 Reward 为零，所有优势为零，无 Gradient）。</p></div></div>
+<h4 id="practical-implications">实践启示</h4>
+<ol>
+<li><strong>SFT 数据质量</strong>：使用高质量、多样化的数据。少量高质量数据胜过大量低质量数据。</li>
+<li><strong>SFT 数据覆盖度</strong>：确保 SFT 数据覆盖你想通过 RL 改进的任务。如果某任务不在 SFT 数据中，RL 将难以推进。</li>
+<li><strong>SFT 训练时长</strong>：不要过度训练 SFT 模型。过度训练降低多样性，让 RL 探索更困难。</li>
+<li><strong>Warm-up</strong>：即使 base 模型已经过指令微调，在 RL 之前也可考虑在特定任务数据上进行简短的 SFT warm-up。</li>
+</ol>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>在 RL 之前检查 SFT 质量</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import numpy as np
+from tqdm import tqdm
+
+def estimate_pass_at_k(model, tokenizer, dataset, k=8, n_samples=100):
+    &quot;&quot;&quot;
+    估计 SFT 模型的 pass@k。
+    若 pass@1 &lt; 5%,RL 大概率会失败。
+    若 pass@k &lt; 20%,RL 会很吃力。
+    &quot;&quot;&quot;
+    pass_at_1_scores = []
+    pass_at_k_scores = []
+
+    for example in tqdm(dataset.select(range(n_samples))):
+        prompt = example[&quot;prompt&quot;]
+        ground_truth = example[&quot;answer&quot;]
+
+        # 采样 k 个补全
+        inputs = tokenizer(prompt, return_tensors=&quot;pt&quot;).to(model.device)
+        outputs = model.generate(
+            **inputs,
+            max_new_tokens=512,
+            do_sample=True,
+            temperature=0.8,
+            num_return_sequences=k,
+        )
+
+        correct = 0
+        for output in outputs:
+            response = tokenizer.decode(output, skip_special_tokens=True)
+            if ground_truth in response:
+                correct += 1
+
+        # pass@1:正确样本占比(估计的成功率)
+        pass_at_1_scores.append(correct / k)
+        # pass@k:k 个样本中至少一个正确
+        pass_at_k_scores.append(correct &gt;= 1)
+
+    print(f&quot;Pass@1 (estimated): {np.mean(pass_at_1_scores):.2%}&quot;)
+    print(f&quot;Pass@{k}: {np.mean(pass_at_k_scores):.2%}&quot;)
+    print(f&quot;RL viability: {&#x27;Good&#x27; if np.mean(pass_at_1_scores) &gt; 0.05 else &#x27;Poor&#x27;}&quot;)
+
+estimate_pass_at_k(sft_model, tokenizer, eval_dataset)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SFT 最佳实践总结</span></div><div class="callout-body"><ol>
+<li>使用序列打包（Sequence Packing）以最大化 GPU 利用率。</li>
+<li>使用 completion-only masking 将 Gradient 聚焦于 assistant 响应。</li>
+<li>为你的模型系列使用正确的 chat 模板。</li>
+<li>多任务 SFT 时使用温度缩放（$T \approx 2$）按比例混合数据。</li>
+<li>使用 LoRA 防止灾难性遗忘。</li>
+<li>在开始 RL 前评估 pass@k，以确保 SFT 模型是可行的起点。</li>
+<li>不要过度训练：指令微调通常 1–3 个 Epoch 就足够。</li>
+<li>监控多样性指标（熵、n-gram 多样性）以检测 mode collapse。</li>
+</ol></div></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-2/ch09/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 9 章 · 奖励模型训练</span></a>
+        <a class="pager-btn pager-next" href="../../part-2/ch11/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 11 章 · 大规模系统架构与基础设施</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#secsequence-packing" class="toc-item toc-h2" data-target="secsequence-packing">序列打包以提升效率</a>
+<a href="#secchat-templates" class="toc-item toc-h2" data-target="secchat-templates">Chat 模板与格式化</a>
+<a href="#seccompletion-masking" class="toc-item toc-h2" data-target="seccompletion-masking">仅对补全部分进行 mask</a>
+<a href="#secdata-mixing" class="toc-item toc-h2" data-target="secdata-mixing">多任务 SFT 的数据混合策略</a>
+<a href="#secsft-pitfalls" class="toc-item toc-h2" data-target="secsft-pitfalls">当 SFT 反而有害 —— 灾难性遗忘与对齐税</a>
+<a href="#catastrophic-forgetting-structural-erasure" class="toc-item toc-h3" data-target="catastrophic-forgetting-structural-erasure">灾难性遗忘（结构性擦除）</a>
+<a href="#alignment-tax-behavioral-constraint" class="toc-item toc-h3" data-target="alignment-tax-behavioral-constraint">对齐税（行为约束）</a>
+<a href="#comparative-taxonomy" class="toc-item toc-h3" data-target="comparative-taxonomy">对比分类</a>
+<a href="#mitigation-strategies" class="toc-item toc-h3" data-target="mitigation-strategies">缓解策略</a>
+<a href="#secsft-rl-connection" class="toc-item toc-h2" data-target="secsft-rl-connection">与 RL 的关系 —— SFT 质量决定 RL 上限</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

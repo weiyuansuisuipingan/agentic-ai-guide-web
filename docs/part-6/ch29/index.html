@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 29 章 · 速查手册 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="is-active">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article is-current" href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 6 · 第 29 章</p>
+      <h1>第 29 章 · 速查手册</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 24 分钟阅读</span><span class="doc-meta-pill">23 个小节</span></div>
+      
+      <p>本章汇总了关键公式、架构规格、API 参考以及失效模式诊断，便于开发与调试时快速查阅。</p>
+<h2 id="core-rl-alignment-equations">核心 RL 与对齐公式</h2>
+<div class="math-block">$$
+\begin{aligned}
+\text{PPO Clip:}&amp;\quad L = \mathbb{E}[\min(r_t\hat{A}_t, \text{clip}(r_t,1{\pm}\epsilon)\hat{A}_t)], \quad r_t = \pi_\theta(a_t|s_t)/\pi_{\text{old}}(a_t|s_t) \\
+\text{DPO:}&amp;\quad L = -\mathbb{E}[\log\sigma(\beta\log\tfrac{\pi_\theta(y_w|x)}{\pi_\text{ref}(y_w|x)} - \beta\log\tfrac{\pi_\theta(y_l|x)}{\pi_\text{ref}(y_l|x)})] \\
+\text{GRPO:}&amp;\quad \hat{A}_i = (r_i - \mu_G)/\sigma_G, \quad \text{then PPO clip update (no critic)} \\
+\text{KTO:}&amp;\quad L = \lambda_w(1 - v(y_w)) + \lambda_l \cdot v(y_l), \quad v = \sigma(\beta\log(\pi_\theta/\pi_\text{ref}) - z) \\
+\text{IPO:}&amp;\quad L = \mathbb{E}[(\log(\pi_\theta(y_w)/\pi_\text{ref}(y_w)) - \log(\pi_\theta(y_l)/\pi_\text{ref}(y_l)) - 1/(2\beta))^2] \\
+\text{ORPO:}&amp;\quad L = L_\text{SFT}(y_w) - \lambda\log\sigma(\log(\text{odds}(y_w)/\text{odds}(y_l))) \\
+\text{GAE:}&amp;\quad \hat{A}_t = \textstyle\sum_{l=0}^{T-t}(\gamma\lambda)^l\delta_{t+l}, \quad \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t) \\
+\text{KL Penalty:}&amp;\quad R_\text{total} = r_\phi(x,y) - \beta D_\text{KL}[\pi_\theta(y|x)\|\pi_\text{ref}(y|x)] \\
+\text{RM (Bradley-Terry):}&amp;\quad L = -\mathbb{E}[\log\sigma(r_\phi(x,y_w)-r_\phi(x,y_l))] \\
+\text{Best-of-N:}&amp;\quad y^* = \arg\max_{y_i \sim \pi_\theta(\cdot|x),\, i=1..N} r_\phi(x, y_i)
+\end{aligned}
+$$</div>
+<h2 id="transformer-architecture-formulas">Transformer 与架构公式</h2>
+<div class="math-block">$$
+\begin{aligned}
+\text{Self-Attention:}&amp;\quad \text{Attn}(Q,K,V) = \text{softmax}(QK^\top / \sqrt{d_k}) \cdot V \\
+\text{Multi-Head:}&amp;\quad \text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O,\quad \text{head}_i = \text{Attn}(XW_i^Q, XW_i^K, XW_i^V) \\
+\text{RoPE:}&amp;\quad f(x_m, m) = x_m e^{im\theta_j}, \quad \theta_j = 10000^{-2j/d} \\
+\text{LoRA:}&amp;\quad W&#x27; = W_0 + (\alpha/r) \cdot BA, \quad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k} \\
+\text{KD (soft targets):}&amp;\quad L_\text{KD} = (1{-}\alpha)L_\text{CE}(y, \hat{y}) + \alpha\, T^2 \cdot \text{KL}(p_T^\text{teacher} \| p_T^\text{student}) \\
+\text{FFN (SwiGLU):}&amp;\quad \text{FFN}(x) = (\text{Swish}(xW_1) \odot xW_3) W_2
+\end{aligned}
+$$</div>
+<h2 id="decoding-methods">解码方法</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>方法</strong></th><th><strong>公式 / 规则</strong></th><th><strong>关键参数</strong></th></tr></thead><tbody><tr><td>Greedy</td><td>$y_t = \arg\max_v P(v|y_{&lt;t})$</td><td>—</td></tr><tr><td>Beam search</td><td>按联合概率保留 top-$B$ 个部分序列</td><td>$B=4$–$8$</td></tr><tr><td>Temperature</td><td>$P&#x27;(v) = \text{softmax}(\text{logit}_v / T)$</td><td>$T \in [0.1, 1.5]$</td></tr><tr><td>Top-$k$</td><td>仅保留 top-$k$ 个 logit，其余置零后重新归一化</td><td>$k=40$–$100$</td></tr><tr><td>Top-$p$ (nucleus)</td><td>保留最小集合 $V&#x27;$ 使 $\sum_{v \in V&#x27;} P(v) \geq p$</td><td>$p=0.9$–$0.95$</td></tr><tr><td>Min-$p$</td><td>保留满足 $P(v) \geq p_\text{min} \cdot P(v_\text{max})$ 的 token</td><td>$p_\text{min}=0.05$–$0.1$</td></tr><tr><td>Repetition penalty</td><td>若 $v$ 已出现，则 $\text{logit}_v \leftarrow \text{logit}_v / \theta$</td><td>$\theta=1.1$–$1.3$</td></tr></tbody></table></div>
+<h2 id="systems-parallelism">系统与并行</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>公式</strong></th><th><strong>取值 (70B, BF16)</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td>模型显存</td><td>$2P$ 字节</td><td>$140$ GB（仅权重）</td></tr><tr><td>Adam 优化器</td><td>$2P \times 4$ 字节 (m + v)</td><td>$280$ GB</td></tr><tr><td>完整训练占用</td><td>$\sim 8P$ 字节</td><td>$560$ GB（权重 + 优化器 + 梯度）</td></tr><tr><td>FSDP 每 GPU 显存</td><td>$8P / N_\text{GPUs}$</td><td>8 卡时为 $70$ GB</td></tr><tr><td>生成算术强度</td><td>$2P / 2P = 1$ FLOP/byte</td><td>严重内存瓶颈</td></tr><tr><td>Token 速率（生成）</td><td>HBM_BW $/ (2P)$</td><td>$\sim$14 tok/s (A100, batch=1)</td></tr><tr><td>TP AllReduce / 层</td><td>$2 \times 2 \cdot \frac{T-1}{T} \cdot bsd$ 字节</td><td>$\sim$188 MB (70B, TP=8)</td></tr><tr><td>PP 气泡占比</td><td>$(P-1)/(P+M-1)$</td><td>$P$=阶段数，$M$=微批数</td></tr><tr><td>MFU</td><td>observed_toks $\times$ 6$P$ / peak_FLOPS</td><td>目标：$&gt;40\%$</td></tr></tbody></table></div>
+<h2 id="gpu-hardware-specs">GPU 硬件规格</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>GPU</strong></th><th><strong>显存</strong></th><th><strong>带宽 (HBM)</strong></th><th><strong>BF16 TFLOPS</strong></th><th><strong>NVLink</strong></th><th><strong>备注</strong></th></tr></thead><tbody><tr><td>A100-80GB</td><td>80 GB HBM2e</td><td>2.0 TB/s</td><td>312</td><td>600 GB/s</td><td>主力型号，广泛可用</td></tr><tr><td>H100-80GB</td><td>80 GB HBM3</td><td>3.35 TB/s</td><td>989</td><td>900 GB/s</td><td>当前一代，支持 FP8</td></tr><tr><td>H200-141GB</td><td>141 GB HBM3e</td><td>4.8 TB/s</td><td>989</td><td>900 GB/s</td><td>大上下文 / 更少 GPU</td></tr><tr><td>B200</td><td>192 GB HBM3e</td><td>8.0 TB/s</td><td>2250</td><td>1800 GB/s</td><td>下一代（2025）</td></tr></tbody></table></div>
+<h2 id="hyperparameter-ranges">超参数范围</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>参数</strong></th><th><strong>典型范围</strong></th><th><strong>默认值</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td>$\beta$ (DPO/KTO)</td><td>0.05–0.5</td><td>0.1</td><td>越大越保守</td></tr><tr><td>$\epsilon$ (PPO clip)</td><td>0.1–0.3</td><td>0.2</td><td>越大更新越激进</td></tr><tr><td>$\gamma$ (GAE 折扣)</td><td>0.99–1.0</td><td>1.0</td><td>情景式任务使用 1.0</td></tr><tr><td>$\lambda$ (GAE)</td><td>0.9–0.99</td><td>0.95</td><td>越小偏差越大、方差越小</td></tr><tr><td>KL 系数 ($\beta_\text{KL}$)</td><td>0.01–0.2</td><td>0.05</td><td>自适应目标 KL $\approx$ 5–8</td></tr><tr><td>学习率 (RLHF)</td><td>1e-7 – 5e-6</td><td>5e-7</td><td>远低于预训练</td></tr><tr><td>学习率 (SFT)</td><td>1e-5 – 5e-5</td><td>2e-5</td><td>标准微调范围</td></tr><tr><td>LoRA 秩 $r$</td><td>8–128</td><td>16–64</td><td>越大容量越大、显存越多</td></tr><tr><td>LoRA alpha $\alpha$</td><td>$r$ – $2r$</td><td>$2r$</td><td>缩放因子；$\alpha/r$ 为有效尺度</td></tr><tr><td>温度（生成）</td><td>0.6–1.0</td><td>0.7</td><td>越低候选越同质</td></tr><tr><td>生成数量 $K$</td><td>4–64</td><td>4–16</td><td>用于 GRPO / Online DPO / Best-of-N</td></tr><tr><td>梯度裁剪范数</td><td>0.5–2.0</td><td>1.0</td><td>防止梯度爆炸</td></tr></tbody></table></div>
+<h2 id="trl-api-quick-reference">TRL API 速查</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>Trainer</strong></th><th><strong>方法</strong></th><th><strong>关键配置</strong></th><th><strong>数据格式</strong></th></tr></thead><tbody><tr><td><code>SFTTrainer</code></td><td>监督微调</td><td><code>packing, max_seq_length</code></td><td>prompt + completion</td></tr><tr><td><code>RewardTrainer</code></td><td>奖励模型</td><td><code>center_rewards_coefficient</code></td><td>prompt + chosen + rejected</td></tr><tr><td><code>PPOTrainer</code></td><td>PPO</td><td><code>init_kl_coef, target_kl, cliprange</code></td><td>prompts（在线生成）</td></tr><tr><td><code>DPOTrainer</code></td><td>DPO / IPO</td><td><code>beta, loss_type=&quot;sigmoid&quot;/&quot;ipo&quot;</code></td><td>prompt + chosen + rejected</td></tr><tr><td><code>GRPOTrainer</code></td><td>GRPO</td><td><code>num_generations, beta, use_vllm</code></td><td>prompts + reward_fn</td></tr><tr><td><code>OnlineDPOTrainer</code></td><td>Online DPO</td><td><code>num_generations, reward_model_path</code></td><td>prompts（在线生成）</td></tr><tr><td><code>KTOTrainer</code></td><td>KTO</td><td><code>desirable_weight, undesirable_weight</code></td><td>prompt + completion + label</td></tr><tr><td><code>ORPOTrainer</code></td><td>ORPO</td><td><code>beta</code></td><td>prompt + chosen + rejected</td></tr><tr><td><code>Best-of-N (manual)</code></td><td>Best-of-N</td><td><code>n_samples</code></td><td>prompts（推理）</td></tr></tbody></table></div>
+<h2 id="rag-pipeline-formulas">RAG 流水线公式</h2>
+<div class="math-block">$$
+\begin{aligned}
+\text{Cosine similarity:}&amp;\quad \text{sim}(q, d) = \frac{q \cdot d}{\|q\| \cdot \|d\|} \\
+\text{Retrieval:}&amp;\quad \mathcal{D}_k = \text{top-}k_{d \in \mathcal{C}} \; \text{sim}(\text{embed}(q),\; \text{embed}(d)) \\
+\text{RAG generation:}&amp;\quad P(y|q) = P_\text{LLM}(y \;|\; q, \mathcal{D}_k) \\
+\text{Chunking overlap:}&amp;\quad \text{stride} = \text{chunk\_size} - \text{overlap} \\
+\text{Reranker (cross-enc):}&amp;\quad \text{score}(q, d) = \text{MLP}(\text{BERT}([q; d]))
+\end{aligned}
+$$</div>
+<h2 id="agentic-design-patterns">智能体设计模式</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>模式</strong></th><th><strong>结构</strong></th><th><strong>最适用于</strong></th></tr></thead><tbody><tr><td>ReAct</td><td>Think $\to$ Act $\to$ Observe $\to$ 循环</td><td>通用工具使用型 Agent</td></tr><tr><td>Plan-and-Execute</td><td>Plan $\to$ 执行步骤 $\to$ 修订</td><td>长程、结构化任务</td></tr><tr><td>Supervisor</td><td>路由器 $\to$ 专家 Agent</td><td>多领域、子任务边界清晰</td></tr><tr><td>Swarm (handoffs)</td><td>Agent 移交控制权 + 上下文</td><td>客服、问题升级流程</td></tr><tr><td>Hierarchical</td><td>委派 Agent 的树状结构</td><td>复杂任务分解</td></tr><tr><td>Human-in-the-loop</td><td>Agent $\to$ 审批关卡 $\to$ 继续</td><td>高风险、不可逆动作</td></tr></tbody></table></div>
+<h2 id="agent-communication-protocols">智能体通信协议</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>协议</strong></th><th><strong>范围</strong></th><th><strong>传输方式</strong></th><th><strong>核心概念</strong></th></tr></thead><tbody><tr><td>MCP</td><td>工具集成</td><td>stdio / HTTP+SSE</td><td>服务端暴露工具；客户端发现并调用</td></tr><tr><td>A2A</td><td>智能体到智能体</td><td>HTTP + JSON-RPC</td><td>带生命周期的任务（submitted$\to$working$\to$done）</td></tr><tr><td>OpenAI Function Calling</td><td>工具使用</td><td>API 负载</td><td>在 <code>tools[]</code> 数组中以 JSON schema 描述</td></tr></tbody></table></div>
+<h2 id="context-window-budget">上下文窗口预算</h2>
+<div class="math-block">$$
+C \geq \underbrace{S}_{\text{system}} + \underbrace{M}_{\text{memory/RAG}} + \underbrace{T}_{\text{tool defs}} + \underbrace{H}_{\text{history}} + \underbrace{R}_{\text{reserved output}}
+$$</div>
+<p><strong>经验法则</strong>（针对 128K 上下文）：</p>
+<ul>
+<li>系统提示：1–4K token（固定）</li>
+<li>工具定义：2–8K（随工具数量增长）</li>
+<li>RAG 上下文：4–16K（top-$k$ 个 chunk）</li>
+<li>历史记录：无界增长 $\rightarrow$ 汇总或截断</li>
+<li>预留输出：2–8K</li>
+</ul>
+<h2 id="common-failure-modes-fixes">常见失效模式与修复</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>症状</strong></th><th><strong>可能原因</strong></th><th><strong>修复方法</strong></th></tr></thead><tbody><tr><td>奖励上升、质量下降</td><td>奖励黑客（Reward Hacking）</td><td>RM 集成、长度惩罚、增大 $\beta$</td></tr><tr><td>KL 爆炸（$&gt;$15）</td><td>学习率过高或模式崩溃</td><td>降低学习率、回滚 checkpoint</td></tr><tr><td>熵塌缩</td><td>过早收敛</td><td>增大熵系数、提高温度</td></tr><tr><td>训练损失 NaN</td><td>梯度爆炸</td><td>降低学习率、增大梯度裁剪、检查数据</td></tr><tr><td>5K 步后无提升</td><td>Prompt 分布不当</td><td>Goldilocks 过滤（通过率 20–80%）</td></tr><tr><td>基准性能回退</td><td>对齐税（Alignment Tax）</td><td>减小 RL 预算、改用 LoRA、混入 SFT 数据</td></tr><tr><td>长度单调增长</td><td>RM 中的长度漏洞</td><td>长度惩罚、用长度控制重训 RM</td></tr><tr><td>生成时 OOM</td><td>KV cache 溢出</td><td>减小 batch、增大 TP、使用 PagedAttention</td></tr><tr><td>Agent 永久循环</td><td>缺少最大迭代守卫</td><td>设置 <code>max_iterations</code>、加循环检测</td></tr><tr><td>工具调用解析失败</td><td>输出格式不一致</td><td>少样本示例、约束解码</td></tr><tr><td>RAG 返回无关文档</td><td>embedding / chunking 不佳</td><td>Reranker、混合检索、更小 chunk</td></tr><tr><td>多智能体死锁</td><td>循环依赖</td><td>DAG 约束、每个 Agent 设置超时</td></tr></tbody></table></div>
+<h2 id="method-selection-decision-tree">方法选择决策树</h2>
+<ol>
+<li><p><strong>是否有成对偏好数据（chosen + rejected）？</strong></p>
+<ul>
+<li>标签噪声大 $\rightarrow$ <strong>IPO</strong></li>
+<li>显存受限、尚未做 SFT $\rightarrow$ <strong>ORPO</strong></li>
+<li>数据干净、算力有限 $\rightarrow$ <strong>DPO</strong></li>
+<li>DPO 进入瓶颈、希望加入探索 $\rightarrow$ <strong>Online DPO</strong></li>
+</ul></li>
+<li><strong>只有二值反馈（点赞 / 点踩）？</strong> $\rightarrow$ <strong>KTO</strong></li>
+<li><strong>有可验证奖励（数学 / 代码）？</strong> $\rightarrow$ <strong>GRPO</strong></li>
+<li><strong>不惜代价追求最高质量？</strong> $\rightarrow$ <strong>PPO</strong></li>
+<li><strong>想要免训练的改进？</strong> $\rightarrow$ <strong>Best-of-N</strong></li>
+</ol>
+<h2 id="evaluation-metrics">评估指标</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>指标</strong></th><th><strong>范围</strong></th><th><strong>衡量内容</strong></th></tr></thead><tbody><tr><td>Perplexity</td><td>$[1, \infty)$</td><td>模型的“困惑度”；越低语言建模越好</td></tr><tr><td>Win Rate（对比基线）</td><td>$[0, 1]$</td><td>评审/人类偏好的输出比例</td></tr><tr><td>BLEU</td><td>$[0, 1]$</td><td>与参考文本的 $n$-gram 重叠（偏精确率）</td></tr><tr><td>ROUGE-L</td><td>$[0, 1]$</td><td>与参考文本的最长公共子序列</td></tr><tr><td>Pass@$k$</td><td>$[0, 1]$</td><td>$k$ 个代码样本中至少 1 个通过测试的概率</td></tr><tr><td>MMLU / GPQA</td><td>$[0, 1]$</td><td>知识/推理基准上的多选准确率</td></tr><tr><td>HumanEval</td><td>$[0, 1]$</td><td>生成代码的功能正确率</td></tr><tr><td>Faithfulness (RAG)</td><td>$[0, 1]$</td><td>受检索上下文支持的论断比例</td></tr><tr><td>Context Relevancy</td><td>$[0, 1]$</td><td>检索内容中与查询相关的比例</td></tr><tr><td>Answer Relevancy</td><td>$[0, 1]$</td><td>答案对问题的回应程度</td></tr></tbody></table></div>
+<h2 id="reasoning-test-time-scaling">推理与测试时扩展</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>方法</strong></th><th><strong>算力开销</strong></th><th><strong>机制</strong></th></tr></thead><tbody><tr><td>思维链（Chain-of-Thought，CoT）</td><td>1.5–3$\times$ token</td><td>在 prompt 中加入 “step by step”</td></tr><tr><td>自洽性（Self-Consistency）</td><td>$N \times$ 生成</td><td>采样 $N$ 条 CoT 路径，对最终答案多数表决</td></tr><tr><td>思维树（Tree-of-Thought, ToT）</td><td>$B \times D \times$ 生成</td><td>在推理树上 BFS/DFS；对分支评估</td></tr><tr><td>Best-of-$N$</td><td>$N \times$ 生成</td><td>采样 $N$，用 RM 打分，取最高</td></tr><tr><td>Beam search（推理上）</td><td>$B \times$ 生成</td><td>维持 top-$B$ 个部分推理链</td></tr><tr><td>预算强制（Budget forcing）</td><td>可变</td><td>动态为更难问题分配更多 token</td></tr><tr><td>验证（ORM/PRM）</td><td>$N \times$ 生成 + 打分</td><td>生成 $N$ 个解，按结果/过程 RM 排序</td></tr></tbody></table></div>
+<h2 id="memory-system-types">记忆系统类型</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>类型</strong></th><th><strong>存储</strong></th><th><strong>使用场景</strong></th></tr></thead><tbody><tr><td>工作记忆</td><td>上下文窗口</td><td>当前对话、即时工具结果</td></tr><tr><td>情景记忆（Episodic Memory）</td><td>向量存储</td><td>历史交互、用户偏好、会话历史</td></tr><tr><td>语义记忆（Semantic Memory）</td><td>知识图谱 / embedding</td><td>事实、概念、领域知识</td></tr><tr><td>程序性记忆（Procedural Memory）</td><td>技能库 / 代码</td><td>操作手册、学到的工作流</td></tr></tbody></table></div>
+<h2 id="mcp-quick-reference">MCP 速查</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>原语</strong></th><th><strong>方向</strong></th><th><strong>有副作用？</strong></th><th><strong>用途</strong></th></tr></thead><tbody><tr><td>Tools</td><td>客户端 $\to$ 服务端</td><td>是</td><td>执行动作（创建、修改、删除）</td></tr><tr><td>Resources</td><td>客户端 $\to$ 服务端</td><td>否（只读）</td><td>读取数据（文件、DB 记录、配置）</td></tr><tr><td>Prompts</td><td>客户端 $\to$ 服务端</td><td>否</td><td>常用任务的可复用模板</td></tr><tr><td>Sampling</td><td>服务端 $\to$ 客户端</td><td>否</td><td>服务端请求客户端调用 LLM 生成</td></tr></tbody></table></div>
+<p><strong>传输方式</strong>：<code>stdio</code>（本地子进程）或 <code>HTTP+SSE</code>（远程、可流式）。&lt;br&gt;</p>
+<p><strong>发现机制</strong>：客户端在连接初始化时调用 <code>tools/list</code>、<code>resources/list</code>、<code>prompts/list</code>。&lt;br&gt;</p>
+<p><strong>工具注解</strong>：<code>readOnlyHint</code>、<code>destructiveHint</code>、<code>idempotentHint</code>、<code>openWorldHint</code>。</p>
+<h2 id="a2a-protocol-quick-reference">A2A 协议速查</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>概念</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td>Agent Card</td><td>位于 <code>/.well-known/agent.json</code> 的 JSON — 名称、技能、支持的内容类型</td></tr><tr><td>Task</td><td>工作单元：<code>id</code>、<code>status</code>、<code>artifacts</code>。生命周期：submitted $\to$ working $\to$ completed/failed</td></tr><tr><td>Message</td><td>任务内的通信单元（角色：user/agent；parts：text/file/data）</td></tr><tr><td>Artifact</td><td>Agent 产出的输出（结构化数据、文件、生成内容）</td></tr><tr><td>Push Notifications</td><td>长任务的 webhook 更新（通过 <code>tasks/pushNotification/set</code>）</td></tr></tbody></table></div>
+<p><strong>关键端点</strong>：<code>tasks/send</code>（创建/更新）、<code>tasks/get</code>（轮询状态）、<code>tasks/sendSubscribe</code>（SSE 流）。</p>
+<h2 id="agent-framework-comparison">智能体框架对比</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>框架</strong></th><th><strong>编排方式</strong></th><th><strong>多 Agent</strong></th><th><strong>最适用于</strong></th></tr></thead><tbody><tr><td>LangGraph</td><td>显式状态图</td><td>条件路由</td><td>生产环境：持久化、HITL、精细控制</td></tr><tr><td>OpenAI Agents SDK</td><td>声明式 handoff</td><td>基于 handoff</td><td>简单易用：护栏、追踪、快速上手</td></tr><tr><td>AutoGen (AG2)</td><td>对话驱动</td><td>GroupChat</td><td>原型开发：代码执行、研究场景</td></tr><tr><td>CrewAI</td><td>基于角色的团队</td><td>顺序 / 并行</td><td>低代码：快速演示、简单流水线</td></tr><tr><td>Google ADK</td><td>会话 + 事件</td><td>原生 A2A</td><td>企业级：artifact 管理、多模态</td></tr></tbody></table></div>
+<h2 id="agentic-rl-formulas">智能体 RL 公式</h2>
+<div class="math-block">$$
+\begin{aligned}
+\text{Trajectory GRPO:}&amp;\quad \hat{A}_i = (R(\tau_i) - \mu_G)/\sigma_G, \quad R(\tau_i) = \sum_{t} r_t^{(\tau_i)} \\
+\text{Agent reward:}&amp;\quad R = w_1 R_\text{task} + w_2 R_\text{efficiency} + w_3 R_\text{safety}, \quad R_\text{eff} = \max(0, 1 - \text{steps}/N_\text{max}) \\
+\text{Masking:}&amp;\quad \mathcal{L} = \sum_{t \in \text{agent tokens}} \min(r_t \hat{A}_t,\; \text{clip}(r_t) \hat{A}_t) \quad \text{(mask env outputs)} \\
+\text{Pass@}k:&amp;\quad 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}, \quad n = \text{total samples},\; c = \text{correct}
+\end{aligned}
+$$</div>
+<h2 id="agent-security-checklist">智能体安全检查清单</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>威胁</strong></th><th><strong>层级</strong></th><th><strong>缓解措施</strong></th></tr></thead><tbody><tr><td>Prompt 注入（直接）</td><td>输入</td><td>输入校验、指令层级、分隔符</td></tr><tr><td>Prompt 注入（间接）</td><td>工具输出</td><td>将工具输出视为不可信；勿遵循检索文档中的指令</td></tr><tr><td>工具滥用</td><td>执行</td><td>最小权限；<code>destructiveHint</code> 关卡；沙箱化</td></tr><tr><td>数据外泄</td><td>输出</td><td>输出过滤；限制工具仅访问白名单域</td></tr><tr><td>过度自主</td><td>架构</td><td>最大迭代次数；成本预算；人工审批关卡</td></tr><tr><td>混淆代理（Confused Deputy）</td><td>多 Agent</td><td>校验任务来源；基于能力的访问控制</td></tr></tbody></table></div>
+<h2 id="agent-evaluation-metrics">智能体评估指标</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>指标</strong></th><th><strong>公式 / 定义</strong></th><th><strong>目标</strong></th></tr></thead><tbody><tr><td>任务成功率（TSR）</td><td>正确完成数 / 总任务数</td><td>$&gt;85\%$（生产）</td></tr><tr><td>完成步数</td><td>单次成功任务的平均动作数</td><td>越低越高效</td></tr><tr><td>单任务成本</td><td>总 token 数 $\times$ 单价</td><td>视预算而定</td></tr><tr><td>延迟（TTFC）</td><td>从请求到首条有效输出</td><td>交互场景 $&lt;5$ 秒</td></tr><tr><td>工具调用准确率</td><td>正确工具选择 / 总调用</td><td>$&gt;90\%$</td></tr><tr><td>恢复率</td><td>重试成功 / 初次失败</td><td>$&gt;60\%$</td></tr><tr><td>人工升级率</td><td>需要人工的任务 / 总任务</td><td>$&lt;15\%$</td></tr></tbody></table></div>
+<h2 id="key-agentic-benchmarks">关键智能体基准</h2>
+<div class="table-wrap"><table><thead><tr><th><strong>基准</strong></th><th><strong>领域</strong></th><th><strong>指标</strong></th><th><strong>SOTA (2025)</strong></th></tr></thead><tbody><tr><td>SWE-bench Verified</td><td>软件工程</td><td>解决 issue 百分比</td><td>$\sim$70%</td></tr><tr><td>WebArena</td><td>Web 浏览</td><td>任务成功率</td><td>$\sim$40%</td></tr><tr><td>OSWorld</td><td>桌面计算机使用</td><td>任务成功率</td><td>$\sim$25%</td></tr><tr><td>GAIA</td><td>通用 AI 助手</td><td>完全匹配准确率</td><td>$\sim$75%（L1）</td></tr><tr><td>Tau-bench</td><td>工具使用可靠性</td><td>通过率（5 次试验）</td><td>$\sim$65%</td></tr><tr><td>HumanEval / MBPP</td><td>代码生成</td><td>Pass@1</td><td>$&gt;95\%$</td></tr></tbody></table></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-6/ch28/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 28 章 · 测验题与详细解答</span></a>
+        <a class="pager-btn pager-next" href="../../part-6/ch30/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 30 章 · 总结与未来方向</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#core-rl-alignment-equations" class="toc-item toc-h2" data-target="core-rl-alignment-equations">核心 RL 与对齐公式</a>
+<a href="#transformer-architecture-formulas" class="toc-item toc-h2" data-target="transformer-architecture-formulas">Transformer 与架构公式</a>
+<a href="#decoding-methods" class="toc-item toc-h2" data-target="decoding-methods">解码方法</a>
+<a href="#systems-parallelism" class="toc-item toc-h2" data-target="systems-parallelism">系统与并行</a>
+<a href="#gpu-hardware-specs" class="toc-item toc-h2" data-target="gpu-hardware-specs">GPU 硬件规格</a>
+<a href="#hyperparameter-ranges" class="toc-item toc-h2" data-target="hyperparameter-ranges">超参数范围</a>
+<a href="#trl-api-quick-reference" class="toc-item toc-h2" data-target="trl-api-quick-reference">TRL API 速查</a>
+<a href="#rag-pipeline-formulas" class="toc-item toc-h2" data-target="rag-pipeline-formulas">RAG 流水线公式</a>
+<a href="#agentic-design-patterns" class="toc-item toc-h2" data-target="agentic-design-patterns">智能体设计模式</a>
+<a href="#agent-communication-protocols" class="toc-item toc-h2" data-target="agent-communication-protocols">智能体通信协议</a>
+<a href="#context-window-budget" class="toc-item toc-h2" data-target="context-window-budget">上下文窗口预算</a>
+<a href="#common-failure-modes-fixes" class="toc-item toc-h2" data-target="common-failure-modes-fixes">常见失效模式与修复</a>
+<a href="#method-selection-decision-tree" class="toc-item toc-h2" data-target="method-selection-decision-tree">方法选择决策树</a>
+<a href="#evaluation-metrics" class="toc-item toc-h2" data-target="evaluation-metrics">评估指标</a>
+<a href="#reasoning-test-time-scaling" class="toc-item toc-h2" data-target="reasoning-test-time-scaling">推理与测试时扩展</a>
+<a href="#memory-system-types" class="toc-item toc-h2" data-target="memory-system-types">记忆系统类型</a>
+<a href="#mcp-quick-reference" class="toc-item toc-h2" data-target="mcp-quick-reference">MCP 速查</a>
+<a href="#a2a-protocol-quick-reference" class="toc-item toc-h2" data-target="a2a-protocol-quick-reference">A2A 协议速查</a>
+<a href="#agent-framework-comparison" class="toc-item toc-h2" data-target="agent-framework-comparison">智能体框架对比</a>
+<a href="#agentic-rl-formulas" class="toc-item toc-h2" data-target="agentic-rl-formulas">智能体 RL 公式</a>
+<a href="#agent-security-checklist" class="toc-item toc-h2" data-target="agent-security-checklist">智能体安全检查清单</a>
+<a href="#agent-evaluation-metrics" class="toc-item toc-h2" data-target="agent-evaluation-metrics">智能体评估指标</a>
+<a href="#key-agentic-benchmarks" class="toc-item toc-h2" data-target="key-agentic-benchmarks">关键智能体基准</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

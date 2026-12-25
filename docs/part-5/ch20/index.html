@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 20 章 · Agent 设计模式 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="is-active">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article is-current" href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 5 · 第 20 章</p>
+      <h1>第 20 章 · Agent 设计模式</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 13 分钟阅读</span><span class="doc-meta-pill">13 个小节</span><span class="doc-meta-pill">1 段代码</span><span class="doc-meta-pill">4 张图示</span></div>
+      
+      <p>构建有效的 Agent 不仅需要强大的模型和一组工具。<em>架构</em>——即如何编排 LLM、如何分解任务、控制流如何在各组件间流动——决定了 Agent 是否可靠、可调试且具备成本效益。本章介绍从 Anthropic、OpenAI、Google 以及开源社区的生产部署中沉淀出的经典设计模式。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>何时使用 Agent 而非工作流</span></div><div class="callout-body"><p>并非每个任务都需要一个自主 Agent。关键区别在于：</p>
+<ul>
+<li><strong>工作流（Workflow）</strong>：预定义的控制流，在特定步骤调用 LLM。可预测、可测试、成本更低。当任务结构已知时使用。</li>
+<li><strong>Agent</strong>：LLM 动态决定下一步做什么。灵活、可应对新情况。当任务需要自适应决策时使用。</li>
+</ul>
+<p><strong>从工作流开始。</strong> 只有当任务确实需要动态路由或开放式探索时，才升级到 Agent。</p></div></div>
+<h2 id="workflow-patterns">工作流模式</h2>
+<p>以下模式改编自 Anthropic 对 Agent 构建模块的分类 <a class="cite-link" href="../../references/index.html#bib-anthropic2024buildingagents" title="Anthropic (2024). Building Effective Agents">[8]</a>，在<em>预定义</em>的控制流中使用 LLM。由系统（而非模型）决定执行顺序。</p>
+<h3 id="prompt-chaining">Prompt 链（Prompt Chaining）</h3>
+<p>最简单的模式：将复杂任务拆分为固定序列的 LLM 调用，将一个调用的结果作为上下文传入下一个调用。步骤之间的校验门可在错误向下游传播之前及早捕获它们。</p>
+<figure class="doc-figure"><img src="../../assets/figures/fig_060_fig60.png" alt="带质量门的 Prompt 链。每一步都是独立的 LLM 调用。质量门可以基于 LLM，也可以基于程序逻辑。"><figcaption>带质量门的 Prompt 链。每一步都是独立的 LLM 调用。质量门可以基于 LLM，也可以基于程序逻辑。</figcaption></figure>
+<p><strong>适用场景</strong>：天然顺序化的任务——内容生成、数据转换、多阶段分析。</p>
+<p><strong>关键优势</strong>：每一步可以使用不同的 Prompt、模型或温度。中间结果可检查、可调试。</p>
+<h3 id="routing">路由（Routing）</h3>
+<p>由分类器（LLM 或传统方法）检查输入，并分派到专门的处理器。</p>
+<figure class="doc-figure"><img src="../../assets/figures/fig_061_fig61.png" alt="路由模式：输入被分类一次，然后由专门的处理器处理。"><figcaption>路由模式：输入被分类一次，然后由专门的处理器处理。</figcaption></figure>
+<p><strong>适用场景</strong>：不同任务类型对应不同的最佳 Prompt、工具或模型。如客服分诊、多模态输入处理。</p>
+<h3 id="parallelization">并行化（Parallelization）</h3>
+<p>多个 LLM 调用并发运行，由一个程序层合并它们的输出。可分为两个子模式：</p>
+<ul>
+<li><strong>分段（Sectioning，fan-out）</strong>：将输入划分为互不相交的块并独立处理——例如对一个代码库同时运行安全、性能和风格检查。</li>
+<li><strong>投票（Voting，冗余）</strong>：用不同随机种子或温度对同一 Prompt 发起 $N$ 次调用，然后通过多数投票 <a class="cite-link" href="../../references/index.html#bib-wang2022selfconsistency" title="Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc V. and others (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models">[358]</a>、奖励模型打分或 LLM-as-judge 选出最佳结果。</li>
+</ul>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>并行化示例：代码评审</span></div><div class="callout-body"><ol>
+<li><strong>并行调用</strong>：安全评审 $\|$ 性能评审 $\|$ 风格评审</li>
+<li><strong>聚合</strong>：合并所有发现，去重，按严重程度排序</li>
+</ol>
+<p>延迟为 $\max$（各调用），而非 $\sum$（各调用）。</p></div></div>
+<h3 id="orchestrator-workers">Orchestrator-Workers</h3>
+<p>在该模式下，由 LLM 自身决定如何拆分工作。一个 Orchestrator 模型分析任务、产出子任务计划、将每个子任务分派给 Worker LLM（可能使用不同的 Prompt 或工具），最终将它们的输出合并为一致的结果。与并行化的关键区别在于：分解逻辑是由模型生成的，而非硬编码的。</p>
+<figure class="doc-figure"><img src="../../assets/figures/fig_062_fig62.png" alt="Orchestrator-workers：LLM 决定如何分解任务，并综合各 Worker 的结果。"><figcaption>Orchestrator-workers：LLM 决定如何分解任务，并综合各 Worker 的结果。</figcaption></figure>
+<p><strong>适用场景</strong>：开放式问题，子任务的数量和性质无法在设计时穷举——例如“重构这个代码库”需要先理解依赖图，再决定要修改哪些文件。</p>
+<h3 id="evaluator-optimizer">Evaluator-Optimizer</h3>
+<p>一个双模型反馈循环 <a class="cite-link" href="../../references/index.html#bib-madaan2023selfrefine" title="Madaan, Aman and Tandon, Niket and Gupta, Prakhar and others (2023). Self-Refine: Iterative Refinement with Self-Feedback">[235]</a>：生成器产出候选输出，由独立的评估器依据显式标准对其打分。若得分低于阈值，则将评估器的评论追加到生成器的上下文中，循环往复，直到达到质量标准或耗尽重试预算。</p>
+<figure class="doc-figure"><img src="../../assets/figures/fig_063_fig63.png" alt="Evaluator-optimizer：无需训练的迭代式精化。"><figcaption>Evaluator-optimizer：无需训练的迭代式精化。</figcaption></figure>
+<p><strong>适用场景</strong>：具有明确质量标准的任务——必须通过测试的代码、必须保留语义的翻译、必须符合风格指南的写作。</p>
+<h2 id="autonomous-agent-patterns">自主 Agent 模式</h2>
+<p>这些模式把执行流的控制权交给 LLM 本身。</p>
+<h3 id="react-reason-act">ReAct（Reason + Act）</h3>
+<p>最基础的 Agent 模式 <a class="cite-link" href="../../references/index.html#bib-yao2023react" title="Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and others (2023). ReAct: Synergizing Reasoning and Acting in Language Models">[396]</a>。LLM 在思考（内部推理）、行动（工具调用）和观察（处理结果）之间循环交替，直到产出最终答案。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>ReAct 实现要点</span></div><div class="callout-body"><ul>
+<li><strong>草稿本（Scratchpad）</strong>：“思考”步骤被记录但不向用户展示。</li>
+<li><strong>工具解析</strong>：脚手架（harness）从模型输出中抽取结构化的工具调用。</li>
+<li><strong>最大迭代次数</strong>：始终对循环设上限（通常 10–25 次迭代）。</li>
+<li><strong>终止条件</strong>：模型输出特殊动作（如 <code>final_answer</code>），或检测不到任何工具调用。</li>
+</ul></div></div>
+<h3 id="planning-agents">规划型 Agent（Planning Agents）</h3>
+<p>Agent 在执行前生成显式计划，并可在执行过程中修订计划 <a class="cite-link" href="../../references/index.html#bib-wang2023planandsolve" title="Wang, Lei and Xu, Wanyu and Lan, Yiber and others (2023). Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models">[354]</a>。</p>
+<div class="table-wrap"><div class="table-caption">规划策略对比</div><table><thead><tr><th><strong>策略</strong></th><th><strong>再规划时机</strong></th><th><strong>特征</strong></th></tr></thead><tbody><tr><td>Plan-then-Execute</td><td>从不</td><td>简单；对意外结果脆弱</td></tr><tr><td>Adaptive</td><td>失败时</td><td>仅在某步失败时再规划；成本适中</td></tr><tr><td>Continuous</td><td>每一步</td><td>每次观察后完整重估；昂贵但鲁棒</td></tr><tr><td>Hierarchical</td><td>子计划完成时</td><td>高层计划固定；子计划动态生成</td></tr></tbody></table></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>规划型 Agent：研究报告生成</span></div><div class="callout-body"><p><strong>用户请求</strong>：“写一份 2 页的报告，比较用于时间序列预测的 transformer 架构。”</p>
+<p><strong>步骤 1 — 计划生成</strong>（单次 LLM 调用）：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">plan = [
+    {&quot;id&quot;: 1, &quot;task&quot;: &quot;Search for recent transformer-based &quot;
+                      &quot;time-series models (2023-2025)&quot;,
+     &quot;tool&quot;: &quot;search_web&quot;, &quot;deps&quot;: []},
+    {&quot;id&quot;: 2, &quot;task&quot;: &quot;Read top 5 papers, extract key methods&quot;,
+     &quot;tool&quot;: &quot;read_papers&quot;, &quot;deps&quot;: [1]},
+    {&quot;id&quot;: 3, &quot;task&quot;: &quot;Build comparison table (architecture, &quot;
+                      &quot;dataset, metrics)&quot;,
+     &quot;tool&quot;: &quot;none&quot;, &quot;deps&quot;: [2]},
+    {&quot;id&quot;: 4, &quot;task&quot;: &quot;Write introduction + methodology section&quot;,
+     &quot;tool&quot;: &quot;none&quot;, &quot;deps&quot;: [2]},
+    {&quot;id&quot;: 5, &quot;task&quot;: &quot;Write results + conclusion&quot;,
+     &quot;tool&quot;: &quot;none&quot;, &quot;deps&quot;: [3, 4]},
+    {&quot;id&quot;: 6, &quot;task&quot;: &quot;Review and polish final report&quot;,
+     &quot;tool&quot;: &quot;none&quot;, &quot;deps&quot;: [5]},
+]</code></pre></div>
+<p><strong>步骤 2 — 带自适应再规划的执行</strong>：Agent 按依赖顺序执行各步骤。第 1 步后，搜索仅返回 3 篇相关论文。Agent 进行<em>再规划</em>：新增一个子步骤，将搜索范围扩展到相邻领域（如 PatchTST、iTransformer）。修订后的计划基于扩充后的语料从第 2 步继续。</p>
+<p><strong>关键洞见</strong>：计划是一份<em>活文档</em>——它提供结构，但会随观察而调整。harness 将依赖关系跟踪为 DAG，仅执行其前驱已完成的步骤。</p></div></div>
+<h3 id="reflection-and-self-critique">反思与自我批判（Reflection and Self-Critique）</h3>
+<p>Agent 暂停以评估自身轨迹并纠正方向：</p>
+<ol>
+<li><strong>输出校验</strong>：“这正确吗？我有遗漏吗？”</li>
+<li><strong>轨迹回顾</strong>：回顾最近 $k$ 步，识别错误或低效之处。</li>
+<li><strong>策略修订</strong>：重新考虑整体方法（“我在解决正确的问题吗？”）。</li>
+</ol>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Reflexion：从失败中学习</span></div><div class="callout-body"><p><strong>Reflexion</strong> 模式 <a class="cite-link" href="../../references/index.html#bib-shinn2023reflexion" title="Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu (2023). Reflexion: Language Agents with Verbal Reinforcement Learning">[320]</a> 维护一个持久化的“反思记忆”。每次失败后，Agent 写下一段自然语言反思（“我失败是因为没有检查边界情况”）。在下一次尝试中，这些反思被纳入 Prompt——从而实现跨 Episode 的学习而无需更新权重。</p></div></div>
+<h3 id="tool-use-patterns">工具调用模式（Tool-Use Patterns）</h3>
+<p>Agent 调用工具的方式显著影响其可靠性、延迟和成本。已涌现出五种经典模式 <a class="cite-link" href="../../references/index.html#bib-schick2023toolformer" title="Schick, Timo and Dwivedi-Yu, Jane and Dessì, Roberto and others (2023). Toolformer: Language Models Can Teach Themselves to Use Tools">[309]</a>：</p>
+<div class="table-wrap"><div class="table-caption">工具调用模式</div><table><thead><tr><th><strong>模式</strong></th><th><strong>描述</strong></th><th><strong>示例</strong></th></tr></thead><tbody><tr><td>单轮（Single-turn）</td><td>每次 LLM 回复一次工具调用</td><td>带搜索的简单问答</td></tr><tr><td>多工具（Multi-tool）</td><td>单次回复中并行多个工具调用</td><td>搜索 + 计算 + 格式化</td></tr><tr><td>顺序（Sequential）</td><td>工具输出馈入下一次工具调用</td><td>搜索 $\to$ 阅读 $\to$ 抽取</td></tr><tr><td>嵌套（Nested）</td><td>工具调用触发另一个 Agent</td><td>代码 Agent 调用测试运行器</td></tr><tr><td>回退（Fallback）</td><td>首选工具失败时尝试备选方案</td><td>API $\to$ 爬取 $\to$ 缓存</td></tr></tbody></table></div>
+<h4 class="para-heading">单轮工具使用。</h4>
+<p>最简模式：模型发出一次工具调用、接收结果、产出最终答案。足以应对事实查询、单位换算或单次 API 查询。harness 恰好进行两次 LLM 调用（一次决定使用哪个工具，一次综合结果）。</p>
+<h4 class="para-heading">多工具（并行）。</h4>
+<p>现代 API（OpenAI、Anthropic）允许模型在单次回复中请求多个工具调用。harness 并发执行它们并一起返回所有结果。对于需要从多个来源获取独立信息的任务（如同时获取股价、天气和日历），这能极大降低延迟。关键约束：这些工具必须<em>相互独立</em>（任何工具的输出都不作为另一工具的输入）。</p>
+<h4 class="para-heading">顺序（流水线）。</h4>
+<p>每个工具的输出馈入下一个工具的输入，形成数据流水线。模型基于前一步结果决定下一个工具。在研究工作流中很常见：<code>search</code> $\to$ <code>fetch_page</code> $\to$ <code>extract_data</code> $\to$ <code>analyze</code>。harness 必须跟踪不断增长的上下文，并可能需要对中间结果进行摘要以保持在预算之内。</p>
+<h4 class="para-heading">嵌套（Agent-as-Tool）。</h4>
+<p>一次工具调用会唤起一个完全独立的 Agent——拥有自己的 Prompt、工具和上下文。父 Agent 将子 Agent 视为黑盒函数。这实现了专业化：研究 Agent 将代码执行委派给编码 Agent，后者能访问沙箱和测试运行器。Swarm 模式 <a class="cite-link" href="../../references/index.html#bib-openai2024swarm" title="OpenAI (2024). Swarm: An Educational Framework for Lightweight Multi-Agent Orchestration">[267]</a> 通过专业化 Agent 之间的交接（handoff）泛化了这一思路。</p>
+<h4 class="para-heading">回退（优雅降级）。</h4>
+<p>harness 按优先级顺序尝试工具：若首选工具失败（超时、限流、API 错误），则自动回退到备选工具。模型无需感知回退逻辑——harness 透明处理。示例：主搜索 API $\to$ 备用搜索 $\to$ 缓存结果 $\to$ 告知模型搜索不可用。</p>
+<h2 id="design-principles">设计原则</h2>
+<p>以下原则提炼自 Anthropic 的《构建有效 Agent》指南 <a class="cite-link" href="../../references/index.html#bib-anthropic2024buildingagents" title="Anthropic (2024). Building Effective Agents">[8]</a>，适用于所有模式：</p>
+<ol>
+<li><strong>保持简单。</strong> 使用能跑通的最简架构。仅在确有必要时增加复杂度。一个能解决问题的 Prompt 链，永远胜过一个“也许能解决”的多 Agent 系统。</li>
+<li><strong>透明优于聪明。</strong> 每一步都应可检查。避免隐藏状态或隐式推理。当 Agent 失败时，你需要理解<em>原因</em>——不透明的架构使调试无从下手。</li>
+<li><strong>提供良好工具。</strong> 文档完善、类型清晰、错误信息明确的工具是效能放大器。描述含糊的工具会被误用；具备精确 Schema 和使用指南的工具会被正确选择。</li>
+<li><strong>为失败做规划。</strong> 每次工具调用都可能失败。在 harness 层构建重试逻辑、回退方案和优雅降级，使模型无需推理基础设施故障。</li>
+<li><strong>使用结构化输出。</strong> 受约束的生成（JSON Schema、函数调用）防止解析失败。一个产出需要正则解析的自由文本的 Agent 是脆弱的；一个产出经校验 JSON 的 Agent 是鲁棒的。</li>
+<li><strong>使用多样化输入测试。</strong> Agent 行为比单轮对话更易变。同一 Prompt 在不同运行中可能产生不同的工具调用序列。进行对抗性测试，覆盖边界情况、模糊请求和畸形输入。</li>
+</ol>
+<h2 id="pattern-selection-guide">模式选择指南</h2>
+<p>选择正确的模式取决于三个因素：(1) 任务结构的可预测性如何，(2) 延迟和成本上能承担多少次 LLM 调用，(3) 质量是否需要迭代。可将下表作为决策矩阵——从顶部（最简模式）开始，仅当较简单的模式确实失败时才向下移动。</p>
+<div class="table-wrap"><div class="table-caption">各 Agent 设计模式的适用场景</div><table><thead><tr><th><strong>模式</strong></th><th><strong>复杂度</strong></th><th><strong>LLM 调用次数</strong></th><th><strong>最适用于</strong></th></tr></thead><tbody><tr><td>Prompt 链</td><td>低</td><td>$N$（固定）</td><td>顺序任务、内容流水线</td></tr><tr><td>路由</td><td>低</td><td>1 + 1</td><td>多类型输入、分诊</td></tr><tr><td>并行化</td><td>低</td><td>$N$（并行）</td><td>独立子任务、投票</td></tr><tr><td>Orchestrator-workers</td><td>中</td><td>可变</td><td>未知的分解结构</td></tr><tr><td>Evaluator-optimizer</td><td>中</td><td>2–10（循环）</td><td>对质量要求高的输出</td></tr><tr><td>ReAct</td><td>中</td><td>3–25（循环）</td><td>通用工具使用、探索</td></tr><tr><td>规划型 Agent</td><td>高</td><td>5–50+</td><td>长时程、多步任务</td></tr><tr><td>反思</td><td>高</td><td>+50% 开销</td><td>首次尝试常失败的任务</td></tr><tr><td>多 Agent</td><td>高</td><td>多次</td><td>复杂领域、专业化</td></tr></tbody></table></div>
+<p>这些模式是可组合的：一个规划型 Agent 可以在各步骤内使用 Prompt 链，在评审阶段使用 Evaluator-optimizer，并使用路由将子任务分派给专家。艺术在于知道何时停止增加层次。</p>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-5/ch19/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 19 章 · 循环工程（Loop Engineering）</span></a>
+        <a class="pager-btn pager-next" href="../../part-5/ch21/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 21 章 · Agent 环境与基准</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#workflow-patterns" class="toc-item toc-h2" data-target="workflow-patterns">工作流模式</a>
+<a href="#prompt-chaining" class="toc-item toc-h3" data-target="prompt-chaining">Prompt 链（Prompt Chaining）</a>
+<a href="#routing" class="toc-item toc-h3" data-target="routing">路由（Routing）</a>
+<a href="#parallelization" class="toc-item toc-h3" data-target="parallelization">并行化（Parallelization）</a>
+<a href="#orchestrator-workers" class="toc-item toc-h3" data-target="orchestrator-workers">Orchestrator-Workers</a>
+<a href="#evaluator-optimizer" class="toc-item toc-h3" data-target="evaluator-optimizer">Evaluator-Optimizer</a>
+<a href="#autonomous-agent-patterns" class="toc-item toc-h2" data-target="autonomous-agent-patterns">自主 Agent 模式</a>
+<a href="#react-reason-act" class="toc-item toc-h3" data-target="react-reason-act">ReAct（Reason + Act）</a>
+<a href="#planning-agents" class="toc-item toc-h3" data-target="planning-agents">规划型 Agent（Planning Agents）</a>
+<a href="#reflection-and-self-critique" class="toc-item toc-h3" data-target="reflection-and-self-critique">反思与自我批判（Reflection and Self-Critique）</a>
+<a href="#tool-use-patterns" class="toc-item toc-h3" data-target="tool-use-patterns">工具调用模式（Tool-Use Patterns）</a>
+<a href="#design-principles" class="toc-item toc-h2" data-target="design-principles">设计原则</a>
+<a href="#pattern-selection-guide" class="toc-item toc-h2" data-target="pattern-selection-guide">模式选择指南</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

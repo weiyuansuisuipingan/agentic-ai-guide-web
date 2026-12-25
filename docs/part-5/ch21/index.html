@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 21 章 · Agent 环境与基准 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="is-active">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article is-current" href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 5 · 第 21 章</p>
+      <h1>第 21 章 · Agent 环境与基准</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 51 分钟阅读</span><span class="doc-meta-pill">35 个小节</span><span class="doc-meta-pill">5 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
+      
+      <h2 id="secenv-motivation">动机：为什么 Agent 需要环境</h2>
+<p>对话式语言模型的评估在原则上是直截了当的：给出一个 Prompt、收集一次回复，并依据参考答案或人工评判进行打分。Agent 评估则根本不同：Agent 必须在世界中<em>行动</em>、观察后果，并在一连串步骤中调整其行为。任何单次回复都无法刻画这一点；只有结构化的<em>环境</em>才能做到。</p>
+<p><strong>范围说明。</strong> 我们在强化学习意义上使用<em>环境</em>一词：Agent 为训练或评估而与之交互的世界——而非在线服务时承载 Agent 的生产基础设施（harness、编排器）。执行沙箱出现在此处，是因为它们<em>使</em>这种环境成为可能，但 Agent harness 本身在第 18 章讨论。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Chatbot 与 Agent 评估的鸿沟</span></div><div class="callout-body"><p><strong>Chatbot 评估</strong>衡量单次生成的质量：流畅度、事实性、有用性。<strong>Agent 评估</strong>衡量 <em>Policy</em> 的质量：Agent 能否在多样化的长时程任务上稳定达成目标？这一鸿沟不仅是量上的——它需要完全不同的基础设施。</p></div></div>
+<p>三股力量驱动了对专用 Agent 环境的需求：</p>
+<h4 class="para-heading">安全探索。</h4>
+<p>真实世界系统——生产数据库、在线网站、金融 API——无法承受训练中 Agent 的探索行为。沙箱环境提供一个忠实副本，Agent 可在其中失败、恢复、学习，且不造成不可逆的损害。安全隔离（如 Docker 容器、受限网络的虚拟机）不是可选项，而是一等设计要求。</p>
+<h4 class="para-heading">可复现的评估。</h4>
+<p>基准测试要求每个 Agent 在相同条件下面对相同任务。环境必须按需具备确定性、受版本控制并可分发，以便一个实验室报告的结果能在另一个实验室复现。该性质的缺失历来使 Agent 基准难以比较。</p>
+<h4 class="para-heading">课程学习。</h4>
+<p>从零开始在困难任务上训练 Agent 在样本效率上很低。提供<em>难度课程</em>的环境——随着 Agent 的进步逐步增加任务复杂度——可显著减少达到目标性能所需的环境交互次数。这与人类学习的方式相似：子技能的掌握先于整体的掌握。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>把环境视为 LLM 的 RL "Gym"</span></div><div class="callout-body"><p>正如 OpenAI Gym <a class="cite-link" href="../../references/index.html#bib-brockman2016openai" title="Brockman, Greg and Cheung, Vicki and Pettersson, Ludwig and others (2016). OpenAI Gym">[32]</a> 标准化了 RL 算法与模拟控制任务之间的接口，Agent 环境标准化了基于 LLM 的 Agent 与其必须解决的各类任务之间的接口。这一类比相当贴切：<code>reset()</code> 初始化新的 Episode，<code>step(action)</code> 推进世界状态并返回观察和奖励，<code>render()</code> 产生当前状态的人类可读视图。</p></div></div>
+<h2 id="secenv-design">环境设计原则</h2>
+<p>一个设计良好的 Agent 环境暴露出四个正交的设计轴：<em>观察空间</em>、<em>动作空间</em>、<em>奖励信号</em>和<em>Episode 结构</em>。让每一项都正确是必要的；让四者同时正确则是环境工程的手艺所在。</p>
+<h3 id="observation-space-design">观察空间设计</h3>
+<p>观察是 Agent 在每一步<em>看到</em>的内容。对于基于 LLM 的 Agent，观察几乎总以文本形式呈现，但其来源材料差异极大：</p>
+<ul>
+<li><strong>纯文本</strong>：终端输出、文件内容、API 响应、错误信息。与任意 LLM 兼容度最高，但丢失空间和视觉结构。</li>
+<li><strong>结构化（JSON/XML）</strong>：机器可读的状态表示。可实现精确的指代落地，但要求 Agent 解析结构而非阅读散文。</li>
+<li><strong>多模态</strong>：截图、可访问性树（accessibility tree）、渲染后的 HTML。GUI 和 Web 任务必备；需要具视觉能力的模型或独立的感知模块。</li>
+<li><strong>混合</strong>：截图配合可访问性树（OSWorld 和 VisualWebArena 中使用），同时提供视觉上下文和结构化元素标识符，融合两种模态的优势。</li>
+</ul>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>观察泄露（Observation Leakage）</span></div><div class="callout-body"><p>一个常见的设计错误是在观察中包含 Agent 本不应访问的信息——例如真值答案、奖励值或未来的任务步骤。观察泄露会虚高基准分数，并产出在真实环境（缺乏这些信息）中部署时灾难性失败的 Agent。</p></div></div>
+<h3 id="action-space-design-dup2">动作空间设计</h3>
+<p>动作空间定义了 Agent 可以<em>做</em>什么。对 LLM Agent 而言，动作通常是一段文本字符串，由环境解析并执行。常见动作类型包括：</p>
+<ul>
+<li><strong>工具调用</strong>：对外部函数（搜索、计算器、日历）的结构化调用。常以 JSON 或 XML 函数调用语法格式化。</li>
+<li><strong>代码执行</strong>：Agent 写出的代码在沙箱中运行；stdout/stderr 作为下一次观察返回。这是最具表达力的动作类型。</li>
+<li><strong>API 交互</strong>：对 Web 服务的 HTTP 请求、数据库查询、Shell 命令。</li>
+<li><strong>GUI 动作</strong>：<code>click(x,y)</code>、<code>type(&quot;text&quot;)</code>、<code>scroll(direction)</code>、<code>key(&quot;Enter&quot;)</code>。用于计算机使用类环境。</li>
+<li><strong>自然语言</strong>：发送给另一个 Agent、人类或子任务规划器的自由文本。</li>
+</ul>
+<h3 id="reward-signal-design">奖励信号设计</h3>
+<p>奖励设计是环境工程中最难的部分。奖励必须：</p>
+<ol>
+<li><strong>对齐</strong>：高奖励应对应真正的任务完成，而非表面代理指标。</li>
+<li><strong>可学习</strong>：信号必须足够稠密，以使 Agent 能够取得进展；长时程任务上的纯稀疏奖励若无额外塑形（shaping）通常无法学习。</li>
+<li><strong>抗作弊</strong>：Agent 不应能够在未真正完成任务的情况下获得高奖励（reward hacking，奖励欺骗）。</li>
+</ol>
+<div class="table-wrap"><div class="table-caption">Agent 环境中各类奖励信号及其权衡。</div><table><thead><tr><th><strong>奖励类型</strong></th><th><strong>优点</strong></th><th><strong>缺点</strong></th></tr></thead><tbody><tr><td>稀疏（结束时 0/1）</td><td>对齐性好，难以作弊</td><td>难以学习</td></tr><tr><td>稠密（步级）</td><td>易于学习</td><td>易产生塑形伪影</td></tr><tr><td>内在（好奇心）</td><td>驱动探索</td><td>可能偏离任务</td></tr><tr><td>LLM-as-judge</td><td>灵活、细腻</td><td>昂贵、不一致</td></tr><tr><td>基于执行</td><td>真值依据</td><td>仅适用于可验证任务</td></tr></tbody></table></div>
+<h3 id="episode-structure">Episode 结构</h3>
+<p>Episode 可以采用若干结构：</p>
+<ul>
+<li><strong>定长</strong>：Agent 恰好走 $T$ 步。实现简单；在已解决的任务上浪费算力。</li>
+<li><strong>提前终止</strong>：当 Agent 标示完成或达到终止状态时 Episode 结束。更高效，但需要可靠的终止检测器。</li>
+<li><strong>开放式</strong>：无固定时程；Agent 持续运行直到资源预算（Token、API 调用次数、墙钟时间）耗尽。最接近真实部署，但最难评估。</li>
+</ul>
+<h4 class="para-heading">自适应 Episode 长度与提前终止。</h4>
+<p>近期工作挑战了“Episode 长度必须在训练前固定”的假设：</p>
+<ul>
+<li><strong>时程课程。</strong> AELA <a class="cite-link" href="../../references/index.html#bib-yoo2025aela" title="Yoo, Jaeseok and Shin, Dongmin (2025). Adaptive Episode Length Adjustment for Multi-Agent Reinforcement Learning">[398]</a> 从短 Episode 开始，并随 Agent 能力的提升（以 Policy 熵的收敛来度量）逐渐扩展时程。前期的短 Episode 每个训练样本能暴露更多样化的初始状态。</li>
+<li><strong>截断作为 RL 惩罚。</strong> DLER <a class="cite-link" href="../../references/index.html#bib-liu2025dler" title="Liu, Zhuokai and Dong, Hao and others (2025). DLER: Doing Length Penalty Right—Incentivizing More Intelligence Per Token">[227]</a> 表明，对于推理模型，最简单的长度控制——硬截断——只要配合批级别的奖励归一化和动态采样，就能很好地工作，从而避免被截断的 rollout 丢失奖励信号。</li>
+<li><strong>学习停止。</strong> 模型本身可以学习何时停止推理，而非依赖固定预算。<a class="cite-link" href="../../references/index.html#bib-liu2025answerstop" title="Liu, Qiguang et al (2025). Answer Convergence as a Signal for Early Stopping in Reasoning">[219]</a> 提出三种策略：当连续推理步骤收敛到同一答案时停止；提升“思考结束” Token 的概率；或在隐状态激活上训练一个轻量分类器以预测最优停止点。</li>
+<li><strong>部分 rollout 回收。</strong> APRIL <a class="cite-link" href="../../references/index.html#bib-april2025" title="Mei, Jiangfei et al (2025). APRIL: Active Partial Rollouts in Reinforcement Learning to Tame Long-Tail Generation">[240]</a> 超额发起 rollout 请求，一旦达到目标 Batch 数即终止；未完成的回复被回收作为后续步骤的热启动前缀，从而消除了少数慢样本阻塞整个 Batch 的长尾停顿（吞吐提升 20–35%）。TLT <a class="cite-link" href="../../references/index.html#bib-hu2025tlt" title="Hu, Qinghao and Yang, Shang and others (2025). Taming the Long-Tail: Efficient Reasoning RL Training with Adaptive Drafter">[143]</a> 针对同一瓶颈，通过即时训练一个自适应草稿模型来对掉队样本进行投机解码（端到端加速 1.7$\times$，无损）。</li>
+</ul>
+<h3 id="difficulty-curriculum-and-adaptive-environments">难度课程与自适应环境</h3>
+<p>静态基准测量 Agent 能力的一个固定快照。自适应环境更进一步：在线监控 Agent 表现并调整任务难度，使 Agent 保持在“最近发展区”——难到足以从中学习，易到偶尔能成功。相关技术包括：</p>
+<ul>
+<li><strong>程序化生成</strong>：从参数化分布中采样任务；根据近期成功率调整难度参数。Prioritized Level Replay <a class="cite-link" href="../../references/index.html#bib-jiang2021plr" title="Jiang, Minqi and Grefenstette, Edward and Rocktäschel, Tim (2021). Prioritized Level Replay">[159]</a> 通过估计的学习潜力（如 GAE 幅值）对每个生成关卡打分，并更频繁地回放高价值关卡。</li>
+<li><strong>自博弈 / 对抗式环境设计</strong>：PAIRED <a class="cite-link" href="../../references/index.html#bib-dennis2020paired" title="Dennis, Michael and Jaques, Natasha and Vinitsky, Eugene and others (2020). Emergent Complexity and Zero-Shot Transfer via Unsupervised Environment Design">[70]</a> 训练一个对手提出能最大化“主角”与“反派” Agent 之间<em>悔值（regret）</em>的环境，从而无需手工设计难度时间表即可产生复杂度逐步上升的自然课程。</li>
+<li><strong>后见之明重标注</strong>：用 Agent <em>实际</em>达到的目标重新标注失败轨迹，使失败也能提供学习信号（Hindsight Experience Replay, HER） <a class="cite-link" href="../../references/index.html#bib-andrychowicz2017hindsight" title="Andrychowicz, Marcin and Wolski, Filip and Ray, Alex and others (2017). Hindsight Experience Replay">[7]</a>。</li>
+<li><strong>面向 LLM 的难度定向数据筛选</strong>：在 RLVR 训练中，并非所有问题都提供等量信号。近期工作优先选择中等难度的问题——即模型成功率大致在 30–70% 之间的题目——因为它们能提供最高的梯度信息量 <a class="cite-link" href="../../references/index.html#bib-wang2025dataefficiency" title="Wang, Yifan et al (2025). Improving Data Efficiency for LLM Reinforcement Fine-Tuning via Difficulty-Targeted Online Data Selection">[360]</a>。ADCL <a class="cite-link" href="../../references/index.html#bib-liu2025adcl" title="Liu, Xingyu et al (2025). Learning Like Humans: Advancing LLM Reasoning Capabilities via Adaptive Difficulty Curriculum Learning">[222]</a> 随着模型提升而周期性地重新估计难度，避免课程过时。</li>
+</ul>
+<h2 id="secenv-types">Agent 环境的类型</h2>
+<h3 id="code-execution-sandboxes">代码执行沙箱</h3>
+<p>对 LLM 而言，最基础的 Agent 环境就是代码执行沙箱：Agent 写代码，沙箱运行，返回输出。这一简单循环支撑了出人意料比例的真实 Agent 部署。</p>
+<p><strong>基于 Docker 的隔离</strong>是最常见的做法。每个 Episode 从已知镜像启动一个全新容器，在其中执行 Agent 代码，并在 Episode 结束时销毁该容器。网络访问、文件系统写入、进程派生均可在容器级别加以控制。</p>
+<p><strong>E2B</strong>（Environments to Benchmarks）提供一个托管云沙箱 API：Agent 通过 HTTP 发送代码，E2B 在隔离的 Firecracker microVM 中执行（启动时间不到 200 毫秒）并返回 stdout/stderr。E2B 处理容器生命周期管理的基础设施复杂性，便于集成进 Agent 训练循环。</p>
+<p><strong>Modal</strong> 提供类似的托管执行模型，但 GPU 支持更强，适合需要在任务中运行 ML 工作负载的 Agent。</p>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>沙箱逃逸与安全</span></div><div class="callout-body"><p>代码执行沙箱是主要的攻击面。一个能力足够强的 Agent（或被 Prompt 注入的恶意载荷）可能尝试通过内核漏洞、网络外渗或资源耗尽来逃逸沙箱。纵深防御不可或缺：结合使用容器隔离、seccomp 配置、只读根文件系统、网络出站过滤以及 CPU/内存 cgroups。绝不要以宿主级别权限运行 Agent 生成的代码。</p></div></div>
+<h3 id="web-environments">Web 环境</h3>
+<p>Web 环境向 Agent 提供一个浏览器，并要求其在真实或模拟网站上完成任务。</p>
+<p><strong>WebArena</strong> <a class="cite-link" href="../../references/index.html#bib-zhou2024webarena" title="Zhou, Shuyan and Xu, Frank F. and Zhu, Hao and others (2024). WebArena: A Realistic Web Environment for Building Autonomous Agents">[424]</a> 提供一个自托管测试平台，包含四个功能性 Web 应用——电商商城、社交论坛、GitLab 实例和 CMS——外加一个地图服务，共计 812 个长时程任务。Agent 通过浏览器自动化 API 进行交互；任务涉及多步导航、表单填写和信息检索。人类性能约 78%；最先进的 LLM Agent 仅在 35–45% 左右。</p>
+<p><strong>VisualWebArena</strong> <a class="cite-link" href="../../references/index.html#bib-koh2024visualwebarena" title="Koh, Jing Yu and Lo, Robert and Jang, Lawrence and others (2024). VisualWebArena: Evaluating Multimodal Agents on Realistic Visual Web Tasks">[178]</a> 在 WebArena 基础上扩展，加入需要解读网页图像的视觉落地任务。观察为截图配合可访问性树；Agent 必须在两种模态中落地其动作。</p>
+<p><strong>Mind2Web</strong> <a class="cite-link" href="../../references/index.html#bib-deng2024mind2web" title="Deng, Xiang and Gu, Yu and Zheng, Boyuan and others (2023). Mind2Web: Towards a Generalist Agent for the Web">[69]</a> 是一个大规模数据集，涵盖 137 个真实网站上的 2,000 个任务，通过人类示范收集。与 WebArena 不同，Mind2Web 聚焦于对未见网站的泛化，是更困难的分布外测试。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>WebArena 任务示例</span></div><div class="callout-body"><p><strong>任务</strong>：“在电商网站上找到价格低于 50 美元的最便宜的红色连衣裙并将其加入购物车。”</p>
+<p><strong>Agent 轨迹</strong>：</p>
+<ol>
+<li>导航至服装类目。</li>
+<li>应用颜色筛选：红色。</li>
+<li>按价格升序排序。</li>
+<li>识别第一个低于 50 美元的商品。</li>
+<li>点击“加入购物车”。</li>
+<li>核实购物车内容。</li>
+</ol>
+<p>环境对照真值商品检查最终购物车状态；若正确奖励为 1，否则为 0。</p></div></div>
+<h3 id="computer-use-environments">计算机使用环境</h3>
+<p>计算机使用环境（Computer Use）让 Agent 控制一个完整的桌面操作系统，通过截图和/或可访问性 API 进行观察。</p>
+<p><strong>OSWorld</strong> <a class="cite-link" href="../../references/index.html#bib-xie2024osworld" title="Xie, Tianbao and Zhang, Danyang and Chen, Jixuan and others (2024). OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments">[384]</a> 跨三种操作系统（Ubuntu、Windows、macOS）测试桌面自动化，涵盖 369 个任务，覆盖各类生产力应用（LibreOffice、VS Code、Chrome、GIMP 等）。Agent 通过截图观察，并以 <code>pyautogui</code> 风格的鼠标键盘命令行动。人-Agent 差距相当悬殊：标注者在约 72% 的任务上成功，而最强 LLM Agent 仅能达到 $\sim$18%，凸显了像素级 GUI 控制的难度。</p>
+<p><strong>WindowsAgentArena</strong> <a class="cite-link" href="../../references/index.html#bib-bonatti2024windows" title="Bonatti, Rogerio and Zhao, Dan and Bonacci, Francesco and others (2024). Windows Agent Arena: Evaluating Multi-Modal OS Agents at Scale">[27]</a> 专门聚焦于 Windows 11，包含 19 个应用上的 154 个任务，强调企业工作流：Excel 公式、PowerPoint 编辑、Outlook 邮件管理。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>截图瓶颈</span></div><div class="callout-body"><p>计算机使用类 Agent 面临一个根本挑战：截图维度极高（通常 $1920 \times 1080 \times 3$ 像素），但其中大部分信息与当前动作无关。高效的 Agent 学会关注屏幕的小区域、使用可访问性树通过名称（而非像素坐标）识别可交互元素，并对此前访问过的 UI 状态维护一个紧凑的工作记忆。</p></div></div>
+<h3 id="software-engineering-environments">软件工程环境</h3>
+<p>软件工程（Software Engineering, SWE）环境要求 Agent 解决真实世界的编程任务：修 bug、实现功能、写测试。</p>
+<p><strong>SWE-bench</strong> <a class="cite-link" href="../../references/index.html#bib-jimenez2024swebench" title="Jimenez, Carlos E. and Yang, John and Wettig, Alexander and others (2024). SWE-bench: Can Language Models Resolve Real-World GitHub Issues?">[160]</a> 取材自 12 个广泛使用的 Python 项目（Django、Flask、scikit-learn 等）的 2,294 个真实 pull request。每个实例将一段 issue 描述与一份预留的测试套件配对，仅在应用正确补丁后测试才通过。Agent 必须理解仓库结构、定位相关代码、实施修复并用测试套件加以验证。<strong>SWE-bench Verified</strong> 子集（500 个 issue）经过人工正确性校验，是标准评估目标。</p>
+<p><strong>SWE-agent</strong> <a class="cite-link" href="../../references/index.html#bib-yang2024sweagent" title="Yang, John and Jimenez, Carlos E. and Wettig, Alexander and others (2024). SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering">[391]</a> 既是基准环境也是 Agent 框架。它引入了<em>Agent-计算机接口（Agent-Computer Interface, ACI）</em>：一组为 LLM Agent 优化的 Shell 命令（如 <code>search_file</code>、<code>open</code>、<code>edit</code>），相比原始 bash 降低了动作空间复杂度。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>SWE-bench 工作流</span></div><div class="callout-body"><p><strong>输入</strong>：一段 GitHub issue 描述，以及该 issue 提交时刻的完整仓库快照。</p>
+<p><strong>Agent 动作</strong>：<code>find_file</code>、<code>view</code>、<code>edit</code>、<code>python -m pytest tests/</code>。</p>
+<p><strong>奖励</strong>：Agent 补丁应用后若所有目标测试通过则为 1，否则为 0。不计部分得分。</p></div></div>
+<h3 id="scientific-research-environments">科研环境</h3>
+<p>科研环境推动 Agent 走向自主知识生成：阅读论文、形成假设、设计实验、解读结果。</p>
+<p><strong>PaperQA2</strong> <a class="cite-link" href="../../references/index.html#bib-lala2023paperqa" title="Lála, Jakub and O’Donoghue, Odhran and Shtedritski, Aleksandar and Cox, Sam and Rodriques, Samuel G. and White, Andrew D. (2023). PaperQA: Retrieval-Augmented Generative Agent for Scientific Research">[188]</a> 是一个检索增强 Agent，通过搜索 PDF 语料库、抽取相关段落、综合出带引用的答案来回答科学问题。它既是文献依据型推理的工具，也是其基准。</p>
+<p><strong>AI Scientist</strong> <a class="cite-link" href="../../references/index.html#bib-lu2024aiscientist" title="Lu, Chris and Lu, Cong and Lange, Robert Tjarko and Foerster, Jakob and Clune, Jeff and Ha, David (2024). The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery">[231]</a> 是一个端到端的科研自动化系统：给定一个研究方向，Agent 即生成假设、撰写并运行实验、解读结果、产出论文初稿。该环境包含一个 Python 执行沙箱、文献搜索 API 和 LaTeX 编译器。</p>
+<p><strong>MLAgentBench</strong> <a class="cite-link" href="../../references/index.html#bib-huang2024mlagentbench" title="Huang, Qian and Vora, Jian and Liang, Percy and Leskovec, Jure (2024). MLAgentBench: Evaluating Language Agents on Machine Learning Experimentation">[145]</a> 在机器学习工程任务上评估 Agent：在算力预算内提升给定数据集上的模型精度。Agent 可读取数据、编写训练脚本、运行实验并迭代。</p>
+<h3 id="game-and-simulation-environments">游戏与仿真环境</h3>
+<p>游戏提供了丰富的长时程环境，具有定义良好的奖励信号且无真实世界后果。</p>
+<p><strong>NetHack</strong> <a class="cite-link" href="../../references/index.html#bib-kuttler2020nethack" title="Küttler, Heinrich and Nardelli, Nantas and Miller, Alexander H. and others (2020). The NetHack Learning Environment">[184]</a> 是一款程序化生成的 roguelike 游戏，状态空间巨大，要求长期规划、物品管理以及对意外事件的适应。NetHack Learning Environment（NLE）提供了 Gym 兼容接口。</p>
+<p><strong>Voyager / Minecraft</strong> <a class="cite-link" href="../../references/index.html#bib-wang2023voyager" title="Wang, Guanzhi and Xie, Yuqi and Jiang, Yunfan and others (2023). Voyager: An Open-Ended Embodied Agent with Large Language Models">[352]</a> 把 Minecraft 引擎用作一个开放式环境。Voyager 引入了难度逐级上升的任务课程（采集木材 $\to$ 制造工具 $\to$ 建造庇护所 $\to$ 探索下界）以及一个跨 Episode 累积可复用代码片段的技能库。</p>
+<p><strong>GAIA</strong> <a class="cite-link" href="../../references/index.html#bib-mialon2023gaia" title="Mialon, Grégoire and Fourrier, Clémentine and Swift, Craig and Wolf, Thomas and LeCun, Yann and Scialom, Thomas (2024). GAIA: A Benchmark for General AI Assistants">[244]</a> 提出 466 个问题，要求链式工具使用——Web 搜索、代码执行、文件解析——并按所需推理步数划分为三个难度等级。该基准鲜明地暴露出人类能力（约 92% 准确率）与当前 LLM Agent（GPT-4 配合插件发布初期约 15%，后续系统约 30%）之间的鸿沟。</p>
+<h3 id="multi-agent-environments">多 Agent 环境</h3>
+<p>多 Agent 环境涉及两个或更多 LLM Agent 之间以及与共享世界的交互。</p>
+<ul>
+<li><strong>协商（Negotiation）</strong>：具有私有效用函数的 Agent 必须通过对话达成交易。经典环境包括 DealOrNoDeal <a class="cite-link" href="../../references/index.html#bib-lewis2017dealornodeal" title="Lewis, Mike and Yarats, Denis and Dauphin, Yann N. and Parikh, Devi and Batra, Dhruv (2017). Deal or No Deal? End-to-End Learning for Negotiation Dialogues">[200]</a> 和 CaSiNo <a class="cite-link" href="../../references/index.html#bib-chawla2021casino" title="Chawla, Kushal and Ramirez, Jaysa and Clever, Rene and Lucas, Gale and May, Jonathan and Gratch, Jonathan (2021). CaSiNo: A Corpus of Campsite Negotiation Dialogues for Automatic Negotiation Systems">[43]</a>。</li>
+<li><strong>辩论（Debate）</strong>：两个 Agent 持相对立场进行辩论；由裁判 Agent（或人类）评判论证质量。用于通过对抗压力引出真实的推理。</li>
+<li><strong>协作式任务完成</strong>：具有互补能力（规划者、执行者、评论者）的 Agent 必须协作完成任一单独 Agent 无法解决的任务。相关框架包括 AutoGen <a class="cite-link" href="../../references/index.html#bib-wu2023autogen" title="Wu, Qingyun and Bansal, Gagan and Zhang, Jieyu and others (2023). AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation">[374]</a>、CrewAI <a class="cite-link" href="../../references/index.html#bib-moura2023crewai" title="Moura, João (2023). CrewAI: Framework for Orchestrating Role-Playing Autonomous AI Agents">[252]</a> 和 MetaGPT <a class="cite-link" href="../../references/index.html#bib-hong2023metagpt" title="Hong, Sirui and Zhuge, Mingchen and Chen, Jonathan and others (2024). MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework">[135]</a>。</li>
+<li><strong>竞争性游戏</strong>：Agent 在零和博弈（国际象棋、围棋、扑克）中对弈，对手本身就是另一个 LLM Agent。在这类环境中的自博弈已经在狭窄领域内产生了超人类的表现。</li>
+</ul>
+<h2 id="secopenenv">OpenEnv：标准化的 Agent 环境接口</h2>
+<p>Agent 环境的激增带来了碎片化问题：每个环境都暴露不同的 API、使用不同的观察格式、需要不同的脚手架。<strong>OpenEnv</strong> <a class="cite-link" href="../../references/index.html#bib-huggingface2025openenv" title="Hugging Face (2025). OpenEnv: An Interface Library for RL Post-Training with Environments">[148]</a> 是 Hugging Face 最近推出的开源框架，直接针对这一问题：它为 Agent 执行环境提供 Gymnasium 风格 <a class="cite-link" href="../../references/index.html#bib-towers2024gymnasium" title="Towers, Mark and Kwiatkowski, Ariel and Terry, Jordan and others (2024). Gymnasium: A Standard Interface for Reinforcement Learning Environments">[345]</a> 的接口（<code>step()</code>、<code>reset()</code>、<code>state()</code>），以基于 Docker 的隔离部署通过 WebSocket 通信。OpenEnv 与更广泛的标准化努力互补，如 AgentGym <a class="cite-link" href="../../references/index.html#bib-xi2024agentgym" title="Xi, Zhiheng and Ding, Yiwen and Chen, Wenxiang and others (2024). AgentGym: Evolving Large Language Model-Based Agents Across Diverse Environments">[377]</a>（为 LLM Agent 跨多种环境提供统一格式平台）和 BrowserGym <a class="cite-link" href="../../references/index.html#bib-drouin2024browsergym" title="Le Sellier De Chezelles, Thibault and Gasse, Maxime and Drouin, Alexandre and Caccia, Massimo and others (2024). The BrowserGym Ecosystem for Web Agent Research">[194]</a>（标准化 Web Agent 基准的观察和动作空间）。下文的设计原则概括了这些项目共同收敛出的最佳实践。</p>
+<figure class="doc-figure" id="figopenenv-arch"><img src="../../assets/figures/fig_064_openenv-arch.png" alt="OpenEnv 架构与一个 LLM Agent。Agent 通过 harness 循环进行推理，并调用类型化的 EnvClient。客户端通过 WebSocket 与运行在 Docker 容器内的 HTTPEnvServer 通信。RL 训练器（虚线）可选地包裹该循环，以采集 rollout 和奖励信号用于 Policy 优化。"><figcaption>OpenEnv 架构与一个 LLM Agent。Agent 通过 harness 循环进行推理，并调用类型化的 <code>EnvClient</code>。客户端通过 WebSocket 与运行在 Docker 容器内的 <code>HTTPEnvServer</code> 通信。RL 训练器（虚线）可选地包裹该循环，以采集 rollout 和奖励信号用于 Policy 优化。</figcaption></figure>
+<h3 id="standardized-agentenvironment-interface">标准化的 Agent–环境接口</h3>
+<p>OpenEnv 为 Agent 执行环境定义了一个类型化接口。其设计沿袭了 Gymnasium 的简洁，但面向通过 HTTP/WebSocket 与工具交互的 LLM Agent：</p>
+<ul>
+<li><code>env.reset()</code> $\to$ <code>StepResult</code>：开始一个新 Episode；返回初始观察。</li>
+<li><code>env.step(action)</code> $\to$ <code>StepResult(observation, reward, done)</code>：执行一个动作并返回结果观察、标量奖励和终止标志。</li>
+<li><code>env.state()</code> $\to$ 当前环境状态（Episode ID、步数、特定环境的字段）。</li>
+<li><code>env.close()</code>：释放资源（停止容器、关闭连接）。</li>
+</ul>
+<p>动作和观察是强类型的 Python dataclass，针对每个环境特定。例如，编码环境定义 <code>CodeAction(code=...)</code> 并返回带 <code>stdout</code>、<code>stderr</code> 和 <code>exit_code</code> 的观察；游戏环境则定义其自己的动作/观察类型。这种逐环境的类型化使 Agent 获得结构化、可预测的接口，同时保持三个核心方法（<code>reset</code>、<code>step</code>、<code>state</code>）的通用性。</p>
+<h4 class="para-heading">架构。</h4>
+<p>每个环境是一个继承自 <code>Environment</code> 的 Python 类（实现 <code>reset()</code> 和 <code>step()</code>）。它在 Docker 容器内通过 <code>HTTPEnvServer</code> 提供服务，后者暴露一个 FastAPI/WebSocket 端点。客户端使用 <code>EnvClient</code> 的特定环境子类，处理序列化和连接生命周期。容器可通过 <code>from_docker_image()</code> 本地启动，或通过 base URL 远程连接：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from coding_env import CodeAction, CodingEnv
+
+# 选项 1：启动本地 Docker 容器
+client = CodingEnv.from_docker_image(&quot;coding-env:latest&quot;)
+
+# 选项 2：连接到远端部署
+# client = CodingEnv(base_url=&quot;http://localhost:8000&quot;)
+
+# 与环境交互
+result = client.reset()
+print(result.observation.stdout)
+print(result.observation.stderr)
+print(result.observation.exit_code)
+
+result = client.step(CodeAction(code=&quot;print(2 + 2)&quot;))
+print(result.observation.stdout)       # &quot;4\n&quot;
+print(result.observation.exit_code)    # 0
+print(result.reward, result.done)
+
+# 查看状态
+state = client.state()
+print(state.episode_id, state.step_count)
+
+client.close()</code></pre></div>
+<h4 class="para-heading">环境即服务器。</h4>
+<p>创建新环境只需实现 <code>Environment</code> 基类：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from openenv.core.env_server import Environment, create_app
+from dataclasses import dataclass
+
+@dataclass
+class MyAction:
+    text: str
+
+@dataclass
+class MyObservation:
+    response: str
+    reward: float = 0.0
+    done: bool = False
+
+class MyEnvironment(Environment):
+    def reset(self) -&gt; MyObservation:
+        return MyObservation(response=&quot;Ready&quot;)
+
+    def step(self, action: MyAction) -&gt; MyObservation:
+        return MyObservation(response=f&quot;Echo: {action.text}&quot;,
+                             reward=1.0, done=False)
+
+app = create_app(MyEnvironment(), MyAction, MyObservation)
+# 运行：uvicorn module:app --host 0.0.0.0 --port 8000</code></pre></div>
+<h4 class="para-heading">harness 集成（实验性）。</h4>
+<p>RFC 0054 引入了一个面向 harness 的层，RL 训练框架通过 MCP 风格的工具调用与环境交互。<code>build_harness_rollout_func()</code> 辅助函数可产生一个 TRL 兼容的 rollout 函数，将 OpenEnv 直接桥接进 TorchForge <a class="cite-link" href="../../references/index.html#bib-meta2025torchforge" title="Meta PyTorch Team (2025). TorchForge: PyTorch-Native Post-Training at Scale">[243]</a> 等现有训练流水线。</p>
+<h4 class="para-heading">治理。</h4>
+<p>OpenEnv 由一个包含 Meta-PyTorch、NVIDIA、Unsloth、Modal、Prime Intellect、Reflection 和 Hugging Face 的技术委员会公开治理——确保该标准在广泛的产业输入下演进，而非任由单一厂商的议程主导。</p>
+<h3 id="environment-registries-and-discovery">环境注册与发现</h3>
+<p>OpenEnv 环境可部署为 Hugging Face Spaces 或本地 Docker 镜像，无需手动安装即可发现和使用。无论部署目标如何，客户端接口都保持一致：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from echo_env import EchoAction, EchoEnv
+
+# 连接到远端 HF Space 部署
+client = EchoEnv(base_url=&quot;https://openenv-echo-env.hf.space&quot;)
+result = client.reset()
+print(result.observation.echoed_message)  # &quot;Echo environment ready!&quot;
+
+result = client.step(EchoAction(message=&quot;Hello!&quot;))
+print(result.observation.echoed_message)  # &quot;Hello!&quot;
+print(result.reward)
+client.close()</code></pre></div>
+<p>OpenEnv 生态系统已覆盖 70 多个环境（OpenSpiel 游戏、Atari、BrowserGym、编码沙箱、金融 RL、交通仿真等）。RFC 0025 提出一个正式的<em>工具发现</em>协议，使 Agent 能在运行时查询陌生环境接受哪些动作。</p>
+<h3 id="compositional-environments">组合式环境</h3>
+<p>真实的 Agent 部署很少只使用单一工具。OpenEnv 支持通过类型化动作暴露多种能力的丰富环境。例如，编码环境在单一沙箱会话内支持代码执行、文件 I/O 和 Shell 命令：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from coding_env import CodeAction, CodingEnv
+
+client = CodingEnv.from_docker_image(&quot;coding-env:latest&quot;)
+result = client.reset()
+
+# 执行代码
+result = client.step(CodeAction(code=&quot;x = 42\nprint(x)&quot;))
+print(result.observation.stdout)   # &quot;42&quot;
+print(result.observation.exit_code)  # 0
+
+# 状态在同一 Episode 内跨步骤保持
+result = client.step(CodeAction(code=&quot;print(x + 1)&quot;))
+print(result.observation.stdout)   # &quot;43&quot;
+
+state = client.state()
+print(state.step_count)  # 2
+
+client.close()</code></pre></div>
+<p>对于需要多样化工具访问（代码 + Web + 文件）的 Agent，OpenEnv 的 RFC 0036 提出 MCP（模型上下文协议，Model Context Protocol）集成，允许任何兼容 MCP 的工具服务器被封装为一个 OpenEnv 环境。此外，<code>openenv</code> CLI 可通过单条命令脚手架化、构建并部署新环境到 Hugging Face Spaces。</p>
+<h3 id="environment-versioning-and-reproducibility">环境版本控制与可复现性</h3>
+<p>基准的可信度要求环境行为在评估时被冻结。最佳实践包括：</p>
+<ul>
+<li><strong>语义化版本</strong>：<code>WebArena-v1.2.0</code> 保证在同一次要版本号内向后兼容。</li>
+<li><strong>Docker 镜像固定</strong>：环境运行时被打包为带内容寻址哈希的 Docker 镜像。</li>
+<li><strong>基于种子的确定性</strong>：所有随机元素（程序化生成、网络响应）都被设种子并记录，使任意轨迹都能精确重放。</li>
+<li><strong>排行榜快照</strong>：公开排行榜在分数旁记录环境版本，防止基准悄然漂移。</li>
+</ul>
+<h2 id="seccustom-env">构建自定义环境</h2>
+<h3 id="gymnasium-style-api-for-llm-agents">面向 LLM Agent 的 Gymnasium 风格 API</h3>
+<p>Gymnasium API <a class="cite-link" href="../../references/index.html#bib-towers2024gymnasium" title="Towers, Mark and Kwiatkowski, Ariel and Terry, Jordan and others (2024). Gymnasium: A Standard Interface for Reinforcement Learning Environments">[345]</a>（OpenAI Gym 的继任者）是 RL 环境的事实标准。将其适配到 LLM Agent 需要两处修改：(1) 观察和动作是字符串（或包含字符串的字典）而非数值数组；(2) <code>step</code> 方法必须处理异步工具执行。</p>
+<h3 id="reward-function-engineering">奖励函数工程</h3>
+<p>LLM Agent 环境的奖励函数通常是<em>基于执行</em>的：环境在每个 Episode 后运行一个验证器，若任务被解决则返回 1，否则返回 0。对于没有明确验证器的任务，选项包括：</p>
+<ul>
+<li><strong>LLM-as-judge</strong>：由一个独立的 LLM 根据任务描述对 Agent 的最终状态打分。</li>
+<li><strong>基于评分量表（Rubric）</strong>：结构化的评分量表将任务分解为若干子标准，每项独立打分。</li>
+<li><strong>人工标注</strong>：由人类评估者对一组随机抽样的轨迹打分；这些分数用于校准一个自动化代理指标。</li>
+</ul>
+<h3 id="state-management-and-checkpointing">状态管理与检查点</h3>
+<p>长时程任务可能需要数小时的墙钟时间。环境应支持：</p>
+<ul>
+<li><strong>状态序列化</strong>：完整的环境状态（文件系统、浏览器 cookies、数据库内容）可序列化到磁盘并恢复。</li>
+<li><strong>Episode 中检查点</strong>：Agent 可在任意步骤保存检查点并从中恢复，从而支持树搜索式探索。</li>
+<li><strong>轨迹日志</strong>：每个观察、动作和奖励都被记录到结构化文件中，供离线分析和奖励模型训练使用。</li>
+</ul>
+<h3 id="parallelization-for-training-data-collection">用于训练数据采集的并行化</h3>
+<p>通过 RL 训练 LLM Agent 需要数百万次环境交互。并行化策略包括：</p>
+<ul>
+<li><strong>进程级并行</strong>：派生 $N$ 个独立的环境进程；并行采集轨迹。</li>
+<li><strong>异步 rollout worker</strong>：使用异步事件循环（如 <code>asyncio</code>）将 LLM 推理延迟与环境执行重叠。</li>
+<li><strong>向量化环境</strong>：将多个环境批处理到单次 <code>step</code> 调用中，摊销 Python 开销。</li>
+<li><strong>云原生扩展</strong>：使用作业调度器（Ray、SLURM）在集群中分发环境 worker，由中心化的回放缓冲（replay buffer）聚合轨迹。</li>
+</ul>
+<h2 id="secinterface-patterns">环境–Agent 接口模式</h2>
+<p>图 <a class="xref-link" href="../../part-5/ch21/index.html#figenv-agent-interface">相关图示</a> 展示了实践中使用的四种主要接口模式。</p>
+<figure class="doc-figure" id="figenv-agent-interface"><img src="../../assets/figures/fig_065_env-agent-interface.png" alt="四种 Agent–环境接口模式。(a) 基于文本是 LLM 最常用的方式；(b) 结构化 JSON 可实现精确解析；(c) 多模态结合截图与可访问性树用于 GUI 任务；(d) 流式接口支持没有离散回合边界的实时交互。"><figcaption>四种 Agent–环境接口模式。(a) 基于文本是 LLM 最常用的方式；(b) 结构化 JSON 可实现精确解析；(c) 多模态结合截图与可访问性树用于 GUI 任务；(d) 流式接口支持没有离散回合边界的实时交互。</figcaption></figure>
+<h4 class="para-heading">基于文本的观察/动作。</h4>
+<p>Agent 接收字符串观察并产出字符串动作。环境解析该动作（如从 <code>&lt;tool&gt;...&lt;/tool&gt;</code> 块中抽取工具调用）并以字符串形式返回结果。这是兼容性最佳的模式：任何 LLM 无需特殊架构即可参与。</p>
+<h4 class="para-heading">结构化 JSON 观察/动作。</h4>
+<p>观察和动作是符合既定 Schema 的 JSON 对象。这支持严格校验（在执行前拒绝畸形动作）、结构化日志，以及更便利的程序化轨迹分析。代价是 Agent 必须可靠地产出有效 JSON，这要求微调或受约束解码。</p>
+<h4 class="para-heading">多模态（截图 + 可访问性树）。</h4>
+<p>用于计算机使用类和 Web 环境。观察为元组 <code>(screenshot: PIL.Image, a11y_tree: dict)</code>。截图提供视觉上下文；可访问性树提供元素标识符，使得动作可不依赖像素级坐标。该混合方式比纯截图控制更鲁棒。</p>
+<h4 class="para-heading">流式 vs. 回合式交互。</h4>
+<p>当前大多数环境采用回合式模型：Agent 产出完整动作，环境执行后返回下一个观察。流式环境允许 Agent 在观察到达时即接收部分观察（如长时间运行命令的输出），并在流过程中中断或重定向执行。这更接近人类与计算机交互的方式，但对 Agent 架构要求更复杂。</p>
+<h2 id="seceval-harness">评估 harness 设计</h2>
+<p>评估 harness 是在一组基准上运行 Agent、采集结果、产出汇总统计的基础设施。优秀的 harness 设计与优秀的环境设计同等重要。</p>
+<h3 id="deterministic-vs-stochastic-environments">确定性 vs. 随机性环境</h3>
+<ul>
+<li><strong>确定性环境</strong>对相同动作序列产出相同观察序列。易于调试和复现，但可能无法反映真实世界的变异性。</li>
+<li><strong>随机性环境</strong>引入随机性（程序化生成、网络延迟、用户模拟）。每个任务需要多次运行以估计平均性能和置信区间。</li>
+</ul>
+<div class="callout callout-question"><div class="callout-title"><span>❓</span><span>多少次运行才够？</span></div><div class="callout-body"><p>对于含 $N$ 个任务、二元奖励的基准，平均成功率的标准误差为 $\sqrt{p(1-p)/N}$。当 $N=500$ 且 $p=0.4$ 时，95% 置信区间约为 $\pm 4.3\%$。对随机性环境，需乘以 $\sqrt{k}$，其中 $k$ 是每个任务的独立运行次数。随机性基准的常见做法是每任务 3–5 次运行。</p></div></div>
+<h3 id="held-out-test-environments">留出测试环境</h3>
+<p>基准的可信度要求在<em>环境</em>级别（而不仅是任务级别）做严格的训练/测试划分。一个在 WebArena 任务上训练过的 Agent 应在训练时未使用的留出任务集合上评估。理想情况下，留出集合应覆盖与训练集不同的网站、任务类型和难度等级。</p>
+<h3 id="cross-environment-generalization">跨环境泛化</h3>
+<p>对 Agent 的终极考验是其在某一环境中学到的技能能否迁移到另一环境。跨环境评估协议测量：</p>
+<ul>
+<li><strong>零样本迁移</strong>：在环境 A 上训练，无微调地在环境 B 上测试。</li>
+<li><strong>少样本适配</strong>：评估前提供来自环境 B 的 $k$ 个示范。</li>
+<li><strong>持续学习</strong>：依次在环境 A、B、C 上训练；在 C 上训练完成后测量三者上的性能。</li>
+</ul>
+<h3 id="human-baseline-collection">人类基线采集</h3>
+<p>每个基准都应包含人类性能作为参考点。人类基线有三个用途：</p>
+<ol>
+<li>它们为任务难度建立上界。</li>
+<li>它们揭示任务是否根本可解（某些基准任务被证实是模糊的或不可解的）。</li>
+<li>它们为解读 Agent 分数提供校准点（“该 Agent 达到了人类性能的 40%”）。</li>
+</ol>
+<p>人类基线应从具备领域专长的工作者采集（如 SWE-bench 应使用软件工程师而非众包工人），并应包含任务用时测量以便进行效率比较。</p>
+<h2 id="seccode-example">代码示例：最小的自定义 LLM Agent 环境</h2>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>用于 LLM Agent 训练的最小自定义环境</span></div><div class="callout-body"><p>以下 Python 类实现了一个文件编辑环境，Agent 必须修改一个 Python 文件以使一个失败的测试通过。它遵循为 LLM Agent 适配过的 Gymnasium API。</p></div></div>
+<div class="code-block"><div class="code-header"><span class="code-caption">遵循 Gymnasium API 的最小 LLM Agent 环境。</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">&quot;&quot;&quot;
+minimal_env.py  --  用于 LLM Agent 的最小文件编辑环境。
+
+Agent 接收一个含 bug 的 Python 文件以及一个失败的测试。
+它必须不断编辑该文件直到测试通过。
+奖励：所有测试通过则为 1.0，否则为 0.0。
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import subprocess, shutil, tempfile, textwrap
+from pathlib import Path
+from dataclasses import dataclass, field
+from typing import Any
+
+# ---------------------------------------------------------------------------
+# 数据结构
+# ---------------------------------------------------------------------------
+
+@dataclass
+class StepResult:
+    observation: str          # 输入给 LLM 的文本
+    reward: float             # 0.0 或 1.0
+    terminated: bool          # Episode 结束（任务解决或达到最大步数）
+    truncated: bool           # Episode 被截断（预算超出）
+    info: dict[str, Any] = field(default_factory=dict)
+
+# ---------------------------------------------------------------------------
+# 环境
+# ---------------------------------------------------------------------------
+
+class FileEditEnv:
+    &quot;&quot;&quot;
+    一个 Gymnasium 风格的 LLM 代码修复环境。
+
+    观察空间 : str  （文件内容 + 测试输出）
+    动作空间 : str  （以下之一：view、edit、run_tests、submit）
+    奖励     : 所有测试通过为 1.0，否则为 0.0
+    &quot;&quot;&quot;
+
+    MAX_STEPS = 20          # Episode 硬上限
+    TIMEOUT   = 30          # 每次测试运行的秒数
+
+    def __init__(self, buggy_code: str, test_code: str,
+                 task_description: str):
+        self.buggy_code       = buggy_code
+        self.test_code        = test_code
+        self.task_description = task_description
+        self._workdir: Path | None = None
+        self._step_count = 0
+
+    # ------------------------------------------------------------------
+    # 核心 API
+    # ------------------------------------------------------------------
+
+    def reset(self, seed: int | None = None) -&gt; tuple[str, dict]:
+        &quot;&quot;&quot;初始化一个新 Episode；返回 (observation, info)。&quot;&quot;&quot;
+        if self._workdir and self._workdir.exists():
+            shutil.rmtree(self._workdir)
+
+        self._workdir    = Path(tempfile.mkdtemp(prefix=&quot;fileenv_&quot;))
+        self._step_count = 0
+
+        # 写入初始文件
+        (self._workdir / &quot;solution.py&quot;).write_text(self.buggy_code)
+        (self._workdir / &quot;test_solution.py&quot;).write_text(self.test_code)
+
+        obs = self._build_observation(
+            action_taken=&quot;[Episode start]&quot;,
+            test_output=self._run_tests()
+        )
+        return obs, {&quot;step&quot;: 0}
+
+    def step(self, action: str) -&gt; StepResult:
+        &quot;&quot;&quot;执行一个 Agent 动作；返回 StepResult。&quot;&quot;&quot;
+        self._step_count += 1
+        action = action.strip()
+
+        # --- 解析并分派动作 ---
+        if action.startswith(&quot;view&quot;):
+            result_text = self._action_view()
+        elif action.startswith(&quot;edit&quot;):
+            result_text = self._action_edit(action)
+        elif action.startswith(&quot;run_tests&quot;):
+            result_text = self._run_tests()
+        elif action.startswith(&quot;submit&quot;):
+            result_text = self._run_tests()
+        else:
+            result_text = (
+                f&quot;Unknown action: {action!r}\n&quot;
+                &quot;Valid actions: view | edit &lt;new_content&gt; | &quot;
+                &quot;run_tests | submit&quot;
+            )
+
+        test_output = self._run_tests()
+        passed      = &quot;passed&quot; in test_output and &quot;failed&quot; not in test_output
+        reward      = 1.0 if passed else 0.0
+        terminated  = passed or action.startswith(&quot;submit&quot;)
+        truncated   = self._step_count &gt;= self.MAX_STEPS
+
+        obs = self._build_observation(action, test_output)
+        return StepResult(obs, reward, terminated, truncated,
+                          {&quot;step&quot;: self._step_count,
+                           &quot;passed&quot;: passed})
+
+    def render(self) -&gt; str:
+        &quot;&quot;&quot;返回当前状态的人类可读摘要。&quot;&quot;&quot;
+        if self._workdir is None:
+            return &quot;[Environment not initialised]&quot;
+        code = (self._workdir / &quot;solution.py&quot;).read_text()
+        return f&quot;=== solution.py ===\n{code}\n&quot;
+
+    def close(self) -&gt; None:
+        &quot;&quot;&quot;释放资源。&quot;&quot;&quot;
+        if self._workdir and self._workdir.exists():
+            shutil.rmtree(self._workdir)
+            self._workdir = None
+
+    # ------------------------------------------------------------------
+    # 私有辅助方法
+    # ------------------------------------------------------------------
+
+    def _action_view(self) -&gt; str:
+        code = (self._workdir / &quot;solution.py&quot;).read_text()
+        return f&quot;Current solution.py:\n```python\n{code}\n```&quot;
+
+    def _action_edit(self, action: str) -&gt; str:
+        # 期望格式：edit\n```python\n&lt;code&gt;\n```
+        try:
+            new_code = action.split(&quot;```python&quot;)[1].split(&quot;```&quot;)[0]
+            (self._workdir / &quot;solution.py&quot;).write_text(new_code)
+            return &quot;File updated successfully.&quot;
+        except IndexError:
+            return &quot;Edit failed: wrap new code in ```python ... ```&quot;
+
+    def _run_tests(self) -&gt; str:
+        result = subprocess.run(
+            [&quot;python&quot;, &quot;-m&quot;, &quot;pytest&quot;, &quot;test_solution.py&quot;,
+             &quot;-v&quot;, &quot;--tb=short&quot;, &quot;--no-header&quot;],
+            cwd=self._workdir,
+            capture_output=True, text=True,
+            timeout=self.TIMEOUT
+        )
+        return result.stdout + result.stderr
+
+    def _build_observation(self, action_taken: str,
+                           test_output: str) -&gt; str:
+        code = (self._workdir / &quot;solution.py&quot;).read_text()
+        return textwrap.dedent(f&quot;&quot;&quot;
+            TASK: {self.task_description}
+            STEP: {self._step_count}/{self.MAX_STEPS}
+
+            --- Last action ---
+            {action_taken}
+
+            --- Current solution.py ---
+            {code}
+
+            --- Test output ---
+            {test_output}
+
+            --- Available actions ---
+            view                          # show current file
+            edit\n```python\n&lt;code&gt;\n```  # replace file contents
+            run_tests                     # run pytest
+            submit                        # finalise and end episode
+        &quot;&quot;&quot;).strip()
+
+# ---------------------------------------------------------------------------
+# 使用示例
+# ---------------------------------------------------------------------------
+
+if __name__ == &quot;__main__&quot;:
+    BUGGY = &quot;def add(a, b):\n    return a - b\n&quot;   # bug：本应是加号
+    TESTS = (
+        &quot;from solution import add\n&quot;
+        &quot;def test_add(): assert add(2, 3) == 5\n&quot;
+    )
+
+    env = FileEditEnv(BUGGY, TESTS, &quot;Fix the add() function.&quot;)
+    obs, _ = env.reset(seed=0)
+    print(obs)
+
+    # 模拟一次正确的编辑
+    fix = &quot;edit\n```python\ndef add(a, b):\n    return a + b\n```&quot;
+    result = env.step(fix)
+    print(f&quot;\nReward: {result.reward}  |  Terminated: {result.terminated}&quot;)
+    env.close()</code></pre></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>示例环境中的设计决策</span></div><div class="callout-body"><ul>
+<li><strong>纯文本接口</strong>：观察和动作均为纯字符串，兼容任意 LLM。</li>
+<li><strong>基于执行的奖励</strong>：奖励来自实际运行测试套件，而非 LLM 裁判。这使其抗作弊且完美对齐。</li>
+<li><strong>隔离子进程</strong>：测试在带超时的独立进程中运行，防止死循环拖垮训练循环。</li>
+<li><strong>兼容 Gymnasium</strong>：<code>reset</code>/<code>step</code>/<code>render</code>/<code>close</code> 遵循标准 API，可直接用于 RL 训练框架。</li>
+</ul></div></div>
+<h2 id="secenv-comparison">主要 Agent 环境对比</h2>
+<p>表 <a class="xref-link" href="../../part-5/ch21/index.html">相关表格</a> 总结了本节讨论的主要 Agent 环境的关键属性。</p>
+<div class="table-wrap"><div class="table-caption">面向 LLM Agent 的主要 Agent 环境对比。"SoTA"指撰写时已发表的最佳 LLM Agent 结果。给出人类性能（若有）。</div><table><thead><tr><th><strong>环境</strong></th><th><strong>观察类型</strong></th><th><strong>动作空间</strong></th><th><strong>领域</strong></th><th><strong>任务数</strong></th><th><strong>人类</strong></th><th><strong>SoTA LLM</strong></th></tr></thead><tbody><tr><td>WebArena</td><td>文本 + DOM</td><td>浏览器 API</td><td>Web 导航</td><td>812</td><td>78%</td><td>$\sim$45%</td></tr><tr><td>VisualWebArena</td><td>截图 + DOM</td><td>浏览器 API</td><td>视觉 Web</td><td>910</td><td>88%</td><td>$\sim$35%</td></tr><tr><td>Mind2Web</td><td>截图 + DOM</td><td>浏览器 API</td><td>真实网站</td><td>2,000</td><td>—</td><td>$\sim$30%</td></tr><tr><td>OSWorld</td><td>截图</td><td>鼠标 + 键盘</td><td>桌面 OS</td><td>369</td><td>72%</td><td>$\sim$18%</td></tr><tr><td>WindowsAgentArena</td><td>截图</td><td>鼠标 + 键盘</td><td>Windows 应用</td><td>154</td><td>75%</td><td>$\sim$20%</td></tr><tr><td>SWE-bench Verified</td><td>文本（仓库）</td><td>Shell + 编辑器</td><td>代码修复</td><td>500</td><td>100%</td><td>$\sim$50%</td></tr><tr><td>GAIA (Level 1)</td><td>文本 + 文件</td><td>工具调用</td><td>通用 QA</td><td>165</td><td>92%</td><td>$\sim$55%</td></tr><tr><td>GAIA (Level 3)</td><td>文本 + 文件</td><td>工具调用</td><td>困难 QA</td><td>42</td><td>92%</td><td>$\sim$10%</td></tr><tr><td>NetHack (NLE)</td><td>文本 + 字符图</td><td>离散动作</td><td>Roguelike 游戏</td><td>—</td><td>$&gt;$10k 分</td><td>$\sim$5k 分</td></tr><tr><td>Voyager (Minecraft)</td><td>文本 + 代码</td><td>代码执行</td><td>开放世界游戏</td><td>课程</td><td>—</td><td>15+ 科技树</td></tr><tr><td>MLAgentBench</td><td>文本 + 代码</td><td>Shell + 编辑器</td><td>ML 工程</td><td>13</td><td>—</td><td>$\sim$40%</td></tr></tbody></table></div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>解读对比表</span></div><div class="callout-body"><p>人类性能与 SoTA LLM 性能之间的差距，在<em>计算机使用</em>类任务上最大（OSWorld：72% vs. 18%），在<em>代码修复</em>上最小（SWE-bench：100% vs. 50%）。这一模式反映了动作空间的成熟度：LLM 已在海量代码上训练，但基于截图的交互数据相对较少。随着计算机使用类训练数据的积累，差距有望缩小。</p></div></div>
+<h2 id="secenv-summary">小结</h2>
+<p>Agent 环境是训练和评估 LLM Agent 的基底。本节的关键要点是：</p>
+<ol>
+<li><strong>环境不是可选项。</strong> 安全探索、可复现评估和课程学习都需要结构化环境。若没有环境，Chatbot 评估与 Agent 评估之间的鸿沟无法跨越。</li>
+<li><strong>四个维度都需谨慎设计。</strong> 观察空间、动作空间、奖励信号和 Episode 结构各有可能让整个基准失效的失败模式。</li>
+<li><strong>生态丰富但碎片化。</strong> 代码沙箱、Web 环境、计算机使用类环境、SWE 环境、科研环境、游戏和多 Agent 竞技场各测试不同能力。任何单一环境都不充分。</li>
+<li><strong>标准化很重要。</strong> OpenEnv <a class="cite-link" href="../../references/index.html#bib-huggingface2025openenv" title="Hugging Face (2025). OpenEnv: An Interface Library for RL Post-Training with Environments">[148]</a> 提供 Gymnasium 风格的 API，配合 Docker 隔离以及把 Hugging Face Spaces 作为注册中心——降低了构建新环境以及在不同环境间比较 Agent 的成本。</li>
+<li><strong>人类差距真实存在但正在收窄。</strong> 当前 LLM Agent 在大多数基准上达到人类性能的 20–50%。进展最快的是训练数据充裕的领域（代码），最慢的是需要细粒度感知的领域（GUI 控制）。</li>
+</ol>
+<div class="callout callout-question"><div class="callout-title"><span>❓</span><span>Agent 环境中的开放研究问题</span></div><div class="callout-body"><ul>
+<li>如何为那些正确性带有主观性或上下文依赖的任务设计奖励函数？</li>
+<li>单一 Agent 架构能否在无需任务特定微调的前提下跨基于文本和多模态环境泛化？</li>
+<li>训练所需的环境保真度应当达到何种程度？在简化的仿真器上训练能迁移到真实部署吗？</li>
+<li>当 LLM 在可能包含基准答案的越来越大的 Web 语料上训练时，如何防止基准污染？</li>
+</ul></div></div>
+<h3 id="secemerging-benchmarks-2026">新兴基准（2026）</h3>
+<h4 class="para-heading">UniClawBench。</h4>
+<p>UniClawBench <a class="cite-link" href="../../references/index.html#bib-uniclawbench2026" title="Li, Zheng and others (2026). UniClawBench: A Bilingual Benchmark for Interactive Agent Evaluation">[450]</a> 在实时、隔离的 Docker 容器中运行 400 个双语真实世界任务——跨五个功能领域测试 Agent，包括跨平台协调。其标志性特征是多 Agent 反馈回路：一个隐藏的监督者与一个模拟用户注入真实世界的摩擦（含混的请求、不断变化的需求、部分失败），衡量的是<em>交互韧性</em>，而非一次性任务完成率。截至 2026 年年中，它是评估生产就绪 Agent 的最严格基准。</p>
+<h4 class="para-heading">Long-Horizon-Terminal-Bench。</h4>
+<p>Long-Horizon-Terminal-Bench <a class="cite-link" href="../../references/index.html#bib-terminalbench2026" title="Wu, Yifan and others (2026). Long-Horizon-Terminal-Bench: Dense Reward Grading for Command-Line Agents">[451]</a> 覆盖 21 个领域的 46 个复杂任务，测试 Agent 能否驾驭以小时而非分钟计的终端操作。其关键创新是<strong>基于密集奖励的评分</strong>：在每一步给中间进展打分，而不是依赖终点线的二元成功。这暴露了一个残酷的现实：即使是最强的前沿模型，也无法连续执行超过 $\sim$15 条终端命令而不跑偏——揭示长时程顺序执行仍是一个根本性的未解挑战。</p>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-5/ch20/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 20 章 · Agent 设计模式</span></a>
+        <a class="pager-btn pager-next" href="../../part-5/ch22/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#secenv-motivation" class="toc-item toc-h2" data-target="secenv-motivation">动机：为什么 Agent 需要环境</a>
+<a href="#secenv-design" class="toc-item toc-h2" data-target="secenv-design">环境设计原则</a>
+<a href="#observation-space-design" class="toc-item toc-h3" data-target="observation-space-design">观察空间设计</a>
+<a href="#action-space-design-dup2" class="toc-item toc-h3" data-target="action-space-design-dup2">动作空间设计</a>
+<a href="#reward-signal-design" class="toc-item toc-h3" data-target="reward-signal-design">奖励信号设计</a>
+<a href="#episode-structure" class="toc-item toc-h3" data-target="episode-structure">Episode 结构</a>
+<a href="#difficulty-curriculum-and-adaptive-environments" class="toc-item toc-h3" data-target="difficulty-curriculum-and-adaptive-environments">难度课程与自适应环境</a>
+<a href="#secenv-types" class="toc-item toc-h2" data-target="secenv-types">Agent 环境的类型</a>
+<a href="#code-execution-sandboxes" class="toc-item toc-h3" data-target="code-execution-sandboxes">代码执行沙箱</a>
+<a href="#web-environments" class="toc-item toc-h3" data-target="web-environments">Web 环境</a>
+<a href="#computer-use-environments" class="toc-item toc-h3" data-target="computer-use-environments">计算机使用环境</a>
+<a href="#software-engineering-environments" class="toc-item toc-h3" data-target="software-engineering-environments">软件工程环境</a>
+<a href="#scientific-research-environments" class="toc-item toc-h3" data-target="scientific-research-environments">科研环境</a>
+<a href="#game-and-simulation-environments" class="toc-item toc-h3" data-target="game-and-simulation-environments">游戏与仿真环境</a>
+<a href="#multi-agent-environments" class="toc-item toc-h3" data-target="multi-agent-environments">多 Agent 环境</a>
+<a href="#secopenenv" class="toc-item toc-h2" data-target="secopenenv">OpenEnv：标准化的 Agent 环境接口</a>
+<a href="#standardized-agentenvironment-interface" class="toc-item toc-h3" data-target="standardized-agentenvironment-interface">标准化的 Agent–环境接口</a>
+<a href="#environment-registries-and-discovery" class="toc-item toc-h3" data-target="environment-registries-and-discovery">环境注册与发现</a>
+<a href="#compositional-environments" class="toc-item toc-h3" data-target="compositional-environments">组合式环境</a>
+<a href="#environment-versioning-and-reproducibility" class="toc-item toc-h3" data-target="environment-versioning-and-reproducibility">环境版本控制与可复现性</a>
+<a href="#seccustom-env" class="toc-item toc-h2" data-target="seccustom-env">构建自定义环境</a>
+<a href="#gymnasium-style-api-for-llm-agents" class="toc-item toc-h3" data-target="gymnasium-style-api-for-llm-agents">面向 LLM Agent 的 Gymnasium 风格 API</a>
+<a href="#reward-function-engineering" class="toc-item toc-h3" data-target="reward-function-engineering">奖励函数工程</a>
+<a href="#state-management-and-checkpointing" class="toc-item toc-h3" data-target="state-management-and-checkpointing">状态管理与检查点</a>
+<a href="#parallelization-for-training-data-collection" class="toc-item toc-h3" data-target="parallelization-for-training-data-collection">用于训练数据采集的并行化</a>
+<a href="#secinterface-patterns" class="toc-item toc-h2" data-target="secinterface-patterns">环境–Agent 接口模式</a>
+<a href="#seceval-harness" class="toc-item toc-h2" data-target="seceval-harness">评估 harness 设计</a>
+<a href="#deterministic-vs-stochastic-environments" class="toc-item toc-h3" data-target="deterministic-vs-stochastic-environments">确定性 vs. 随机性环境</a>
+<a href="#held-out-test-environments" class="toc-item toc-h3" data-target="held-out-test-environments">留出测试环境</a>
+<a href="#cross-environment-generalization" class="toc-item toc-h3" data-target="cross-environment-generalization">跨环境泛化</a>
+<a href="#human-baseline-collection" class="toc-item toc-h3" data-target="human-baseline-collection">人类基线采集</a>
+<a href="#seccode-example" class="toc-item toc-h2" data-target="seccode-example">代码示例：最小的自定义 LLM Agent 环境</a>
+<a href="#secenv-comparison" class="toc-item toc-h2" data-target="secenv-comparison">主要 Agent 环境对比</a>
+<a href="#secenv-summary" class="toc-item toc-h2" data-target="secenv-summary">小结</a>
+<a href="#secemerging-benchmarks-2026" class="toc-item toc-h3" data-target="secemerging-benchmarks-2026">新兴基准（2026）</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

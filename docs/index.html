@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页 · 从基础到系统 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="./">
+<div class="page-shell">
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="./index.html" class="brand">
+        <img src="./assets/images/logo.svg" alt="logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="./frontmatter/index.html">全书导读</a>
+        <a class="nav-link" href="./part-1/index.html">基础</a>
+        <a class="nav-link" href="./part-2/index.html">RL 方法</a>
+        <a class="nav-link" href="./part-3/index.html">推理</a>
+        <a class="nav-link" href="./part-5/index.html">智能体 AI</a>
+        <a class="nav-link" href="./part-6/index.html">108 题自测</a>
+      </div>
+      <div class="nav-actions">
+        <button class="search-trigger" type="button" data-open-search>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>搜索</span>
+          <span class="search-kbd">Ctrl K</span>
+        </button>
+        <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">★ Star</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题">
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="nav-cta" href="./part-1/ch01/index.html">开始阅读 →</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow">📖 The Hitchhiker's Guide to Agentic AI · 中文在线全本</div>
+        <h1 class="hero-title">
+          智能体 AI 漫游指南
+          <span class="hero-title-accent">从基础原理到生产系统</span>
+        </h1>
+        <p class="hero-desc">
+          全书 30 章、6 大板块、598 页，系统串联 Transformer 底层机制、GPU 分布式训练、PPO/DPO/GRPO 强化学习对齐、推理模型、评估基准，到 RAG、记忆、MCP、A2A 与多智能体工程实战。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-secondary" href="./frontmatter/preface/index.html">阅读前言与导读</a>
+          <a class="btn-primary" href="./part-1/ch01/index.html">从第 1 章开始读 →</a>
+          <a class="btn-secondary" href="./part-6/ch28/index.html">108 道自测题</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span class="terminal-title">agentic_stack.py — v1.3 (2026)</span>
+          </div>
+          <pre class="terminal-body"><code><span class="t-kw">class</span> <span class="t-fn">AgenticSystem</span>:
+    <span class="t-cm"># Part I–III: 基础架构、RL 对齐与推理涌现</span>
+    backbone = <span class="t-str">"Transformer + MLA + FlashAttention"</span>
+    align    = [<span class="t-str">"SFT"</span>, <span class="t-str">"PPO"</span>, <span class="t-str">"DPO"</span>, <span class="t-str">"GRPO"</span>, <span class="t-str">"RLVR"</span>]
+
+    <span class="t-kw">def</span> <span class="t-fn">run</span>(self, goal: str):
+        <span class="t-cm"># Part V: 知识 × 记忆 × 编排 × 协议</span>
+        ctx = self.memory.retrieve(goal) + self.rag(goal)
+        <span class="t-kw">while not</span> self.done:
+            plan = self.reasoner.think(ctx)
+            obs  = self.mcp.call(plan.tool)
+            ctx  = self.harness.compact(ctx, obs)
+        <span class="t-kw">return</span> self.a2a.handoff_or_finish(ctx)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="credit-banner">
+      <div class="credit-info">
+        <span class="credit-badge">CC BY-SA 4.0</span>
+        <span class="credit-text">
+          原著：<strong>Haggai Roitman</strong>（Version 1.3, 2026） · 中文翻译：<strong>@Chasing1020</strong> · 完整保留公式、图解、代码与文献引用
+        </span>
+      </div>
+      <a class="credit-link" href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">查看中文翻译原仓库 ↗</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat-card"><div class="hero-stat-num">30</div><div class="hero-stat-label">完整正文章节</div></div>
+      <div class="hero-stat-card"><div class="hero-stat-num">6</div><div class="hero-stat-label">核心技术板块</div></div>
+      <div class="hero-stat-card"><div class="hero-stat-num">108</div><div class="hero-stat-label">测验题与精解</div></div>
+      <div class="hero-stat-card"><div class="hero-stat-num">459</div><div class="hero-stat-label">参考文献索引</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="section-heading">
+      <h2>全书学习路线</h2>
+      <p>从底层计算与模型结构出发，经历强化学习对齐与推理模型，最终构建可落地的智能体系统。</p>
+    </div>
+    <div class="roadmap-grid">
+      <a class="roadmap-card" href="./frontmatter/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-emerald">00</span><span class="module-badge module-badge--done">5 篇 · 导读</span></div>
+  <h3>卷首导读与缩略语表</h3>
+  <p>包含免责声明、作者简介、2026 全景与 1.3 版更新前言、现代 AI 流水线引言及全书高频专业缩略语速查表。</p>
+  <div class="roadmap-meta"><span>Frontmatter · 导读</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./part-1/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-emerald">01</span><span class="module-badge module-badge--done">3 章 · 已完成</span></div>
+  <h3>Part 1 · 基础</h3>
+  <p>构建后续所有章节所依赖的底层知识：从 Transformer 内部如何处理一段文本，到让训练成为可能的 GPU 硬件与分布式系统，再到强化学习的第一原理。</p>
+  <div class="roadmap-meta"><span>第 1–3 章</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./part-2/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-purple">02</span><span class="module-badge module-badge--done">9 章 · 已完成</span></div>
+  <h3>Part 2 · 面向大语言模型的强化学习方法</h3>
+  <p>本书训练与对齐的核心：完整覆盖 PPO、DPO、GRPO 及其各类偏好优化变体（KTO、IPO、ORPO、SimPO、DAPO 等）、奖励模型训练、SFT 最佳实践、大规模系统架构与智能体轨迹级 RL。</p>
+  <div class="roadmap-meta"><span>第 4–12 章</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./part-3/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-blue">03</span><span class="module-badge module-badge--done">1 章 · 已完成</span></div>
+  <h3>Part 3 · 推理</h3>
+  <p>探索模型能力的最前沿——教 LLM“想清楚再回答”。深入解析 DeepSeek-R1、o1/o3、QwQ、过程奖励模型（PRM）、MCTS、潜空间推理与测试时算力扩展（Test-Time Scaling）。</p>
+  <div class="roadmap-meta"><span>第 13 章</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./part-4/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-amber">04</span><span class="module-badge module-badge--done">1 章 · 已完成</span></div>
+  <h3>Part 4 · 评估</h3>
+  <p>系统回答“模型和智能体到底有没有真的变好”。涵盖困惑度、pass@k、ELO 排名、LLM-as-Judge 模式、多维偏好、基准测试套件、数据污染检测与智能体评估方法论。</p>
+  <div class="roadmap-meta"><span>第 14 章</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./part-5/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-cyan">05</span><span class="module-badge module-badge--done">13 章 · 已完成</span></div>
+  <h3>Part 5 · 智能体 AI（Agentic AI）</h3>
+  <p>篇幅最大的核心工程板块：从模型出发，逐层叠加知识层（RAG）、记忆系统、编排与 Harness、循环工程、设计模式、环境与基准、MCP 协议、Agent Skills、A2A 通信、多智能体系统、主流开发框架与 Agentic UI。</p>
+  <div class="roadmap-meta"><span>第 15–27 章</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./part-6/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-rose">06</span><span class="module-badge module-badge--done">3 章 · 已完成</span></div>
+  <h3>Part 6 · 自测与参考</h3>
+  <p>工具书级别的收尾板块：包含覆盖全书所有主题的 108 道深度测验题与推导式解答、整合关键公式与失败模式诊断的速查手册，以及领域未来方向展望。</p>
+  <div class="roadmap-meta"><span>第 28–30 章</span><span class="roadmap-arrow">进入板块 →</span></div>
+</a><a class="roadmap-card" href="./references/index.html">
+  <div class="roadmap-top"><span class="roadmap-index idx-purple">07</span><span class="module-badge module-badge--done">459 篇 · 文献</span></div>
+  <h3>全书参考文献库</h3>
+  <p>收录 Transformer、FlashAttention、PPO/DPO/GRPO、DeepSeek-R1、MCP、A2A、SWE-bench 等核心论文与技术报告链接。</p>
+  <div class="roadmap-meta"><span>Bibliography</span><span class="roadmap-arrow">查看文献 →</span></div>
+</a>
+    </div>
+  </section>
+
+  <section class="section" id="chapters">
+    <div class="section-heading">
+      <h2>30 章目录速达</h2>
+      <p>点击任意章节直接进入三栏沉浸式阅读视图，支持数学公式渲染、代码高亮、图解缩放与全站搜索。</p>
+    </div>
+    <div class="chapter-groups">
+      <div class="chapter-group-card">
+  <div class="chapter-group-head">
+    <span class="chapter-group-title">Part 1 · 基础</span>
+    <a class="chapter-group-link" href="./part-1/index.html">板块概览 →</a>
+  </div>
+  <ul class="chapter-mini-list"><li><a href="./part-1/ch01/index.html"><span class="chapter-num-tag">CH 01</span><span>LLM 架构与优化方法</span></a></li>
+<li><a href="./part-1/ch02/index.html"><span class="chapter-num-tag">CH 02</span><span>面向 LLM 的系统基础</span></a></li>
+<li><a href="./part-1/ch03/index.html"><span class="chapter-num-tag">CH 03</span><span>强化学习导论</span></a></li></ul>
+</div><div class="chapter-group-card">
+  <div class="chapter-group-head">
+    <span class="chapter-group-title">Part 2 · 面向大语言模型的强化学习方法</span>
+    <a class="chapter-group-link" href="./part-2/index.html">板块概览 →</a>
+  </div>
+  <ul class="chapter-mini-list"><li><a href="./part-2/ch04/index.html"><span class="chapter-num-tag">CH 04</span><span>大语言模型的强化学习基础</span></a></li>
+<li><a href="./part-2/ch05/index.html"><span class="chapter-num-tag">CH 05</span><span>PPO——近端策略优化</span></a></li>
+<li><a href="./part-2/ch06/index.html"><span class="chapter-num-tag">CH 06</span><span>DPO——直接偏好优化</span></a></li>
+<li><a href="./part-2/ch07/index.html"><span class="chapter-num-tag">CH 07</span><span>GRPO —— 组相对策略优化</span></a></li>
+<li><a href="./part-2/ch08/index.html"><span class="chapter-num-tag">CH 08</span><span>偏好优化变体</span></a></li>
+<li><a href="./part-2/ch09/index.html"><span class="chapter-num-tag">CH 09</span><span>奖励模型训练</span></a></li>
+<li><a href="./part-2/ch10/index.html"><span class="chapter-num-tag">CH 10</span><span>SFT 最佳实践与技巧</span></a></li>
+<li><a href="./part-2/ch11/index.html"><span class="chapter-num-tag">CH 11</span><span>大规模系统架构与基础设施</span></a></li>
+<li><a href="./part-2/ch12/index.html"><span class="chapter-num-tag">CH 12</span><span>LLM 智能体训练</span></a></li></ul>
+</div><div class="chapter-group-card">
+  <div class="chapter-group-head">
+    <span class="chapter-group-title">Part 3 · 推理</span>
+    <a class="chapter-group-link" href="./part-3/index.html">板块概览 →</a>
+  </div>
+  <ul class="chapter-mini-list"><li><a href="./part-3/ch13/index.html"><span class="chapter-num-tag">CH 13</span><span>面向大型推理模型的强化学习</span></a></li></ul>
+</div><div class="chapter-group-card">
+  <div class="chapter-group-head">
+    <span class="chapter-group-title">Part 4 · 评估</span>
+    <a class="chapter-group-link" href="./part-4/index.html">板块概览 →</a>
+  </div>
+  <ul class="chapter-mini-list"><li><a href="./part-4/ch14/index.html"><span class="chapter-num-tag">CH 14</span><span>LLM 评估</span></a></li></ul>
+</div><div class="chapter-group-card">
+  <div class="chapter-group-head">
+    <span class="chapter-group-title">Part 5 · 智能体 AI（Agentic AI）</span>
+    <a class="chapter-group-link" href="./part-5/index.html">板块概览 →</a>
+  </div>
+  <ul class="chapter-mini-list"><li><a href="./part-5/ch15/index.html"><span class="chapter-num-tag">CH 15</span><span>智能体 AI 简介</span></a></li>
+<li><a href="./part-5/ch16/index.html"><span class="chapter-num-tag">CH 16</span><span>检索增强生成（RAG）</span></a></li>
+<li><a href="./part-5/ch17/index.html"><span class="chapter-num-tag">CH 17</span><span>智能体记忆系统</span></a></li>
+<li><a href="./part-5/ch18/index.html"><span class="chapter-num-tag">CH 18</span><span>Agent Harness —— 上下文管理与编排</span></a></li>
+<li><a href="./part-5/ch19/index.html"><span class="chapter-num-tag">CH 19</span><span>循环工程（Loop Engineering）</span></a></li>
+<li><a href="./part-5/ch20/index.html"><span class="chapter-num-tag">CH 20</span><span>Agent 设计模式</span></a></li>
+<li><a href="./part-5/ch21/index.html"><span class="chapter-num-tag">CH 21</span><span>Agent 环境与基准</span></a></li>
+<li><a href="./part-5/ch22/index.html"><span class="chapter-num-tag">CH 22</span><span>模型上下文协议（Model Context Protocol, MCP）</span></a></li>
+<li><a href="./part-5/ch23/index.html"><span class="chapter-num-tag">CH 23</span><span>Agent Skills</span></a></li>
+<li><a href="./part-5/ch24/index.html"><span class="chapter-num-tag">CH 24</span><span>智能体到智能体通信（Agent-to-Agent, A2A）</span></a></li>
+<li><a href="./part-5/ch25/index.html"><span class="chapter-num-tag">CH 25</span><span>多智能体系统（Multi-Agent Systems）</span></a></li>
+<li><a href="./part-5/ch26/index.html"><span class="chapter-num-tag">CH 26</span><span>Agent 开发框架</span></a></li>
+<li><a href="./part-5/ch27/index.html"><span class="chapter-num-tag">CH 27</span><span>Agentic UI 框架</span></a></li></ul>
+</div><div class="chapter-group-card">
+  <div class="chapter-group-head">
+    <span class="chapter-group-title">Part 6 · 自测与参考</span>
+    <a class="chapter-group-link" href="./part-6/index.html">板块概览 →</a>
+  </div>
+  <ul class="chapter-mini-list"><li><a href="./part-6/ch28/index.html"><span class="chapter-num-tag">CH 28</span><span>测验题与详细解答</span></a></li>
+<li><a href="./part-6/ch29/index.html"><span class="chapter-num-tag">CH 29</span><span>速查手册</span></a></li>
+<li><a href="./part-6/ch30/index.html"><span class="chapter-num-tag">CH 30</span><span>总结与未来方向</span></a></li></ul>
+</div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="section-heading">
+      <h2>为什么读这本指南</h2>
+      <p>贯穿全书的三条工程原则，帮助研究者与工程师建立真正可用的全栈直觉。</p>
+    </div>
+    <div class="intro-grid">
+      <article class="intro-card">
+        <h3>先直觉，后形式化</h3>
+        <p>在给出任何复杂推导或损失函数之前，先用清晰语言讲透“为什么需要它”以及它在系统里解决了什么瓶颈。</p>
+      </article>
+      <article class="intro-card">
+        <h3>面向工程实现</h3>
+        <p>全书穿插 215+ 段可直接对照的代码清单、显存预算公式、超参数对比表、架构图解与常见崩溃排查指南。</p>
+      </article>
+      <article class="intro-card">
+        <h3>从芯片到多智能体闭环</h3>
+        <p>打破“做算法的不管系统、写 Agent 的不懂底层训练”的割裂，打通 GPU 集群 → RLVR 推理 → MCP/A2A 生产编排。</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>智能体 AI 漫游指南（中文在线版） · Haggai Roitman 原著 · Chasing1020 翻译 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="./frontmatter/disclaimer/index.html">免责与许可</a>
+        <a href="./part-6/ch29/index.html">速查手册</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="./assets/js/search-index.js"></script>
+<script src="./assets/js/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 7 章 · GRPO —— 组相对策略优化 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="is-active">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article is-current" href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 2 · 第 07 章</p>
+      <h1>第 7 章 · GRPO —— 组相对策略优化</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 52 分钟阅读</span><span class="doc-meta-pill">17 个小节</span><span class="doc-meta-pill">12 段代码</span><span class="doc-meta-pill">1 张图示</span></div>
+      
+      <p>组相对策略优化（Group Relative Policy Optimization, GRPO） <a class="cite-link" href="../../references/index.html#bib-shao2024deepseekmath" title="Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models">[317]</a> 是一种专为语言模型设计的强化学习算法，它消除了对独立 value network（critic）的需求。GRPO 由 DeepSeek 在 DeepSeekMath 工作中提出，随后在 DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 中被扩展到更大规模，已经迅速成为 LLM 训练中的主流 RL 方法——被大多数开源对齐框架（TRL、OpenRLHF、veRL）作为默认算法采用。</p>
+<p>其核心思想看似简单却出人意料地有效：与其训练一个神经网络去预测期望 reward（即 PPO 中的 critic），GRPO 通过对同一 prompt 生成多条响应、利用该组的 reward 统计量作为 baseline，从经验上 <em>估计</em> 这一基线。这从显存中去掉了一整个模型，将工程复杂度减半，而且——令人意外的是——往往优于 PPO，因为经验基线比训练不充分的 value function 更准确。</p>
+<p>GRPO 在下列场景中尤其有效：</p>
+<ul>
+<li><strong>推理任务</strong>：具有可验证 reward（数学、代码），二值正确性提供干净信号。</li>
+<li><strong>大模型</strong>（70B 及以上）：去掉 critic 带来的显存节省至关重要。</li>
+<li><strong>多轮对话（Multi-Turn）与 Agent 场景</strong>：跨工具调用（Tool Calling）的价值估计本就难以处理。</li>
+</ul>
+<p>本章涵盖 GRPO 的动机、算法、关键变体（Dr. GRPO、DAPO、2-GRPO、GDPO）以及基于 TRL 的实战实现。</p>
+<h2 id="motivation-dup2">动机</h2>
+<p>PPO 的 value model（critic）在语言任务上存在三大问题：</p>
+<ol>
+<li><strong>显存</strong>：value head 与 policy 共享主干（70B 模型占 140GB）。若分离则显存翻倍。</li>
+<li><strong>精度</strong>：对部分序列预测期望 reward 极其困难。value function 经常出错 $\rightarrow$ advantage 出错 $\rightarrow$ gradient 方向出错。</li>
+<li><strong>训练</strong>：value head 需要大量样本才能收敛。RL 早期它给出嘈杂的预测，破坏 policy 学习的稳定性。</li>
+</ol>
+<p><strong>GRPO 的关键洞见</strong> <a class="cite-link" href="../../references/index.html#bib-shao2024deepseekmath" title="Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and others (2024). DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models">[317]</a>：与其学习 $V(s)$，不如从一组样本中经验地 <em>估计</em> 它。对同一 prompt 生成 $G$ 条响应，计算它们的 reward，并用组统计量作为 baseline。</p>
+<h2 id="algorithm">算法</h2>
+<ol>
+<li>对每个 prompt $x$，采样 $G$ 条 completion：$\{y_1, \ldots, y_G\} \sim \pi_\theta(\cdot|x)$</li>
+<li>对每条打分：$r_i = R(x, y_i)$</li>
+<li>组内归一化：$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$，其中 $\mu_G = \frac{1}{G}\sum_j r_j$，$\sigma_G = \text{std}(\{r_j\})$</li>
+<li>用这些 advantage 应用 PPO 风格的 clipped 更新</li>
+</ol>
+<div class="math-block">$$
+\boxed{\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}, \qquad L = \mathbb{E}\left[\min\left(r_t(\theta)\hat{A}_i,\; \text{clip}(r_t(\theta), 1{\pm}\epsilon)\hat{A}_i\right)\right] - \beta D_\text{KL}[\pi_\theta\|\pi_\text{ref}]}
+$$</div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么组内归一化有效</span></div><div class="callout-body"><p><strong>组均值近似 $V(s)$</strong>：若对同一 prompt 采样足够多的响应，其平均 reward 就是期望 reward 的蒙特卡洛估计，即 value function。</p>
+<p><strong>高于均值 = 好动作</strong>：$\hat{A}_i &gt; 0$ 表示该响应对该 prompt 比平均更好，应强化。</p>
+<p><strong>低于均值 = 坏动作</strong>：$\hat{A}_i &lt; 0$ 表示比平均更差，应抑制。</p>
+<p><strong>归一化</strong>：除以 $\sigma_G$ 确保 advantage 在不同 reward 量级的 prompt 之间具有尺度不变性。</p>
+<p><strong>DeepSeek-R1 突破</strong> <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a>：纯 GRPO 配合二值正确性 reward（答对 $r=1$，答错 $r=0$）在数学/代码上训练时，模型自发涌现出思维链（Chain-of-Thought，CoT）推理、自我验证和错误纠正——完全没有被显式指示这么做。</p></div></div>
+<figure class="doc-figure"><img src="../../assets/figures/fig_029_fig29.png" alt="GRPO 实战：对一个数学 prompt 采样 $G{=}5$ 条响应。三条正确（$r{=}1$），两条错误（$r{=}0$）。组均值 $\mu_G{=}0.6$ 充当 baseline；正确响应获得正 advantage（强化），错误响应获得负 advantage（抑制）。"><figcaption>GRPO 实战：对一个数学 prompt 采样 $G{=}5$ 条响应。三条正确（$r{=}1$），两条错误（$r{=}0$）。组均值 $\mu_G{=}0.6$ 充当 baseline；正确响应获得正 advantage（强化），错误响应获得负 advantage（抑制）。</figcaption></figure>
+<h2 id="trl-implementation-dup3">TRL 实现</h2>
+<p>下面是基于 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(&quot;Qwen/Qwen2.5-7B-Instruct&quot;,
+    torch_dtype=torch.bfloat16, attn_implementation=&quot;flash_attention_2&quot;)
+tokenizer = AutoTokenizer.from_pretrained(&quot;Qwen/Qwen2.5-7B-Instruct&quot;)
+
+grpo_config = GRPOConfig(
+    output_dir=&quot;./grpo_output&quot;,
+    num_generations=8,           # G = 组大小
+    temperature=1.0,             # 高温度以保证组内多样性
+    max_completion_length=2048,  # 最大响应长度
+    beta=0.04,                   # KL 惩罚系数
+    learning_rate=1e-6,
+    per_device_train_batch_size=2,  # 每设备 prompt 数（×8 生成 = 16 响应）
+    gradient_accumulation_steps=8,
+    num_train_epochs=2,
+    bf16=True,
+    gradient_checkpointing=True,
+    max_grad_norm=0.5,
+    logging_steps=10,
+    # vLLM 生成以加速（GRPO 由于 8 倍生成，速度至关重要）
+    use_vllm=True,
+    vllm_gpu_memory_utilization=0.7,
+)
+
+# Reward 函数：数学任务的二值正确性
+def reward_fn(completions, prompts, **kwargs):
+    &quot;&quot;&quot;返回 float 列表：正确为 1.0，错误为 0.0。&quot;&quot;&quot;
+    rewards = []
+    for completion, prompt in zip(completions, prompts):
+        answer = extract_answer(completion)
+        expected = get_ground_truth(prompt)
+        rewards.append(1.0 if answer == expected else 0.0)
+    return rewards
+
+# 可以组合多个 reward 函数！
+def format_reward_fn(completions, **kwargs):
+    &quot;&quot;&quot;对使用正确 LaTeX 格式的额外奖励。&quot;&quot;&quot;
+    return [0.5 if &quot;\\boxed{&quot; in c else 0.0 for c in completions]
+
+trainer = GRPOTrainer(
+    model=model,
+    args=grpo_config,
+    reward_funcs=[reward_fn, format_reward_fn],  # 多目标！
+    train_dataset=math_dataset,
+    tokenizer=tokenizer,
+)
+trainer.train()</code></pre></div>
+<h2 id="group-size-analysis">组大小分析</h2>
+<div class="table-wrap"><table><thead><tr><th>$G$</th><th><strong>信号质量</strong></th><th><strong>算力</strong></th><th><strong>使用场景</strong></th></tr></thead><tbody><tr><td>2</td><td>极嘈杂（掷硬币）</td><td>低</td><td>不推荐 —— 太嘈杂，无法稳定学习</td></tr><tr><td>4</td><td>中等</td><td>中等</td><td>快速实验、简单任务（通过率 $&gt;$ 50%）</td></tr><tr><td>8</td><td>良好（标准）</td><td>高</td><td>默认。适合大多数任务的良好平衡</td></tr><tr><td>16</td><td>极佳</td><td>非常高</td><td>困难任务（通过率 $&lt;$ 20%），需要多次尝试才能拿到正样本</td></tr><tr><td>32</td><td>近乎完美</td><td>极高</td><td>仅在算力充裕且任务非常困难时使用</td></tr></tbody></table></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>关键：组内必须同时包含成功与失败</span></div><div class="callout-body"><p>若 $G$ 条响应全对（$r_i = 1 \;\forall i$）：所有 advantage = 0，无学习信号！&lt;br&gt;</p>
+<p>若全错：同样的问题。Prompt 难度必须与模型能力匹配。&lt;br&gt;</p>
+<p><strong>Goldilocks 原则</strong>：将 prompt 过滤至当前模型 20–80% 通过率。随着模型改进，每 500 步重新筛选。</p></div></div>
+<h2 id="grpo-variants-and-extensions">GRPO 变体与扩展</h2>
+<h3 id="diversity-in-grpo-groups">GRPO 组中的多样性</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>RL 训练中的模式坍塌</span></div><div class="callout-body"><p>若没有多样性压力，RL 训练的 LLM 会坍塌到狭窄的高 reward 响应集合上：</p>
+<ul>
+<li>模型对每种题型学到一个“模板”答案</li>
+<li>熵急剧下降；模型变得确定性</li>
+<li>Reward hacking 变得更容易（狭窄输出更容易被利用）</li>
+<li>泛化能力受损：模型记住的是 reward 模式而非推理</li>
+</ul>
+<p>KL 惩罚 $\beta D_\text{KL}[\pi_\theta \| \pi_\text{ref}]$ 是主要的多样性机制，但单靠它并不够。</p></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>GRPO 组多样性</span></div><div class="callout-body"><p>GRPO 对每个 prompt 生成 $N$ 条响应并使用组内排序。组内多样性至关重要：</p>
+<ul>
+<li><strong>高温度</strong>（$\tau=0.8$–$1.0$）：确保响应多样，便于有意义的比较</li>
+<li><strong>较大的 $N$</strong>（8–16）：样本越多，越可能同时包含好的和差的方案</li>
+<li><strong>DAPO 的“不重复”惩罚</strong>：拒绝组内重复响应，强制探索</li>
+<li>若 $N$ 条响应完全相同：advantage 为零，无学习信号</li>
+<li>若响应过于多样（随机）：reward 信号嘈杂，学习缓慢</li>
+</ul>
+<p><strong>甜点</strong>：温度选取应让方案有差异，同时仍然切题。</p></div></div>
+<div class="table-wrap"><div class="table-caption">RL 训练中促进多样性的方法。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>如何促进多样性</strong></th></tr></thead><tbody><tr><td>熵奖励（Entropy bonus）</td><td>在 reward 中加入 $\alpha H(\pi_\theta)$。直接惩罚低熵（确定性）policy。</td></tr><tr><td>KL 惩罚</td><td>$-\beta D_\text{KL}[\pi_\theta \| \pi_\text{ref}]$ 防止坍塌到单一模式。</td></tr><tr><td>拒绝采样（Rejection Sampling）</td><td>生成大量候选，按 reward 保留 top-$k$。自然筛选出多样的高质量响应。</td></tr><tr><td>Best-of-N</td><td>推理时：生成 $N$ 条响应，全部评分，返回最佳。多样性来自采样。</td></tr><tr><td>带多样性 pair 的 DPO</td><td>在 chosen/rejected 不仅质量不同、<em>方法</em>也不同的 pair 上训练。</td></tr><tr><td>多 reward</td><td>使用多个 reward model（安全、有用性、代码质量）。防止坍塌到单一维度。</td></tr></tbody></table></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>多样性 vs. 质量的权衡</span></div><div class="callout-body"><p>更多样性并非总是更好：</p>
+<ul>
+<li>过度多样（高熵）= 随机、无用的响应</li>
+<li>多样性不足（低熵）= 重复的、被 reward hack 的响应</li>
+<li><strong>监控</strong>：训练中跟踪响应熵、唯一 n-gram 比例和 reward 分布宽度。若三者同时下降，你就遇到了坍塌问题。</li>
+</ul></div></div>
+<h4 id="verbalized-sampling-for-rl-data-collection">用于 RL 数据收集的 Verbalized Sampling</h4>
+<p>后训练对齐（基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）、直接偏好优化（Direct Preference Optimization, DPO））经常因为 <em>典型性偏差</em>（typicality bias）而降低输出多样性：人类标注者系统性地偏好熟悉的、“典型的”文本而非新颖的替代方案。这种模式坍塌是数据层面的现象，并非纯算法问题。</p>
+<p>Verbalized Sampling（VS） <a class="cite-link" href="../../references/index.html#bib-zhang2025verbalized" title="Zhang, Jiayi and Yu, Simon and Chong, Derek and others (2025). Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity">[409]</a> 是一种无需训练的 prompt 策略，通过要求模型在单次生成中 <strong>显式言语化多条响应上的概率分布</strong> 来规避这种坍塌。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Verbalized Sampling —— 核心思想</span></div><div class="callout-body"><p>与其采样单一响应（这会坍塌到众数），不如 prompt 模型输出 <em>多个候选响应及其概率</em>：</p>
+<p><code>‘‘Generate 5 jokes about coffee and their corresponding probabilities.’’</code></p>
+<p>模型会产出如下列表：</p>
+<ol>
+<li>笑话 A（概率：0.35）</li>
+<li>笑话 B（概率：0.25）</li>
+<li>笑话 C（概率：0.20）</li>
+<li>笑话 D（概率：0.12)</li>
+<li>笑话 E（概率：0.08）</li>
+</ol>
+<p>然后从这个言语化分布中采样。由于模型显式表征了整个分布（而不仅是 argmax），那些概率较低但富有创意/多样的响应就变得可达。</p></div></div>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># Verbalized Sampling：prompt 模型输出分布
+def verbalized_sample(model, tokenizer, task, n=5):
+    prompt = (
+        f&quot;{task}\n\n&quot;
+        f&quot;Generate {n} different responses and assign a probability &quot;
+        f&quot;to each (probabilities should sum to 1.0). &quot;
+        f&quot;Format: [response] (probability: X.XX)&quot;
+    )
+    output = model.generate(
+        tokenizer(prompt, return_tensors=&quot;pt&quot;).input_ids,
+        max_new_tokens=1024,
+        temperature=0.7,
+        do_sample=True,
+    )
+    # 从输出中解析响应及概率
+    responses, probs = parse_verbalized_distribution(
+        tokenizer.decode(output[0])
+    )
+    # 从言语化分布中采样
+    import random
+    chosen = random.choices(responses, weights=probs, k=1)[0]
+    return chosen</code></pre></div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么 Verbalized Sampling 有效</span></div><div class="callout-body"><ul>
+<li><strong>绕过模式坍塌</strong>：从对齐模型的标准采样高度集中在一两个“安全”响应。VS 强迫模型说出那些它 <em>知道</em> 但通常不会浮现出来的替代方案。</li>
+<li><strong>多样性是语义的</strong>：与温度缩放（词法噪声）不同，VS 产出真正不同的方案——模型会就不同选项进行推理。</li>
+<li><strong>随能力扩展</strong>：能力更强的模型产出校准更好的言语化分布——它们从 VS 中受益 <em>更多</em>（创意写作上获得 1.6–2.1$\times$ 多样性增益）。</li>
+<li><strong>无需训练</strong>：不需要微调或修改解码；在推理时与任何遵循指令的模型协同工作。</li>
+<li><strong>用于 GRPO</strong>：用 VS 为每个 prompt 生成 $G$ 个响应候选——确保组内包含语义多样的方案，而非仅表层变化。</li>
+</ul></div></div>
+<p>在深入各种扩展之前，让我们简要回顾前几节建立的基础 GRPO 算法。其核心机制——采样一组 completion、归一化它们的 reward、并应用 clipped policy gradient——简洁优雅。然而，实践者很快发现了一些具体的失败模式：预训练偏差稀释 gradient（Dr. GRPO）、对称 clipping 限制探索（DAPO）、过大的组大小造成浪费（2-GRPO）、以及多目标场景下 reward 尺度失衡（GDPO）。下面各节依次解决这些问题。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>GRPO 基线回顾</span></div><div class="callout-body"><p>给定 prompt $q$，从当前 policy $\pi_\theta$ 采样 $G$ 条 completion $\{o_1,\dots,o_G\}$。计算 reward $\{r_1,\dots,r_G\}$ 并归一化：</p>
+<div class="math-block">$$
+\hat{A}_i = \frac{r_i - \mu_r}{\sigma_r + \epsilon}, \qquad
+  \mu_r = \frac{1}{G}\sum_{i=1}^G r_i, \quad
+  \sigma_r = \sqrt{\frac{1}{G}\sum_{i=1}^G (r_i-\mu_r)^2}.
+$$</div>
+<p>逐 token 的 clipped surrogate loss 为：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{GRPO}} = -\frac{1}{G}\sum_{i=1}^G \frac{1}{|o_i|}
+    \sum_{t=1}^{|o_i|}
+    \min\!\Bigl(
+      \rho_{i,t}\,\hat{A}_i,\;
+      \mathrm{clip}(\rho_{i,t},1{-}\epsilon,1{+}\epsilon)\,\hat{A}_i
+    \Bigr),
+$$</div>
+<p>其中 $\rho_{i,t} = \pi_\theta(o_{i,t}|q,o_{i,&lt;t})\,/\,\pi_{\text{old}}(o_{i,t}|q,o_{i,&lt;t})$。</p></div></div>
+<h3 id="secdapo">DAPO —— Dynamic Adaptive Policy Optimization</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么需要 DAPO？</span></div><div class="callout-body"><p>基础 GRPO 使用 <em>对称</em> clipping：无论 policy 想增加还是减小某 token 的概率，约束都是相同的。但探索与利用具有不同的风险特征。增大一个好 token 的概率通常是安全的；而抑制一个恰好出现在坏 completion 中的 token，若该 token 本身是中性的，则可能是灾难性的错误。DAPO <a class="cite-link" href="../../references/index.html#bib-yu2025dapo" title="Yu, Qiying and Sun, Zheng and Wen, Shang and others (2025). DAPO: An Open-Source LLM Reinforcement Learning System">[400]</a> 引入五项针对性修复，共同显著改进训练稳定性与最终性能。</p></div></div>
+<h4 id="component-1-asymmetric-clipping-clip-higher">组件 1 —— 非对称 Clipping（Clip-Higher）</h4>
+<p>标准 PPO/GRPO 在 $[1-\epsilon, 1+\epsilon]$ 处对称地 clip importance ratio。DAPO 将其替换为非对称区间：</p>
+<div class="math-block">$$
+\boxed{
+    \mathrm{clip}_{\text{DAPO}}(\rho, A) =
+    \begin{cases}
+      \mathrm{clip}(\rho,\, 1-\epsilon,\, 1+\epsilon_{\text{high}}) &amp; \text{if } A &gt; 0 \\
+      \mathrm{clip}(\rho,\, 1-\epsilon,\, 1+\epsilon) &amp; \text{if } A \le 0
+    \end{cases}
+  }
+$$</div>
+<p>其中 $\epsilon_{\text{high}} &gt; \epsilon$（典型取值：$\epsilon=0.2$，$\epsilon_{\text{high}}=0.28$）。当 advantage 为正时，允许 policy 更进一步偏向好 token；当 advantage 为负时，应用常规的保守 clipping 以避免过度抑制。</p>
+<h4 id="component-2-token-level-loss-aggregation">组件 2 —— Token 级 Loss 聚合</h4>
+<p>基础 GRPO 将 loss 除以 <em>序列数</em> $G$。DAPO 则除以所有序列的 <em>token 总数</em>：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{token}} =
+    -\frac{1}{\sum_{i=1}^G |o_i|}
+    \sum_{i=1}^G \sum_{t=1}^{|o_i|}
+    \min\!\bigl(\rho_{i,t}\hat{A}_i,\;
+                \mathrm{clip}_{\text{DAPO}}(\rho_{i,t},\hat{A}_i)\,\hat{A}_i\bigr).
+$$</div>
+<p>这样可以防止长 completion 仅因为 token 数更多而主导 gradient 信号。</p>
+<h4 id="component-3-overlong-filtering">组件 3 —— 过长过滤（Overlong Filtering）</h4>
+<p>当一条 completion 被截断（在最大长度预算内没有 EOS token），它会提供 <em>误导性</em> 信号：模型因为那些被正确生成、只是恰好出现在截断边界之前的 token 而被惩罚。DAPO 将这些 completion 整条 mask 掉：</p>
+<div class="math-block">$$
+m_i = \mathbf{1}[\text{EOS} \in o_i], \qquad
+  \mathcal{L}_{\text{filtered}} =
+    -\frac{\sum_{i=1}^G m_i \sum_t (\cdots)}{\sum_{i=1}^G m_i |o_i|}.
+$$</div>
+<h4 id="component-4-soft-overlong-punishment">组件 4 —— 软过长惩罚（Soft Overlong Punishment）</h4>
+<p>比起硬 mask，更软的变体应用一个长度惩罚，随着 completion 接近最大长度 $L_{\max}$ 平滑增长：</p>
+<div class="math-block">$$
+r_i \leftarrow r_i - \lambda \cdot \max\!\left(0,\, \frac{|o_i| - L_{\text{cache}}}{L_{\max} - L_{\text{cache}}}\right),
+$$</div>
+<p>其中 $L_{\text{cache}}$ 是一个“安全”长度阈值。</p>
+<h4 id="component-5-dynamic-sampling">组件 5 —— 动态采样（Dynamic Sampling）</h4>
+<p>DAPO 会重新采样那些整组 completion 获得相同 reward（全对或全错）的 prompt，因为此类组在归一化后贡献零 gradient。这能在整个训练过程中保持有效 batch size 稳定。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 DAPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    # 非对称 clipping
+    epsilon=0.2,
+    epsilon_high=0.28,          # Clip-Higher
+    # Token 级 loss
+    loss_type=&quot;dapo&quot;,           # 启用 token 级聚合
+    # 过长过滤
+    mask_truncated_completions=True,
+    # 生成预算
+    max_completion_length=1024,
+    num_generations=8,
+    # 注意：DAPO loss 内部已处理零方差组过滤
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)
+trainer.train()</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 DAPO</span></div><div class="callout-body"><ul>
+<li>completion 经常触及长度上限的长篇推理任务。</li>
+<li>任何观察到 reward 方差在训练中途坍塌的场景。</li>
+<li>当基础 GRPO 表现不稳定（loss 尖峰、熵坍塌）时。</li>
+<li>在大多数任务上推荐作为基础 GRPO 的 <em>即插即用改进</em>。</li>
+</ul></div></div>
+<h3 id="secgspo">GSPO —— Group Sequence Policy Optimization</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Off-Policy 问题</span></div><div class="callout-body"><p>GRPO <em>逐 token</em> 地 clip importance ratio。但一条 500 token 的序列，即使每个单独的 ratio 都在 $[1-\epsilon, 1+\epsilon]$ 内，逐 token ratio 的乘积可能大或小到天文数字。当在同一 batch 上进行多次 gradient 步（off-policy）时，这种不匹配迅速放大，clipping 界限在序列级别上变得毫无意义。</p></div></div>
+<p>GSPO <a class="cite-link" href="../../references/index.html#bib-chen2025gspo" title="Chen, Zhiyu and Deng, Yiwei and Zhang, Ruiqi and Sun, Hao and Chen, Weizhu (2025). GSPO: Sequence-Level Policy Optimization for Language Model Alignment">[51]</a> 将 <em>序列级</em> importance weight 定义为逐 token ratio 的几何平均，等价于完整序列概率比的 $|o_i|$ 次方根：</p>
+<div class="math-block">$$
+\boxed{
+    s_i(\theta) = \left(\frac{\pi_\theta(o_i \mid q)}{\pi_{\text{old}}(o_i \mid q)}\right)^{1/|o_i|}
+    = \exp\!\left(\frac{1}{|o_i|}\sum_{t=1}^{|o_i|} \log \frac{\pi_\theta(o_{i,t}|q,o_{i,&lt;t})}{\pi_{\text{old}}(o_{i,t}|q,o_{i,&lt;t})}\right).
+  }
+$$</div>
+<p>这是 <em>长度归一化</em> 的序列概率比。GSPO loss 对每条序列 clip 这个单一标量：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{GSPO}} = -\frac{1}{G}\sum_{i=1}^G
+    \min\!\Bigl(s_i(\theta)\,\hat{A}_i,\;
+               \mathrm{clip}(s_i(\theta),1{-}\epsilon,1{+}\epsilon)\,\hat{A}_i\Bigr).
+$$</div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>GSPO 与 GRPO 的 Clipping 对比</span></div><div class="callout-body"><ul>
+<li><strong>GRPO</strong>：独立 clip $|o_i|$ 个逐 token ratio。一条序列可以所有 ratio 都在界内、却拥有 $10^{50}$ 的乘积 ratio。</li>
+<li><strong>GSPO</strong>：对每条序列 clip 一次几何平均。保证 <em>序列级</em> policy 变化有界。</li>
+<li>GSPO 在 off-policy 重要性采样上理论正确；GRPO 只是近似。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 GSPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    # 序列级重要性采样
+    importance_sampling_level=&quot;sequence&quot;,   # GSPO 模式
+    # Off-policy：每个 batch 复用多次 gradient 步
+    steps_per_generation=4,
+    num_generations=8,
+    epsilon=0.2,
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>何时使用 GSPO</span></div><div class="callout-body"><p>GSPO 在 <code>steps_per_generation &gt; 1</code>（off-policy 训练）时最有用。对于纯 on-policy 训练（$\text{steps\_per\_generation}=1$），它与 GRPO 的差异可忽略。Off-policy 训练能极大降低生成成本（最昂贵的步骤），使得 GSPO + off-policy 成为强力的效率选择。</p></div></div>
+<h3 id="secdr-grpo">Dr. GRPO —— Debiased Reward GRPO</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>预训练偏差问题</span></div><div class="callout-body"><p>标准 GRPO 在组内归一化 advantage，但 <em>预训练分布</em> 会引入系统性偏差：在预训练数据中常见的 token 即便不携带任务相关信息也会获得较大 gradient。Dr. GRPO <a class="cite-link" href="../../references/index.html#bib-liu2024drgrpo" title="Liu, Yihao and Han, Lefan and Tan, Yifan and others (2025). Understanding and Mitigating the Pretraining Distribution Bias in GRPO">[224]</a> 识别并纠正这种偏差，将 gradient 信号聚焦于 <em>有信息量的</em> token。</p></div></div>
+<p>Dr. GRPO 修改逐 token gradient 权重，以考虑该 token 对 reward 信号的边际贡献。模型本就赋予高概率的 token（无论 reward 如何）会被降权：</p>
+<div class="math-block">$$
+w_{i,t} = \hat{A}_i \cdot \bigl(1 - \pi_{\text{ref}}(o_{i,t}|q,o_{i,&lt;t})\bigr),
+$$</div>
+<p>其中 $\pi_{\text{ref}}$ 是参考（预训练）模型。这是一种 <em>token 效率</em> 形式：gradient 被集中到 policy 真正需要改变的 token 上。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 Dr. GRPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    loss_type=&quot;dr_grpo&quot;,
+    num_generations=8,
+    beta=0.04,   # KL 惩罚系数
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    ref_model=ref_model,   # token 加权需要参考模型
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 Dr. GRPO</span></div><div class="callout-body"><ul>
+<li>当训练任务在预训练与 RL 之间词表分布严重不匹配时。</li>
+<li>当观察到常见的填充 token 主导 gradient 时。</li>
+<li>与接近初始 policy 的参考模型配合良好。</li>
+</ul></div></div>
+<h3 id="sec2grpo">2-GRPO —— 最简的两次 Rollout GRPO</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>"It Takes Two" 洞见</span></div><div class="callout-body"><p>"It Takes Two" 论文 <a class="cite-link" href="../../references/index.html#bib-xu2025twograpo" title="Xu, Haoxiang and Zhao, Hongyuan and Liu, Ying and Wei, Dong (2025). It Takes Two: Pairwise Preference Optimization with Two Rollouts">[386]</a> 从经验和理论上证明：$G=2$ 的 GRPO（每个 prompt 仅两条 completion）在大多数推理基准上能匹配甚至超过 $G=16$ 的 GRPO。这令人意外——为什么更少样本反而足够？</p></div></div>
+<p>关键洞见是：GRPO 的有效性并 <em>不</em> 主要来自准确的 advantage 估计（那需要较大的 $G$），而是来自一个结构上类似 DPO 的隐式 <em>对比目标</em>：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{2-GRPO}} \approx
+  -\mathbb{E}_{(o^+, o^-) \sim \pi_\theta}\!\left[
+    \log \sigma\!\left(
+      \beta \log \frac{\pi_\theta(o^+|q)}{\pi_{\text{old}}(o^+|q)}
+      - \beta \log \frac{\pi_\theta(o^-|q)}{\pi_{\text{old}}(o^-|q)}
+    \right)
+  \right],
+$$</div>
+<p>其中 $o^+$ 是较高 reward 的 completion，$o^-$ 是较低 reward 的。$G=2$ 时这一对比结构是显式的；$G=16$ 时同样的信号存在，但被冗余对稀释。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>2-GRPO 的算力节省</span></div><div class="callout-body"><ul>
+<li>$G=2$ vs $G=16$：<strong>生成算力减少 8$\times$</strong>。</li>
+<li>生成通常是瓶颈（占 60–80% 的 wall-clock 时间）。</li>
+<li>端到端总训练加速：约 4–6$\times$。</li>
+<li>在 GSM8K、MATH 和代码基准上无精度损失。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 2-GRPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    num_generations=2,      # 关键改动 —— 只做两次 rollout
+    loss_type=&quot;grpo&quot;,       # 标准 GRPO loss 即可
+    epsilon=0.2,
+    # G=2 时 batch size 至少为 2 * num_prompts_per_step
+    per_device_train_batch_size=2,
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>2-GRPO 的注意事项</span></div><div class="callout-body"><p>$G=2$ 时 advantage 归一化只对两个值进行，因此归一化后的 advantage 总是 $\{+1, -1\}$（若两 reward 相等则为 $\{0, 0\}$）。这意味着 gradient 幅度与 reward 差距无关。对于 reward 差异的 <em>幅度</em> 很重要的任务（例如部分得分），更大的 $G$ 仍然有利。</p></div></div>
+<h3 id="secsapo">SAPO —— Soft Adaptive Policy Optimization</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>硬 Clipping 的脆弱性</span></div><div class="callout-body"><p>PPO 风格的 clipping 产生不连续 gradient：clip 带外 gradient 为零，带内非零。这种“悬崖效应”会在边界附近造成不稳定，并使信赖域对 $\epsilon$ 的选择敏感。SAPO <a class="cite-link" href="../../references/index.html#bib-han2025sapo" title="Han, Chi and Li, Minlie and Chen, Wenting (2025). SAPO: Soft Adaptive Policy Optimization for Efficient LLM Alignment">[124]</a> 用一个平滑、温度可控的 gate 函数替换硬 clip。</p></div></div>
+<p>SAPO 用一个平滑替代品替换 $\min(\rho A, \mathrm{clip}(\rho,\cdot)\,A)$ 目标：</p>
+<div class="math-block">$$
+\boxed{
+    \mathcal{L}_{\text{SAPO}}(\rho, A) =
+    \begin{cases}
+      -A \cdot \sigma\!\left(\dfrac{\rho - 1}{\tau_+}\right) \cdot \rho
+        &amp; \text{if } A &gt; 0 \\[8pt]
+      -A \cdot \sigma\!\left(\dfrac{1 - \rho}{\tau_-}\right) \cdot \rho
+        &amp; \text{if } A \le 0
+    \end{cases}
+  }
+$$</div>
+<p>其中 $\sigma$ 是 sigmoid 函数，$\tau_+, \tau_-$ 是非对称温度参数。温度越高 gate 越软（更多探索）；温度越低越接近硬 clipping。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SAPO 温度直觉</span></div><div class="callout-body"><ul>
+<li>$\tau_+ = 1.0$：正 advantage 的中等 gate（允许探索）。</li>
+<li>$\tau_- = 1.05$：负 advantage 略软的 gate（避免过度抑制）。</li>
+<li>$\tau \to 0$：恢复硬 PPO clipping。</li>
+<li>$\tau \to \infty$：恢复未 clip 的 policy gradient。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 SAPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    loss_type=&quot;sapo&quot;,
+    sapo_temperature_pos=1.0,    # 正 advantage 的 tau_+
+    sapo_temperature_neg=1.05,   # 负 advantage 的 tau_-
+    num_generations=8,
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<h3 id="sectis-mis">TIS 与 MIS —— Truncated 与 Masked Importance Sampling</h3>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>隐蔽的 vLLM 概率不匹配</span></div><div class="callout-body"><p>当使用 vLLM 进行快速生成时，vLLM 返回的 log-probability 与训练前向传播中计算的不同 <a class="cite-link" href="../../references/index.html#bib-zhong2025tismis" title="Zhong, Yanqi and Chen, Yifu and Li, Zijun and Chen, Minlie (2025). Importance Sampling Corrections for Large Language Model Alignment with Asynchronous Generation">[420]</a>。这 <em>不是</em> bug —— 它源于不同的 CUDA 内核、不同的浮点精度以及不同的 Attention 实现（如 FlashAttention vs PagedAttention）。这种不匹配悄悄破坏了 on-policy 假设：用于计算 importance ratio 的“旧 policy”概率是错的，导致 gradient 估计出现偏差。</p></div></div>
+<h4 id="truncated-importance-sampling-tis">Truncated Importance Sampling（TIS）</h4>
+<p>TIS 通过将 gradient 乘以一个截断的修正因子来纠正偏差：</p>
+<div class="math-block">$$
+\boxed{
+    w_{\text{TIS}}(o_i) = \min\!\left(C,\; \frac{\pi_{\text{train}}(o_i|q)}{\pi_{\text{vllm}}(o_i|q)}\right),
+  }
+$$</div>
+<p>其中 $\pi_{\text{train}}$ 是训练前向传播给出的概率，$\pi_{\text{vllm}}$ 是 vLLM 报告的概率。在 $C$ 处截断可防止极端修正破坏训练稳定性。</p>
+<h4 id="masked-importance-sampling-mis">Masked Importance Sampling（MIS）</h4>
+<p>MIS 采取更激进的策略：对任何修正 ratio 超过阈值 $C$ 的序列，将其 gradient 置零：</p>
+<div class="math-block">$$
+w_{\text{MIS}}(o_i) = \mathbf{1}\!\left[\frac{\pi_{\text{train}}(o_i|q)}{\pi_{\text{vllm}}(o_i|q)} \le C\right].
+$$</div>
+<p>这更保守，但避免了大（即使被截断）修正权重的风险。</p>
+<h4 id="sequence-level-vs-token-level-is">序列级 vs Token 级 IS</h4>
+<p>TIS 和 MIS 都既可在 token 级、也可在序列级应用：</p>
+<ul>
+<li><strong>序列级</strong>：将 ratio 计算为所有 token 的几何平均（如 GSPO 那样）。理论正确但方差更高。</li>
+<li><strong>Token 级</strong>：为每个 token 单独计算 ratio。有偏（逐 token 修正的乘积不等于序列修正），但方差更低。</li>
+</ul>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 TIS 和 MIS</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+# 针对 vLLM 概率不匹配的 Truncated IS 修正
+config_tis = GRPOConfig(
+    use_vllm=True,
+    vllm_importance_sampling_correction=True,
+    vllm_importance_sampling_mode=&quot;sequence_truncate&quot;,  # TIS
+    vllm_importance_sampling_cap=5.0,                   # C 阈值
+)
+
+# Masked IS 修正
+config_mis = GRPOConfig(
+    use_vllm=True,
+    vllm_importance_sampling_correction=True,
+    vllm_importance_sampling_mode=&quot;sequence_mask&quot;,      # MIS
+    vllm_importance_sampling_cap=3.0,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>何时使用 TIS/MIS</span></div><div class="callout-body"><ul>
+<li>使用 vLLM 生成时 <strong>始终</strong> 考虑开启。</li>
+<li>当不匹配较小时（同模型、不同精度）首选 TIS。</li>
+<li>当不匹配较大或不可预测时首选 MIS。</li>
+<li>序列级 IS 在理论上更受推荐；token 级是实用上的折中。</li>
+</ul></div></div>
+<h3 id="secvespo">VESPO —— Variational Sequence-Level Soft Policy Optimization</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>原理性的 Reward 重塑</span></div><div class="callout-body"><p>大多数 GRPO 变体只是启发式地修改 clipping 机制。VESPO 从变分推断框架推导出一个原理性的 reward 重塑核，将 policy optimization 视为近似后验推断。VESPO <a class="cite-link" href="../../references/index.html#bib-luo2025vespo" title="Luo, Zhixun and Shi, Jiaqi and Yu, Tao and Chen, Minlie (2025). VESPO: Variational Sequence-Level Soft Policy Optimization for LLM Alignment">[234]</a> 推导出的核是平滑、非对称的，并天然地处理异步或 off-policy 训练中的陈旧性问题。</p></div></div>
+<p>VESPO 从变分目标推导出每条 trajectory $\tau$ 的加权函数 $W(\tau)$。最终的 gradient 权重形式为：</p>
+<div class="math-block">$$
+\boxed{
+    g(\tau) = W(\tau)^k \cdot \exp\!\bigl(\lambda(1 - W(\tau))\bigr),
+  }
+$$</div>
+<p>其中 $W(\tau) = \pi_\theta(\tau)/\pi_{\text{old}}(\tau)$ 是序列级 importance weight，$k$ 控制加权的锐度，$\lambda$ 控制对陈旧（低权重）trajectory 的指数衰减。该核：</p>
+<ul>
+<li>处处平滑（在 clip 边界没有不连续 gradient）。</li>
+<li>通过指数项天然地降权陈旧 trajectory（$W \ll 1$）。</li>
+<li>是非对称的：高权重 trajectory（$W &gt; 1$）与低权重 trajectory 区别对待。</li>
+</ul>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 VESPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    loss_type=&quot;vespo&quot;,
+    vespo_k_pos=2.0,         # 锐度指数（正 advantage）
+    vespo_lambda_pos=3.0,    # 陈旧性衰减（正 advantage）
+    num_generations=8,
+    steps_per_generation=2,  # off-policy；VESPO 处理陈旧性
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<h3 id="secdppo">DPPO —— Direct Policy Divergence Policy Optimization</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Ratio Clipping 的问题</span></div><div class="callout-body"><p>PPO 的 ratio clipping 是约束新旧 policy 间 KL 散度的代理。但这个代理并不完美：clipping 对低概率 token 过度惩罚（这里概率的小绝对变化对应较大的 ratio 变化），而对高概率 token 惩罚不足（这里大的绝对变化对应较小的 ratio 变化）。DPPO <a class="cite-link" href="../../references/index.html#bib-an2025dppo" title="An, Yanxu and Shen, Li and Xu, Yifan and Liu, Xinmei (2025). DPPO: Direct Divergence-Based Policy Optimization for Language Model Alignment">[6]</a> 用 <em>直接散度估计</em> 替换 ratio clipping。</p></div></div>
+<p>DPPO 直接使用新旧 policy 分布间的 Total Variation（TV）或 KL 散度来计算信赖域约束：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{DPPO}} = -\mathbb{E}\!\left[
+    \hat{A} \cdot \pi_\theta(o|q) \cdot \mathbf{1}[D(\pi_\theta \| \pi_{\text{old}}) \le \delta]
+  \right],
+$$</div>
+<p>其中 $D$ 是所选的散度度量。在实践中，DPPO 用 token 级二值或 top-$k$ mask 来近似：</p>
+<ul>
+<li><strong>binary_tv</strong>：mask 掉 $|\pi_\theta - \pi_{\text{old}}| &gt; \delta$ 的 token。</li>
+<li><strong>binary_kl</strong>：mask 掉 $\pi_\theta \log(\pi_\theta/\pi_{\text{old}}) &gt; \delta$ 的 token。</li>
+<li><strong>topk_tv</strong>：仅保留按 TV 贡献排序的 top-$k$ token。</li>
+<li><strong>topk_kl</strong>：仅保留按 KL 贡献排序的 top-$k$ token。</li>
+</ul>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>DPPO —— 概念性实现</span></div><div class="callout-body"><p>DPPO 目前尚未作为内置 TRL trainer 提供。一种自定义实现可基于 GRPOTrainer，修改 loss 以基于分布散度（TV 或 KL）而非标准概率 ratio 进行 clip：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 伪代码：DPPO 需要自定义 trainer 子类
+from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    num_generations=8,
+    beta=0.04,
+)
+# 重写 loss 计算以使用分布式 clipping：
+# 当 TV(pi_new || pi_old) &gt; delta 时 clip，而非
+# 当 pi_new/pi_old 超过 [1-eps, 1+eps] 时</code></pre></div></div></div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>DPPO 处于研究阶段</span></div><div class="callout-body"><p>DPPO 是较新的研究贡献，尚未集成到主流 RL 库中。它在你观察到标准 ratio clipping 失效时（例如在 token 概率分布高度偏斜的任务上）最有用。</p></div></div>
+<h3 id="secscalerl-cispo">ScaleRL 和 CISPO</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>RL 的扩展律</span></div><div class="callout-body"><p>ScaleRL 论文 <a class="cite-link" href="../../references/index.html#bib-luo2025scalerl" title="Luo, Zhenyu and Chen, Ziyan and Jiang, Yulun and others (2025). ScaleRL: Scaling Reinforcement Learning for LLM Reasoning">[233]</a> 系统研究了什么因素能让 LLM 的 RL 训练有效扩展。关键发现是：两项修改——batch 级 reward 缩放与 DAPO 风格的 token 级 loss——共同解锁了规模化下的强性能，单独任一项都不够。CISPO（Clipped IS Policy Optimization）就是由此得到的算法。</p></div></div>
+<h4 id="batch-level-reward-scaling">Batch 级 Reward 缩放</h4>
+<p>标准 GRPO 在单个 prompt 的 $G$ 条 completion 组内归一化 reward。CISPO 则在 <em>整个 batch</em> 上归一化 reward：</p>
+<div class="math-block">$$
+\hat{A}_i = \frac{r_i - \mu_{\text{batch}}}{\sigma_{\text{batch}} + \epsilon},
+$$</div>
+<p>其中 $\mu_{\text{batch}}$ 和 $\sigma_{\text{batch}}$ 在当前训练 batch 的所有 reward 上计算。这提供更稳定的 baseline，并防止任何单一 prompt 主导 gradient。</p>
+<h4 id="cispo-loss">CISPO Loss</h4>
+<p>CISPO 结合了 batch 级缩放、DAPO 的 token 级 loss 聚合以及非对称 clipping：</p>
+<div class="math-block">$$
+\mathcal{L}_{\text{CISPO}} =
+    -\frac{1}{\sum_{i,t} m_{i,t}}
+    \sum_{i=1}^G \sum_{t=1}^{|o_i|} m_{i,t} \cdot
+    \min\!\bigl(\rho_{i,t}\hat{A}_i,\;
+               \mathrm{clip}_{\text{DAPO}}(\rho_{i,t},\hat{A}_i)\,\hat{A}_i\bigr),
+$$</div>
+<p>其中 $m_{i,t}$ 是过长过滤 mask。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 CISPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    loss_type=&quot;cispo&quot;,
+    scale_rewards=&quot;batch&quot;,          # batch 级 reward 归一化
+    mask_truncated_completions=True,
+    epsilon=0.2,
+    epsilon_high=5.0,               # CISPO 的 epsilon_max（ScaleRL 论文）
+    num_generations=8,
+)
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[reward_fn],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>ScaleRL 关键发现</span></div><div class="callout-body"><ol>
+<li>单独的 batch 级 reward 缩放：改进有限。</li>
+<li>单独的 token 级 loss：改进有限。</li>
+<li>两者结合：<strong>协同效应</strong> —— 显著优于单独任一项。</li>
+<li>batch 越大，从 batch 级缩放中受益越多。</li>
+<li>CISPO 是大规模 RL 训练的推荐默认方案。</li>
+</ol></div></div>
+<h3 id="secgdpo">GDPO —— Group Reward-Decoupled Policy Optimization</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>多 Reward 坍塌问题</span></div><div class="callout-body"><p>在多目标 RL 中（例如同时优化正确性与格式），标准 GRPO 归一化 <em>组合后</em> 的 reward。若某一项 reward 方差远高于另一项，它会主导归一化 advantage，相当于忽略其他 reward。这就是 <em>advantage 坍塌</em>：低方差 reward 贡献近乎为零的 gradient。GDPO <a class="cite-link" href="../../references/index.html#bib-zhong2025gdpo" title="Zhong, Yanqi and Shi, Jiaqi and Chen, Yifu and Chen, Minlie (2025). GDPO: Learning to Directly Align Language Models with Group-Decoupled Reward">[421]</a> 在聚合前 <em>独立</em> 归一化每项 reward。</p></div></div>
+<p>其核心机制在聚合前 <em>独立</em> 归一化每项 reward：</p>
+<div class="math-block">$$
+\boxed{
+    \hat{A}_n^{(i)} = \frac{r_n^{(i)} - \mu_n}{\sigma_n + \epsilon}, \qquad
+    \hat{A}^{(i)} = \sum_{n=1}^N w_n \hat{A}_n^{(i)},
+  }
+$$</div>
+<p>其中 $r_n^{(i)}$ 是 completion $i$ 的第 $n$ 项 reward，$\mu_n$ 和 $\sigma_n$ 是组内第 $n$ 项 reward 的均值与标准差，$w_n$ 是用户指定权重。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>GDPO 与标准多 reward GRPO 的对比</span></div><div class="callout-body"><ul>
+<li><strong>标准</strong>：$\hat{A}^{(i)} = \frac{\sum_n w_n r_n^{(i)} - \mu_{\text{combined}}}{\sigma_{\text{combined}}}$。高方差 reward 占主导。</li>
+<li><strong>GDPO</strong>：单独归一化每项 reward 后再组合。每项 reward 按其权重 $w_n$ 按比例贡献。</li>
+<li>当 reward 量级或方差差异极大时，GDPO 不可或缺。</li>
+</ul></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>TRL 中的 GDPO</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import GRPOConfig, GRPOTrainer
+
+config = GRPOConfig(
+    multi_objective_aggregation=&quot;normalize_then_sum&quot;,
+    reward_weights=[1.0, 0.5],   # [正确性, 格式] 的权重
+    num_generations=8,
+)
+
+def correctness_reward(completions, **kwargs):
+    return [1.0 if is_correct(c) else 0.0 for c in completions]
+
+def format_reward(completions, **kwargs):
+    return [0.1 if has_good_format(c) else 0.0 for c in completions]
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_funcs=[correctness_reward, format_reward],
+    args=config,
+    train_dataset=dataset,
+)</code></pre></div></div></div>
+<h3 id="gopo-group-ordinal-policy-optimization">GOPO —— Group Ordinal Policy Optimization</h3>
+<p>GOPO <a class="cite-link" href="../../references/index.html#bib-choi2025gopo" title="Choi, Seokhyun and Park, Hyunji and Moon, Doyoung and Kim, Kyuyoung and Choi, Edward (2025). GOPO: Group Ordinal Policy Optimization for LLM Alignment with Non-Verifiable Rewards">[53]</a> 始于一个简单观察：reward model 是用成对比较（“A 是否优于 B？”）训练的，因此只有其输出的 <strong>排序</strong> 是可信的——原始数值分数本身没有内在意义。然而 GRPO 直接把这些原始幅度喂入 advantage 计算。对于不可验证 reward 的任务——摘要、开放式聊天、指令跟随——这种不匹配引入了噪声，因为 0.6 reward 分的差距可能在输出空间某个区域反映真实质量，而在另一个区域毫无意义。</p>
+<p><strong>关键洞见</strong>：完全丢弃 reward 幅度。仅使用组内 reward 的 <strong>序数排名</strong>。</p>
+<p><strong>算法</strong>：给定一组 $N$ 条响应 $\{o_1, \ldots, o_N\}$ 及其 reward $\{r_1, \ldots, r_N\}$：</p>
+<ol>
+<li>按 reward 对响应排名：赋予 rank $\text{rank}(o_i) \in \{1, \ldots, N\}$（1 = 最差，$N$ = 最佳）。</li>
+<li><p>用基于 rank 的分数替换原始 advantage：</p>
+<div class="math-block">$$
+\boxed{\hat{A}_i^{\text{GOPO}} = f\!\left(\frac{\text{rank}(o_i)}{N}\right)}
+$$</div>
+<p>其中 $f$ 是单调变换（例如线性映射到 $[-1, 1]$ 或分位数归一化）。</p></li>
+<li>用基于 rank 的 advantage 应用 PPO 风格的 clipped 目标。</li>
+</ol>
+<p><strong>与 GRPO 的对比</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th><strong>方面</strong></th><th><strong>GRPO</strong></th><th><strong>GOPO</strong></th></tr></thead><tbody><tr><td>Advantage 信号</td><td>$\hat{A}_i = (r_i - \mu)/\sigma$（使用幅度）</td><td>$\hat{A}_i = f(\text{rank}_i / N)$（仅使用序数 rank）</td></tr><tr><td>对 reward 尺度的敏感性</td><td>高 —— 校准不良的 RM 分数会扭曲 advantage</td><td>无 —— 对单调 reward 变换不变</td></tr><tr><td>最适合</td><td>可验证 reward（二值、校准良好）</td><td>不可验证 reward（基于 RM、幅度嘈杂）</td></tr></tbody></table></div>
+<p><strong>经验性增益</strong>（在不可验证任务上相对 GRPO）：</p>
+<ul>
+<li>整个优化过程中，reward 曲线（训练和留出集）都位于 GRPO 之上</li>
+<li>由独立 LLM 评估器判定的胜率在大多数训练 checkpoint 上有所改进</li>
+<li>收敛显著更快——以更少的 gradient 步数达到 GRPO 的最终质量</li>
+<li>优势随 reward model 变得更嘈杂或校准更差而扩大</li>
+</ul>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>GOPO vs. GRPO 的使用选择</span></div><div class="callout-body"><ul>
+<li><strong>使用 GRPO</strong>：当 reward 可验证且精确时（数学正确性、代码测试通过/失败、二值信号）。幅度携带有意义的信息。</li>
+<li><strong>使用 GOPO</strong>：当 reward 来自学习的 reward model、面向主观任务（有用性、风格、安全）时。RM 的相对排序可信，但其绝对分数是任意的。</li>
+</ul></div></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-2/ch06/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 6 章 · DPO——直接偏好优化</span></a>
+        <a class="pager-btn pager-next" href="../../part-2/ch08/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 8 章 · 偏好优化变体</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#motivation-dup2" class="toc-item toc-h2" data-target="motivation-dup2">动机</a>
+<a href="#algorithm" class="toc-item toc-h2" data-target="algorithm">算法</a>
+<a href="#trl-implementation-dup3" class="toc-item toc-h2" data-target="trl-implementation-dup3">TRL 实现</a>
+<a href="#group-size-analysis" class="toc-item toc-h2" data-target="group-size-analysis">组大小分析</a>
+<a href="#grpo-variants-and-extensions" class="toc-item toc-h2" data-target="grpo-variants-and-extensions">GRPO 变体与扩展</a>
+<a href="#diversity-in-grpo-groups" class="toc-item toc-h3" data-target="diversity-in-grpo-groups">GRPO 组中的多样性</a>
+<a href="#secdapo" class="toc-item toc-h3" data-target="secdapo">DAPO —— Dynamic Adaptive Policy Optimization</a>
+<a href="#secgspo" class="toc-item toc-h3" data-target="secgspo">GSPO —— Group Sequence Policy Optimization</a>
+<a href="#secdr-grpo" class="toc-item toc-h3" data-target="secdr-grpo">Dr. GRPO —— Debiased Reward GRPO</a>
+<a href="#sec2grpo" class="toc-item toc-h3" data-target="sec2grpo">2-GRPO —— 最简的两次 Rollout GRPO</a>
+<a href="#secsapo" class="toc-item toc-h3" data-target="secsapo">SAPO —— Soft Adaptive Policy Optimization</a>
+<a href="#sectis-mis" class="toc-item toc-h3" data-target="sectis-mis">TIS 与 MIS —— Truncated 与 Masked Importance Sampling</a>
+<a href="#secvespo" class="toc-item toc-h3" data-target="secvespo">VESPO —— Variational Sequence-Level Soft Policy Optimization</a>
+<a href="#secdppo" class="toc-item toc-h3" data-target="secdppo">DPPO —— Direct Policy Divergence Policy Optimization</a>
+<a href="#secscalerl-cispo" class="toc-item toc-h3" data-target="secscalerl-cispo">ScaleRL 和 CISPO</a>
+<a href="#secgdpo" class="toc-item toc-h3" data-target="secgdpo">GDPO —— Group Reward-Decoupled Policy Optimization</a>
+<a href="#gopo-group-ordinal-policy-optimization" class="toc-item toc-h3" data-target="gopo-group-ordinal-policy-optimization">GOPO —— Group Ordinal Policy Optimization</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

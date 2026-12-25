@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 23 章 · Agent Skills | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="is-active">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article is-current" href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 5 · 第 23 章</p>
+      <h1>第 23 章 · Agent Skills</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 11 分钟阅读</span><span class="doc-meta-pill">13 个小节</span><span class="doc-meta-pill">4 段代码</span></div>
+      
+      <p>随着 Agent 从单体式的 prompt-加-工具系统演化为模块化架构，一个关键的设计问题浮现出来：<em>Agent 的能力应如何被组织、发现与组合？</em>答案越来越收敛到 <strong>skill</strong>（技能）这一概念——一些离散、可复用的行为单元，可以在不重新训练的前提下被加载、组合与替换。</p>
+<p>这一思路由 Voyager <a class="cite-link" href="../../references/index.html#bib-wang2023voyager" title="Wang, Guanzhi and Xie, Yuqi and Jiang, Yunfan and others (2023). Voyager: An Open-Ended Embodied Agent with Large Language Models">[352]</a> 推广开来：该工作展示了一个在 Minecraft 中运行的 LLM Agent 可以不断积累一个可执行代码 skill 的库，每个 skill 都经过验证并被存储以供后续复用。同样的原则也适用于生产级 Agent：skill 以可组合、可版本化的形式封装领域专长，其可扩展性远超任何单个 prompt 所能容纳。Skill 通常会包装 MCP server（见第 <a class="xref-link" href="../../part-5/ch22/index.html">第 22 章</a> 章）以获得工具访问能力，将 skill 抽象与标准化工具层连接起来。</p>
+<h2 id="what-is-a-skill">什么是 Skill？</h2>
+<p>一个 <strong>skill</strong> 是一个自包含的能力模块，赋予 Agent 在某个特定领域或任务上的专长。与仅暴露单个函数的原始 tool 不同，一个 skill 涵盖：</p>
+<ul>
+<li><strong>系统 prompt 增强</strong>：注入到 Agent 上下文中的领域特定指令、约束与人设要素。</li>
+<li><strong>Tool 绑定</strong>：该 skill 所需的一个或多个 tool（API、MCP server、本地命令）。</li>
+<li><strong>知识</strong>：Agent 正确执行该 skill 所需的参考资料、示例或 few-shot 演示。</li>
+<li><strong>工作流逻辑</strong>：引导 Agent 完成复杂任务的多步骤流程、决策树或条件流。</li>
+<li><strong>安全护栏</strong>：该 skill 特有的安全约束、输出格式要求与校验规则。</li>
+</ul>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Skill vs. Tool vs. Agent</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>概念</strong></th><th><strong>范围</strong></th><th><strong>示例</strong></th></tr></thead><tbody><tr><td><strong>Tool</strong></td><td>单次函数调用</td><td><code>web_search(query)</code></td></tr><tr><td><strong>Skill</strong></td><td>完整的能力（prompts + tools + 知识）</td><td>“Research Analyst” skill</td></tr><tr><td><strong>Agent</strong></td><td>拥有多个 skill 的自主实体</td><td>一个编程助手</td></tr></tbody></table></div>
+<p>Tool 是一把锤子。Skill 是知道<em>如何搭起房屋的框架</em>。Agent 则是决定使用哪些 skill 的木匠。</p></div></div>
+<h2 id="skill-architecture-patterns">Skill 架构模式</h2>
+<h3 id="static-skill-loading">静态 Skill 加载</h3>
+<p>最简单的模式：根据配置在 Agent 初始化时加载 skill。Agent 始终可以访问其全部 skill。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 伪代码 —— 与具体框架无关的模式
+agent = Agent(
+    model=&quot;claude-sonnet-4-20250514&quot;,
+    skills=[&quot;code-review&quot;, &quot;documentation&quot;, &quot;testing&quot;],
+    # 每个 skill 都会向 Agent 添加 prompts、tools 与知识
+)</code></pre></div>
+<p><strong>优点：</strong>简单、可预测、低延迟。&lt;br&gt;</p>
+<p><strong>缺点：</strong>未被使用的 skill 会浪费上下文窗口；无法扩展到数百个 skill。</p>
+<h3 id="dynamic-skill-discovery">动态 Skill 发现</h3>
+<p>Agent 根据当前任务选择激活哪些 skill。一个 skill 路由器（通常是一个轻量分类器或基于 embedding 的匹配器）来判断相关性：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python"># 伪代码 —— 与具体框架无关的模式
+relevant_skills = skill_router.match(
+    user_request=message,
+    available_skills=skill_registry,
+    max_skills=3
+)
+agent.activate(relevant_skills)</code></pre></div>
+<p><strong>优点：</strong>可扩展到大型 skill 库；上下文效率高。&lt;br&gt;</p>
+<p><strong>缺点：</strong>路由错误可能漏掉相关 skill；引入额外延迟。</p>
+<h3 id="hierarchical-skill-composition">层级化 Skill 组合</h3>
+<p>Skill 可以依赖于其他 skill，从而构成一个有向无环图（DAG）。一个高层 skill（例如“部署应用”）可能会调用一些子 skill（“跑测试”、“构建 Docker 镜像”、“更新 DNS”）：</p>
+<ul>
+<li>Skill 显式声明其依赖</li>
+<li>编排器在执行前解析依赖图</li>
+<li>子 skill 可被多个父 skill 共享</li>
+</ul>
+<h2 id="case-study-anthropics-agent-design">案例研究：Anthropic 的 Agent 设计</h2>
+<p>Anthropic 对 Agent 架构的方法 <a class="cite-link" href="../../references/index.html#bib-anthropic2024buildingagents" title="Anthropic (2024). Building Effective Agents">[8]</a> 是关于生产环境中基于 skill 的 Agent 设计最清晰的阐述之一。其设计哲学强调<strong>简单优于复杂</strong>、<strong>可组合的构建块优于单体框架</strong>。（这些模式也会在第 <a class="xref-link" href="../../part-5/ch20/index.html">第 20 章</a> 章从编排视角进行讨论。）</p>
+<h3 id="core-principles">核心原则</h3>
+<ol>
+<li><strong>从最简单的方案起步。</strong>在尝试更简单的方案（单次 LLM 调用、检索 + 生成）并确认其不足之前，不要急于使用 Agent 化模式。</li>
+<li><p><strong>Workflow 与 Agent 的区分。</strong>Anthropic 将以下两者加以区分：</p>
+<ul>
+<li><strong>Workflows</strong>：对 LLM 调用进行预先编排——确定性的控制流，在特定节点包含 LLM 步骤。更可预测、更易调试。</li>
+<li><strong>Agents</strong>：由 LLM 动态决定下一步该做什么——工具选择、迭代次数与停止条件都由模型驱动。更灵活，但更难控制。</li>
+</ul></li>
+<li><strong>以增强型 LLM 作为原子单元。</strong>原语从来不是裸模型——它总是与其检索源、可调用工具和持久化记忆捆绑在一起的模型。这一组合单元在实践中就是“配备了 skill 的模型”。</li>
+</ol>
+<h3 id="building-block-patterns">构建块模式</h3>
+<p>Anthropic 总结了五种可组合的 workflow 模式，可作为 skill 模板使用：</p>
+<div class="table-wrap"><div class="table-caption">Anthropic 提出的可组合 Agent 模式。</div><table><thead><tr><th><strong>模式</strong></th><th><strong>机制</strong></th><th><strong>适用场景</strong></th></tr></thead><tbody><tr><td><strong>Prompt Chaining</strong></td><td>顺序的 LLM 调用，每一步的输出作为下一步的输入。步骤之间设有关卡，校验中间结果。</td><td>具有清晰分解的多步骤转换任务</td></tr><tr><td><strong>Routing</strong></td><td>一个分类器或 LLM 根据任务类型将输入分发给专门的处理者（skill）。</td><td>需要不同领域专长的多个独立任务类别</td></tr><tr><td><strong>Parallelization</strong></td><td>多个 LLM 调用同时进行——可以是分段（拆分任务），也可以是投票（同一任务、汇总结果）。</td><td>相互独立的子任务；或通过共识获得置信度</td></tr><tr><td><strong>Orchestrator–Workers</strong></td><td>一个中心 LLM 将任务拆分为子任务，分派给 worker LLM，再综合结果。</td><td>子任务难以事先预测的复杂任务</td></tr><tr><td><strong>Evaluator–Optimizer</strong></td><td>一个 LLM 生成，另一个 LLM 评估；反复迭代直至达到质量阈值。</td><td>具有明确质量标准的任务（代码、写作）</td></tr></tbody></table></div>
+<h3 id="the-augmented-llm">增强型 LLM</h3>
+<p>在 Anthropic 的框架中，基本单元不是裸模型，而是<strong>增强型 LLM</strong>：</p>
+<div class="math-block">$$
+\text{Augmented LLM} = \text{Model} + \text{Retrieval} + \text{Tools} + \text{Memory}
+$$</div>
+<p>这与 skill 概念直接对应：每个 skill 都为一个特定任务配置该模型可访问的检索源、tool 与记忆存储。Skill 边界定义了模型在某次特定调用中<em>能看到什么、能做什么</em>。</p>
+<h3 id="practical-implications-dup2">实际影响</h3>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Anthropic 的关键洞见</span></div><div class="callout-body"><p>最有效的 Agent 并不是最复杂的，而是<strong>配有好用工具的简单循环</strong>：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">while not done:
+    action = llm.decide(context, tools)
+    result = execute(action)
+    context.append(result)
+    done = llm.should_stop(context)</code></pre></div>
+<p>智能来自（1）模型自身的能力、（2）工具描述的质量、（3）任务表述的清晰度——而非花哨的编排逻辑。Skill 为（2）和（3）提供了结构。</p></div></div>
+<h4 class="para-heading">源自 Anthropic 方法的设计建议：</h4>
+<ul>
+<li><strong>保持 Agent 循环简单</strong>：避免过度工程化控制流，让模型自己决策。</li>
+<li><strong>在工具质量上投入</strong>：详尽、无歧义的工具描述比复杂的路由逻辑更有价值。</li>
+<li><strong>使用结构化输出</strong>：强制模型以可解析的格式（JSON、函数调用）输出决策——可减少 skill 执行错误。</li>
+<li><strong>内建恢复机制</strong>：Skill 应优雅地处理错误——用不同参数重试、请求澄清，或升级到由人接管。</li>
+<li><strong>限制单个 skill 的范围</strong>：试图无所不能的 skill 什么也做不好。狭窄、定义明确的 skill 比宽泛的 skill 更易组合。</li>
+</ul>
+<h2 id="skill-lifecycle">Skill 生命周期</h2>
+<ol>
+<li><strong>发现</strong>：系统识别有哪些可用的 skill（注册表、市场、本地定义）。</li>
+<li><strong>选择</strong>：根据用户请求匹配并加载相关 skill。</li>
+<li><strong>激活</strong>：将 skill 的 prompt、tool 与知识注入到 Agent 的上下文中。</li>
+<li><strong>执行</strong>：Agent 利用该 skill 的能力完成任务。</li>
+<li><strong>失活</strong>：移除 skill 上下文，为后续任务释放上下文窗口空间。</li>
+<li><strong>学习</strong>：执行结果可能更新该 skill 的 few-shot 示例或微调路由。</li>
+</ol>
+<h2 id="skill-registries-and-marketplaces">Skill 注册表与市场</h2>
+<p>生产级 skill 系统需要相应的基础设施：</p>
+<ul>
+<li><strong>Skill 清单（manifest）</strong>：一份结构化描述（名称、能力、所需工具、输入/输出 schema），用于支持自动发现与路由。</li>
+<li><strong>版本控制</strong>：Skill 会不断演进；Agent 需要锁定特定版本以保证可复现性。</li>
+<li><strong>依赖解析</strong>：Skill 可能需要特定的 MCP server、API key 或其他 skill。</li>
+<li><strong>权限模型</strong>：并非所有 Agent 都应能访问所有 skill（安全性、成本与能力边界考虑）。</li>
+<li><strong>市场</strong>：组织可以发布、分享与安装 skill——类似于代码的包管理器。</li>
+</ul>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>Skill 清单示例</span></div><div class="callout-body"><p>一份 skill 清单声明了编排器加载并调用一个 skill 所需的一切。目前尚不存在行业标准 schema；下面是一个示意性格式，它涵盖了真实实现（Anthropic MCP、OpenAI 函数规范、LangChain 工具定义）中常见的字段：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">// 示意性 schema —— 并非任何具体 SDK 的格式
+{
+  &quot;name&quot;: &quot;code-review&quot;,
+  &quot;description&quot;: &quot;Review code changes for bugs, style, and security issues&quot;,
+  &quot;version&quot;: &quot;2.1.0&quot;,
+  &quot;requires&quot;: {
+    &quot;tools&quot;: [&quot;file_read&quot;, &quot;grep&quot;, &quot;git_diff&quot;],
+    &quot;mcp_servers&quot;: [&quot;github&quot;],
+    &quot;models&quot;: [&quot;claude-sonnet-4-20250514&quot;]
+  },
+  &quot;input_schema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;repo&quot;: {&quot;type&quot;: &quot;string&quot;},
+      &quot;pr_number&quot;: {&quot;type&quot;: &quot;integer&quot;}
+    }
+  },
+  &quot;prompts&quot;: [&quot;skills/code-review/system.md&quot;],
+  &quot;knowledge&quot;: [&quot;skills/code-review/style-guide.md&quot;]
+}</code></pre></div></div></div>
+<h2 id="skills-vs-fine-tuning">Skill vs. 微调</h2>
+<p>一个自然的问题：为什么要使用运行时的 skill 注入，而不是对模型进行微调？</p>
+<div class="table-wrap"><div class="table-caption">用于添加能力的 Skill（上下文内）与微调对比。</div><table><thead><tr><th><strong>维度</strong></th><th><strong>Skill（上下文内）</strong></th><th><strong>微调</strong></th></tr></thead><tbody><tr><td>部署速度</td><td>即时</td><td>数小时–数天</td></tr><tr><td>灵活性</td><td>运行时可替换/组合</td><td>训练时固定</td></tr><tr><td>上下文成本</td><td>占用上下文窗口</td><td>运行时零成本</td></tr><tr><td>深层行为改变</td><td>受上下文长度限制</td><td>深层参数级变化</td></tr><tr><td>多租户</td><td>不同用户可用不同 skill</td><td>所有用户共用同一模型</td></tr><tr><td>维护</td><td>更新文本文件</td><td>在新数据上重新训练</td></tr></tbody></table></div>
+<p>在实践中，两种方法是互补的：微调提供<em>基础能力</em>（指令跟随、工具使用格式、推理），而 skill 在运行时叠加提供<em>任务特定的专长</em>。</p>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-5/ch22/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</span></a>
+        <a class="pager-btn pager-next" href="../../part-5/ch24/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#what-is-a-skill" class="toc-item toc-h2" data-target="what-is-a-skill">什么是 Skill？</a>
+<a href="#skill-architecture-patterns" class="toc-item toc-h2" data-target="skill-architecture-patterns">Skill 架构模式</a>
+<a href="#static-skill-loading" class="toc-item toc-h3" data-target="static-skill-loading">静态 Skill 加载</a>
+<a href="#dynamic-skill-discovery" class="toc-item toc-h3" data-target="dynamic-skill-discovery">动态 Skill 发现</a>
+<a href="#hierarchical-skill-composition" class="toc-item toc-h3" data-target="hierarchical-skill-composition">层级化 Skill 组合</a>
+<a href="#case-study-anthropics-agent-design" class="toc-item toc-h2" data-target="case-study-anthropics-agent-design">案例研究：Anthropic 的 Agent 设计</a>
+<a href="#core-principles" class="toc-item toc-h3" data-target="core-principles">核心原则</a>
+<a href="#building-block-patterns" class="toc-item toc-h3" data-target="building-block-patterns">构建块模式</a>
+<a href="#the-augmented-llm" class="toc-item toc-h3" data-target="the-augmented-llm">增强型 LLM</a>
+<a href="#practical-implications-dup2" class="toc-item toc-h3" data-target="practical-implications-dup2">实际影响</a>
+<a href="#skill-lifecycle" class="toc-item toc-h2" data-target="skill-lifecycle">Skill 生命周期</a>
+<a href="#skill-registries-and-marketplaces" class="toc-item toc-h2" data-target="skill-registries-and-marketplaces">Skill 注册表与市场</a>
+<a href="#skills-vs-fine-tuning" class="toc-item toc-h2" data-target="skills-vs-fine-tuning">Skill vs. 微调</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

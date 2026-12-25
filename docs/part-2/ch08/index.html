@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 8 章 · 偏好优化变体 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="is-active">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article is-current" href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 2 · 第 08 章</p>
+      <h1>第 8 章 · 偏好优化变体</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 23 分钟阅读</span><span class="doc-meta-pill">26 个小节</span><span class="doc-meta-pill">5 段代码</span><span class="doc-meta-pill">1 张图示</span></div>
+      
+      <p>本章涵盖一类用不同目标、数据假设或架构权衡来扩展或替换 DPO 的方法。每种方法都解决标准 offline DPO 的某个具体局限：分布偏移（Online DPO）、需要配对数据（KTO）、对噪声标签过拟合（IPO）、参考模型显存开销（ORPO）或训练复杂度（Best-of-N）。</p>
+<h2 id="seconline-dpo">Online DPO</h2>
+<h3 id="motivation-dup3">动机</h3>
+<p>标准 DPO 的主要局限：偏好数据由一个 <em>不同的</em> 模型生成（通常是较旧的 checkpoint，甚至是不同的模型族）。随着训练推进，policy 生成的文本与训练 pair 已完全不同 $\rightarrow$ loss 在一个无关分布上进行优化。</p>
+<p><strong>Online DPO 方案</strong> <a class="cite-link" href="../../references/index.html#bib-guo2024direct" title="Guo, Shangmin and Zhang, Biao and Liu, Tianlin and others (2024). Direct Language Model Alignment from Online AI Feedback">[120]</a>：每一步都从 <em>当前</em> policy 生成新鲜的偏好 pair，用 reward model 判定，然后应用 DPO loss。</p>
+<h3 id="algorithm-dup2">算法</h3>
+<ol>
+<li>从当前 $\pi_\theta$ 为每个 prompt 生成 $K$ 条响应</li>
+<li>用 reward model $r_\phi$ 给所有响应打分</li>
+<li>构造 pair：最高分 = chosen，最低分 = rejected</li>
+<li>在这些新鲜 pair 上应用 DPO loss</li>
+<li>重复（每步重新生成）</li>
+</ol>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>Online DPO = 两全其美</span></div><div class="callout-body"><ul>
+<li>来自 DPO：简单的监督式 loss，无 value function，无 GAE，优化稳定</li>
+<li>来自 PPO：on-policy 数据，超越数据集的自我提升，无分布偏移</li>
+<li>与 GRPO 的关键差异：使用 DPO loss（基于 pair）而非 PPO loss（逐样本 advantage）</li>
+</ul>
+<p><strong>权衡</strong>：需要 reward model（DPO 不需要），但不需要 value head（PPO 需要）。复杂度居中。</p></div></div>
+<h3 id="trl-implementation-dup4">TRL 实现</h3>
+<p>下面是基于 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import OnlineDPOConfig, OnlineDPOTrainer
+from transformers import AutoModelForCausalLM, AutoModelForSequenceClassification
+
+model = AutoModelForCausalLM.from_pretrained(&quot;meta-llama/Llama-3.1-8B-Instruct&quot;,
+    torch_dtype=torch.bfloat16)
+reward_model = AutoModelForSequenceClassification.from_pretrained(
+    &quot;RLHFlow/ArmoRM-Llama3-8B-v0.1&quot;, torch_dtype=torch.bfloat16)
+
+online_dpo_config = OnlineDPOConfig(
+    output_dir=&quot;./online_dpo_output&quot;,
+    learning_rate=5e-7,
+    beta=0.1,                    # DPO beta（与标准 DPO 同义）
+    num_generations=4,           # 每个 prompt 的 K 条响应
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=4,
+    max_new_tokens=512,
+    temperature=0.7,
+    bf16=True,
+    num_train_epochs=1,
+    logging_steps=10,
+)
+
+trainer = OnlineDPOTrainer(
+    model=model,
+    reward_model=reward_model,
+    args=online_dpo_config,
+    train_dataset=prompt_dataset,
+    tokenizer=tokenizer,
+)
+trainer.train()</code></pre></div>
+<h3 id="online-dpo-vs-offline-dpo-vs-ppo">Online DPO vs Offline DPO vs PPO</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><strong>数据</strong></th><th><strong>模型</strong></th><th><strong>Loss</strong></th><th><strong>最适合</strong></th></tr></thead><tbody><tr><td>Offline DPO</td><td>静态 pair</td><td>2 (policy + reference)</td><td>DPO</td><td>快速对齐、算力有限</td></tr><tr><td>Online DPO</td><td>从 $\pi_\theta$ 新鲜采样</td><td>3 (policy + reference + reward model)</td><td>DPO</td><td>当 DPO 停滞、需要探索时</td></tr><tr><td>PPO</td><td>从 $\pi_\theta$ 新鲜采样</td><td>4 (policy + reference + reward model + value head)</td><td>PPO clip</td><td>极致质量、复杂推理</td></tr></tbody></table></div>
+<h2 id="seckto">KTO —— Kahneman-Tversky Optimization</h2>
+<h3 id="motivation-1">动机</h3>
+<p>DPO 需要 <em>成对</em> 偏好：对同一 prompt，你既需要好的也需要坏的响应。实际上大多数反馈是 <em>未配对</em> 的：用户对单个响应给出点赞/点踩，没有匹配的 pair。</p>
+<p><strong>KTO 的洞见</strong> <a class="cite-link" href="../../references/index.html#bib-ethayarajh2024kto" title="Ethayarajh, Kawin and Xu, Winnie and Muennighoff, Niklas and Jurafsky, Dan and Kiela, Douwe (2024). KTO: Model Alignment as Prospect Theoretic Optimization">[83]</a>：使用前景理论（来自行为经济学）。人类对损失的感受比对收益更强烈。“点踩”应当产生比“点赞”更强的 gradient。</p>
+<h3 id="loss-function">Loss 函数</h3>
+<div class="math-block">$$
+\boxed{\mathcal{L}_\text{KTO} = \mathbb{E}_{y_w}\left[\lambda_w (1 - v(x, y_w))\right] + \mathbb{E}_{y_l}\left[\lambda_l \cdot v(x, y_l)\right]}
+$$</div>
+<p>其中 $v(x,y) = \sigma\left(\beta \log\frac{\pi_\theta(y|x)}{\pi_\text{ref}(y|x)} - z_\text{ref}\right)$，$z_\text{ref}$ 是期望 KL 散度（一个滑动 baseline）。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>基于前景理论的 KTO 直觉</span></div><div class="callout-body"><p><strong>好响应</strong>（$y_w$）：模型通过提高它们的概率获得“效用”。但收益递减——一旦它已相当可能，就不再用力推。</p>
+<p><strong>坏响应</strong>（$y_l$）：损失厌恶意味着生成坏文本的惩罚被加权得比生成好文本的奖励更强。默认 $\lambda_l = 1.0$，$\lambda_w = 1.0$，但你可以设 $\lambda_l &gt; \lambda_w$。</p>
+<p><strong>关键优势</strong>：每个训练样本都是独立的！无需匹配 pair。可直接使用点赞/点踩数据。</p></div></div>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>KTO 数据格式</span></div><div class="callout-body"><p>与 DPO 需要 <code>{&quot;prompt&quot;: ..., &quot;chosen&quot;: ..., &quot;rejected&quot;: ...}</code> 不同</p>
+<p>KTO 只需要：<code>{&quot;prompt&quot;: ..., &quot;completion&quot;: ..., &quot;label&quot;: true/false}</code></p>
+<p>这意味着你可以使用：</p>
+<ul>
+<li>生产流量中的点赞/点踩</li>
+<li>论坛上的赞/踩</li>
+<li>二值化的人类评分（4–5 星 = 好，1–2 星 = 坏）</li>
+<li>任何单条响应的质量信号</li>
+</ul></div></div>
+<h3 id="trl-implementation-1">TRL 实现</h3>
+<p>下面是基于 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import KTOConfig, KTOTrainer
+
+# 数据格式：{&quot;prompt&quot;: str, &quot;completion&quot;: str, &quot;label&quot;: bool}
+# label=True 表示好的，label=False 表示坏的
+kto_dataset = [
+    {&quot;prompt&quot;: &quot;What&#x27;s 2+2?&quot;, &quot;completion&quot;: &quot;The answer is 4.&quot;, &quot;label&quot;: True},
+    {&quot;prompt&quot;: &quot;What&#x27;s 2+2?&quot;, &quot;completion&quot;: &quot;It might be 5.&quot;, &quot;label&quot;: False},
+]
+
+kto_config = KTOConfig(
+    output_dir=&quot;./kto_output&quot;,
+    beta=0.1,
+    desirable_weight=1.0,        # 好样本的权重
+    undesirable_weight=1.0,      # 坏样本的权重（损失厌恶时调高）
+    learning_rate=5e-7,
+    max_length=2048,
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=4,
+    num_train_epochs=1,
+    bf16=True,
+)
+
+trainer = KTOTrainer(
+    model=model,
+    ref_model=ref_model,  # LoRA 时可为 None
+    args=kto_config,
+    train_dataset=kto_dataset,
+    tokenizer=tokenizer,
+)
+trainer.train()</code></pre></div>
+<h3 id="when-to-choose-kto">何时选择 KTO</h3>
+<ul>
+<li>你有二值反馈但 <em>没有</em> 匹配 pair</li>
+<li>大规模的生产点赞/点踩数据</li>
+<li>一类占主导（例如 90% 好、10% 坏）—— KTO 对不平衡更友好</li>
+<li>在噪声标签下快速迭代（对噪声比 DPO 更鲁棒）</li>
+</ul>
+<h2 id="ipo-identity-preference-optimization">IPO —— Identity Preference Optimization</h2>
+<h3 id="motivation-2">动机</h3>
+<p>DPO 有一个退化解：通过让 chosen 与 rejected 之间的 margin <em>无限大</em> 来达到零 loss。实际上这意味着 DPO 会过拟合——把 chosen 概率推到 1、rejected 概率推到 0，记住训练数据。</p>
+<p><strong>IPO 的修复</strong> <a class="cite-link" href="../../references/index.html#bib-azar2024general" title="Azar, Mohammad Gheshlaghi and Rowland, Mark and Piot, Bilal and others (2024). A General Theoretical Paradigm to Understand Learning from Human Feedback">[13]</a>：与其使用会饱和的 log-sigmoid，不如使用一个针对 <em>特定</em> margin 的平方 loss。loss 在有限差距处最小，而非无穷远。</p>
+<h3 id="loss-function-1">Loss 函数</h3>
+<div class="math-block">$$
+\boxed{\mathcal{L}_\text{IPO} = \mathbb{E}\left[\left(\log\frac{\pi_\theta(y_w|x)}{\pi_\text{ref}(y_w|x)} - \log\frac{\pi_\theta(y_l|x)}{\pi_\text{ref}(y_l|x)} - \frac{1}{2\beta}\right)^2\right]}
+$$</div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>IPO vs DPO：通过目标 Margin 实现正则化</span></div><div class="callout-body"><p>DPO：$\sigma(\text{margin}) \to 1$ 为最优。Margin $\to \infty$，没有自然停止点。</p>
+<p>IPO：Margin $\to \frac{1}{2\beta}$ 为最优。平方 loss 同时惩罚 <strong>过小</strong> 与 <strong>过大</strong> 的 margin。</p>
+<p>结果：IPO 对噪声标签更鲁棒（错标的 pair 影响有界），且因为不死记硬背而泛化更好。</p></div></div>
+<h3 id="trl-implementation-2">TRL 实现</h3>
+<p>下面是基于 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import DPOConfig, DPOTrainer
+
+# IPO 在 TRL 中作为 DPO 的 loss_type 变体实现
+ipo_config = DPOConfig(
+    output_dir=&quot;./ipo_output&quot;,
+    beta=0.1,
+    loss_type=&quot;ipo&quot;,             # 关键差异！
+    learning_rate=5e-7,
+    max_length=2048,
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=8,
+    bf16=True,
+    num_train_epochs=1,
+)
+
+trainer = DPOTrainer(
+    model=model, ref_model=None, args=ipo_config,
+    train_dataset=pref_dataset, tokenizer=tokenizer, peft_config=lora_config,
+)
+trainer.train()</code></pre></div>
+<h3 id="when-to-choose-ipo-over-dpo">何时选择 IPO 而非 DPO</h3>
+<ul>
+<li>噪声偏好数据（众包、AI 判定带错误）</li>
+<li>观察到 DPO 过拟合（训练 loss $\to$ 0 但评估退化）</li>
+<li>想要更保守、更鲁棒的对齐</li>
+<li>需要多个 epoch（DPO 在第一个 epoch 后退化；IPO 更稳定）</li>
+</ul>
+<h2 id="secorpo">ORPO —— Odds Ratio Preference Optimization</h2>
+<h3 id="motivation-3">动机</h3>
+<p>迄今所有方法都需要参考模型——要么是独立副本（显存翻倍），要么通过 LoRA 隐式存在。ORPO <a class="cite-link" href="../../references/index.html#bib-hong2024orpo" title="Hong, Jiwoo and Lee, Noah and Thorne, James (2024). ORPO: Monolithic Preference Optimization Without Reference Model">[134]</a> 通过将监督微调（Supervised Fine-Tuning, SFT）与偏好对齐合并到单一 loss 中，彻底消除了参考模型。</p>
+<p><strong>关键洞见</strong>：用生成 chosen 与生成 rejected 的 <em>odds ratio</em>（几率比）作为偏好信号。SFT 部分自然防止坍塌（无需 KL 正则）。</p>
+<h3 id="loss-function-2">Loss 函数</h3>
+<div class="math-block">$$
+\boxed{\mathcal{L}_\text{ORPO} = \underbrace{\mathcal{L}_\text{SFT}(y_w)}_{\text{standard NLL on chosen}} - \lambda \cdot \underbrace{\log\sigma\left(\log\frac{\text{odds}_\theta(y_w|x)}{\text{odds}_\theta(y_l|x)}\right)}_{\text{preference alignment via odds ratio}}}
+$$</div>
+<p>其中 $\text{odds}_\theta(y|x) = \frac{P_\theta(y|x)}{1 - P_\theta(y|x)}$。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>ORPO：一次完成 SFT + 对齐</span></div><div class="callout-body"><p><strong>SFT 项</strong>：训练模型把 chosen 响应生成好（标准语言建模）。</p>
+<p><strong>Odds ratio 项</strong>：额外推动模型偏好 chosen 而非 rejected。Odds ratio 是天然的对比，不需要参考模型。</p>
+<p><strong>为什么不需要参考？</strong>SFT loss 已将模型锚定在合理文本上，扮演了其他方法中 KL-to-reference 的角色。一个模型、一次前向、一个 loss。显存减少 50%！</p></div></div>
+<h3 id="trl-implementation-3">TRL 实现</h3>
+<p>下面是基于 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from trl import ORPOConfig, ORPOTrainer
+
+orpo_config = ORPOConfig(
+    output_dir=&quot;./orpo_output&quot;,
+    beta=0.1,                    # Odds ratio 权重（lambda）
+    learning_rate=5e-7,
+    max_length=2048,
+    per_device_train_batch_size=2,
+    gradient_accumulation_steps=8,
+    bf16=True,
+    num_train_epochs=1,
+    gradient_checkpointing=True,
+)
+
+trainer = ORPOTrainer(
+    model=model,                 # 无需 ref_model！
+    args=orpo_config,
+    train_dataset=pref_dataset,  # 与 DPO 同格式：prompt/chosen/rejected
+    tokenizer=tokenizer,
+    peft_config=lora_config,
+)
+trainer.train()</code></pre></div>
+<h3 id="when-to-choose-orpo">何时选择 ORPO</h3>
+<ul>
+<li>显存受限：负担不起参考模型副本（70B 可节省 70–140GB）</li>
+<li>从 base 模型起步（尚未 SFT）—— ORPO 同时做 SFT</li>
+<li>想要最简单的 pipeline：一个模型、一个 loss、一次训练</li>
+<li>一开始就有良好的偏好数据</li>
+</ul>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>ORPO 的局限</span></div><div class="callout-body"><ul>
+<li>研究不如 DPO/PPO 充分——70B 及以上规模的成熟配方较少</li>
+<li>SFT 部分意味着它需要高质量的 chosen 响应（不仅是相对偏好）</li>
+<li>调试更难：两个 loss 分量可能冲突</li>
+</ul></div></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>另见：SimPO</span></div><div class="callout-body"><p><strong>SimPO</strong> <a class="cite-link" href="../../references/index.html#bib-meng2024simpo" title="Meng, Yu and Xia, Mengzhou and Chen, Danqi (2024). SimPO: Simple Preference Optimization with a Reference-Free Reward">[241]</a> 是另一种无参考的偏好方法，使用长度归一化的 log-probability 作为隐式 reward，彻底消除参考模型。它在 Section <a class="xref-link" href="../../part-2/ch06/index.html#secsimpo">SimPO——简化版偏好优化</a> 与其他 DPO 扩展一同介绍，因为它们都共享无参考的理念。</p></div></div>
+<h2 id="best-of-n-sampling-rejection-sampling">Best-of-N 采样（拒绝采样）</h2>
+<h3 id="motivation-4">动机</h3>
+<p>有时候最简单的方法获胜。Best-of-N 采样（Rejection Sampling） <a class="cite-link" href="../../references/index.html#bib-nakano2021webgpt" title="Nakano, Reiichiro and Hilton, Jacob and Balaji, Suchir and others (2021). WebGPT: Browser-Assisted Question-Answering with Human Feedback">[254]</a> 在 RL 阶段 <em>完全不需要训练</em>——只需生成多个候选并挑选最佳。</p>
+<h3 id="algorithm-1">算法</h3>
+<ol>
+<li>对每个 prompt，从 policy 生成 $N$ 条响应（通常 $N = 4$–$64$）</li>
+<li>用 reward model 给所有响应打分</li>
+<li>选择最高分响应</li>
+<li>（可选）将选中的响应作为下一轮的 SFT 数据</li>
+</ol>
+<div class="math-block">$$
+\boxed{\text{Best-of-N response}: \quad y^* = \arg\max_{y_i \sim \pi_\theta(\cdot|x)} r_\phi(x, y_i)}
+$$</div>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么 Best-of-N 是合法的"RL"方法</span></div><div class="callout-body"><p><strong>推理时</strong>：Best-of-N 在不改动模型权重的情况下提升输出质量。$N=64$ 时胜率比 greedy 提升 10–20%——有时匹配甚至超过 PPO。</p>
+<p><strong>作为训练方法</strong>（拒绝采样微调 / RFT）：</p>
+<ol>
+<li>生成大量响应，选出最佳</li>
+<li>在选出的响应上做 SFT</li>
+<li>重复（迭代精炼）</li>
+</ol>
+<p>许多生产模型就是这样训练的：比 PPO 简单、几乎同样有效、完全稳定。</p>
+<p><strong>理论联系</strong> <a class="cite-link" href="../../references/index.html#bib-gao2023scaling" title="Gao, Leo and Schulman, John and Hilton, Jacob (2023). Scaling Laws for Reward Model Overoptimization">[99]</a>：Best-of-N 实现了隐式的 KL 约束 policy：$\pi_\text{BoN}(y|x) \propto \pi_\theta(y|x)^{1-1/N} \cdot r(x,y)^{1/N}$。</p></div></div>
+<h3 id="trl-implementation-4">TRL 实现</h3>
+<p>下面是基于 HuggingFace TRL 的最小可运行示例。</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">from transformers import pipeline
+import numpy as np
+
+# 推理时 Best-of-N（手工实现）
+gen_pipeline = pipeline(&quot;text-generation&quot;, model=model, tokenizer=tokenizer)
+
+def best_of_n(prompt, n=16, temperature=0.8):
+    &quot;&quot;&quot;生成 N 个候选并返回最高 reward 者。&quot;&quot;&quot;
+    candidates = gen_pipeline(
+        prompt, num_return_sequences=n,
+        temperature=temperature, do_sample=True, max_new_tokens=512,
+    )
+    scores = [reward_model.score(prompt, c[&quot;generated_text&quot;]) for c in candidates]
+    return candidates[np.argmax(scores)][&quot;generated_text&quot;]
+
+best_response = best_of_n(prompt, n=16)
+
+# 训练：拒绝采样微调（RFT）
+from trl import SFTConfig, SFTTrainer
+
+# 步骤 1：生成并筛选
+all_responses = []
+for prompt in prompts:
+    candidates = [generate(prompt, temp=0.9) for _ in range(16)]
+    scores = [reward_model.score(prompt, c) for c in candidates]
+    best_idx = np.argmax(scores)
+    if scores[best_idx] &gt; threshold:  # 质量门槛
+        all_responses.append({&quot;prompt&quot;: prompt, &quot;completion&quot;: candidates[best_idx]})
+
+# 步骤 2：在最佳响应上做 SFT
+sft_config = SFTConfig(output_dir=&quot;./rft_output&quot;, learning_rate=2e-5, num_train_epochs=2, max_seq_length=2048)
+trainer = SFTTrainer(model=model, args=sft_config, train_dataset=all_responses, tokenizer=tokenizer)
+trainer.train()
+# 步骤 3：用更新后的模型从步骤 1 重复（迭代 RFT）</code></pre></div>
+<h3 id="scaling-laws-for-best-of-n">Best-of-N 的扩展律</h3>
+<div class="table-wrap"><table><thead><tr><th>$N$</th><th><strong>质量增益</strong></th><th><strong>成本</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td>1</td><td>基线</td><td>$1\times$</td><td>标准采样</td></tr><tr><td>4</td><td>+5–8% 胜率</td><td>$4\times$</td><td>最低有用值。良好的成本/质量比</td></tr><tr><td>16</td><td>+10–15% 胜率</td><td>$16\times$</td><td>强力。常匹配 PPO 质量</td></tr><tr><td>64</td><td>+15–20% 胜率</td><td>$64\times$</td><td>开始边际递减</td></tr><tr><td>256</td><td>+18–22% 胜率</td><td>$256\times$</td><td>仅用于关键应用</td></tr></tbody></table></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>Best-of-N 作为基线</span></div><div class="callout-body"><p>始终在相同算力预算下将你的 RL 方法与 Best-of-N 比较。若 64 GPU-小时的 PPO 打不过 64 GPU-小时生成的 Best-of-N，你的 PPO 有 bug。</p></div></div>
+<h2 id="secmethod-comparison">总结：如何选择对齐方法</h2>
+<p>我们已经纵览了偏好优化与基于 RL 的对齐方法的完整全景。本节将关键权衡整合为一份参考，帮助实践者根据自身约束选择合适方案。</p>
+<div class="table-wrap"><div class="table-caption">各对齐方法的横向对比。</div><table><thead><tr><th><strong>方法</strong></th><th><strong>模型</strong></th><th><strong>数据</strong></th><th><strong>算力</strong></th><th><strong>稳定性</strong></th><th><strong>最适合</strong></th></tr></thead><tbody><tr><td>PPO</td><td>4</td><td>在线（生成）</td><td>非常高</td><td>低</td><td>极致质量、复杂推理</td></tr><tr><td>GRPO</td><td>2（无 critic）</td><td>在线（生成）</td><td>高</td><td>中</td><td>数学/代码（可验证 reward）</td></tr><tr><td>DPO</td><td>2</td><td>离线 pair</td><td>低</td><td>高</td><td>风格/安全、算力有限</td></tr><tr><td>Online DPO</td><td>3</td><td>在线（生成）</td><td>中</td><td>中-高</td><td>无分布偏移的 DPO</td></tr><tr><td>KTO</td><td>2</td><td>未配对二值</td><td>低</td><td>高</td><td>生产反馈、点赞/点踩</td></tr><tr><td>IPO</td><td>2</td><td>离线 pair</td><td>低</td><td>非常高</td><td>噪声标签、抗过拟合</td></tr><tr><td>ORPO</td><td>1</td><td>离线 pair</td><td>非常低</td><td>高</td><td>显存受限、SFT+对齐合并</td></tr><tr><td>Best-of-N</td><td>1+RM</td><td>在线（生成）</td><td>中</td><td>完美</td><td>强基线、数据生成</td></tr></tbody></table></div>
+<figure class="doc-figure"><img src="../../assets/figures/fig_029_fig29.png" alt="近似的质量 vs. 算力前沿。位于 SFT 上限线之上的方法超越了单纯监督微调所能达到的水平。位置仅为示意，与模型有关。"><figcaption>近似的质量 vs. 算力前沿。位于 SFT 上限线之上的方法超越了单纯监督微调所能达到的水平。位置仅为示意，与模型有关。</figcaption></figure>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>决策树：该用哪种方法？</span></div><div class="callout-body"><ol>
+<li><strong>有可验证 reward 吗？</strong>（数学/代码）$\rightarrow$ <strong>GRPO</strong></li>
+<li><strong>在复杂任务上需要极致质量吗？</strong> $\rightarrow$ <strong>PPO</strong></li>
+<li><strong>有成对偏好吗？</strong> $\rightarrow$ <strong>DPO</strong>（若噪声大则用 IPO）</li>
+<li><strong>仅有未配对的二值反馈？</strong> $\rightarrow$ <strong>KTO</strong></li>
+<li><strong>显存受限、从 base 模型起步？</strong> $\rightarrow$ <strong>ORPO</strong></li>
+<li><strong>DPO 停滞、想要 on-policy？</strong> $\rightarrow$ <strong>Online DPO</strong></li>
+<li><strong>需要快速建立强基线？</strong> $\rightarrow$ <strong>Best-of-N / RFT</strong></li>
+</ol></div></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-2/ch07/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 7 章 · GRPO —— 组相对策略优化</span></a>
+        <a class="pager-btn pager-next" href="../../part-2/ch09/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 9 章 · 奖励模型训练</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#seconline-dpo" class="toc-item toc-h2" data-target="seconline-dpo">Online DPO</a>
+<a href="#motivation-dup3" class="toc-item toc-h3" data-target="motivation-dup3">动机</a>
+<a href="#algorithm-dup2" class="toc-item toc-h3" data-target="algorithm-dup2">算法</a>
+<a href="#trl-implementation-dup4" class="toc-item toc-h3" data-target="trl-implementation-dup4">TRL 实现</a>
+<a href="#online-dpo-vs-offline-dpo-vs-ppo" class="toc-item toc-h3" data-target="online-dpo-vs-offline-dpo-vs-ppo">Online DPO vs Offline DPO vs PPO</a>
+<a href="#seckto" class="toc-item toc-h2" data-target="seckto">KTO —— Kahneman-Tversky Optimization</a>
+<a href="#motivation-1" class="toc-item toc-h3" data-target="motivation-1">动机</a>
+<a href="#loss-function" class="toc-item toc-h3" data-target="loss-function">Loss 函数</a>
+<a href="#trl-implementation-1" class="toc-item toc-h3" data-target="trl-implementation-1">TRL 实现</a>
+<a href="#when-to-choose-kto" class="toc-item toc-h3" data-target="when-to-choose-kto">何时选择 KTO</a>
+<a href="#ipo-identity-preference-optimization" class="toc-item toc-h2" data-target="ipo-identity-preference-optimization">IPO —— Identity Preference Optimization</a>
+<a href="#motivation-2" class="toc-item toc-h3" data-target="motivation-2">动机</a>
+<a href="#loss-function-1" class="toc-item toc-h3" data-target="loss-function-1">Loss 函数</a>
+<a href="#trl-implementation-2" class="toc-item toc-h3" data-target="trl-implementation-2">TRL 实现</a>
+<a href="#when-to-choose-ipo-over-dpo" class="toc-item toc-h3" data-target="when-to-choose-ipo-over-dpo">何时选择 IPO 而非 DPO</a>
+<a href="#secorpo" class="toc-item toc-h2" data-target="secorpo">ORPO —— Odds Ratio Preference Optimization</a>
+<a href="#motivation-3" class="toc-item toc-h3" data-target="motivation-3">动机</a>
+<a href="#loss-function-2" class="toc-item toc-h3" data-target="loss-function-2">Loss 函数</a>
+<a href="#trl-implementation-3" class="toc-item toc-h3" data-target="trl-implementation-3">TRL 实现</a>
+<a href="#when-to-choose-orpo" class="toc-item toc-h3" data-target="when-to-choose-orpo">何时选择 ORPO</a>
+<a href="#best-of-n-sampling-rejection-sampling" class="toc-item toc-h2" data-target="best-of-n-sampling-rejection-sampling">Best-of-N 采样（拒绝采样）</a>
+<a href="#motivation-4" class="toc-item toc-h3" data-target="motivation-4">动机</a>
+<a href="#algorithm-1" class="toc-item toc-h3" data-target="algorithm-1">算法</a>
+<a href="#trl-implementation-4" class="toc-item toc-h3" data-target="trl-implementation-4">TRL 实现</a>
+<a href="#scaling-laws-for-best-of-n" class="toc-item toc-h3" data-target="scaling-laws-for-best-of-n">Best-of-N 的扩展律</a>
+<a href="#secmethod-comparison" class="toc-item toc-h2" data-target="secmethod-comparison">总结：如何选择对齐方法</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

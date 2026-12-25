@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 4 章 · 大语言模型的强化学习基础 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="is-active">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article is-current" href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 2 · 第 04 章</p>
+      <h1>第 4 章 · 大语言模型的强化学习基础</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 8 分钟阅读</span><span class="doc-meta-pill">4 个小节</span></div>
+      
+      <p>监督微调（Supervised Fine-Tuning, SFT）教模型模仿示例，但模仿存在天花板：模型永远无法超越其训练数据的质量。强化学习突破了这一壁垒。通过生成新文本、接收 reward 反馈，并朝着获得更高 reward 的行为更新，经过 RL 训练的模型能够<em>发现</em>任何人类示范者都未曾写出的策略——产出更有帮助、更准确、且更契合人类偏好的输出 <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a>。</p>
+<p>这是每一款前沿模型背后的机制：GPT-4 <a class="cite-link" href="../../references/index.html#bib-openai2023gpt4" title="OpenAI (2023). GPT-4 Technical Report">[265]</a>、Claude、Llama-3 <a class="cite-link" href="../../references/index.html#bib-grattafiori2024llama3" title="Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others (2024). The Llama 3 Herd of Models">[111]</a> 和 DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 都在 SFT 之后施加 RL，作为把一个能力强但缺乏导向的模型转化为对齐助手的关键一步。</p>
+<h2 id="two-paradigms-rl-llms">大语言模型 RL 的两大范式</h2>
+<p>面向语言模型的 RL 方法可大致划分为两类范式，分别适用于不同的目标：</p>
+<h4 class="para-heading">范式一：通过人类偏好实现对齐（RLHF/DPO）。</h4>
+<p>将 RL 应用于大语言模型最初的动机是<strong>对齐</strong>——让模型变得有帮助、无害且诚实。<strong>基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）</strong> <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a><a class="cite-link" href="../../references/index.html#bib-ziegler2019fine" title="Ziegler, Daniel M. and Stiennon, Nisan and Wu, Jeffrey and others (2019). Fine-Tuning Language Models from Human Preferences">[426]</a><a class="cite-link" href="../../references/index.html#bib-christiano2017deep" title="Christiano, Paul F. and Leike, Jan and Brown, Tom B. and Martic, Miljan and Legg, Shane and Amodei, Dario (2017). Deep Reinforcement Learning from Human Preferences">[56]</a> 利用人类两两比较的判断（“哪个回答更好？”）来训练 reward 模型，然后优化 policy 以最大化这一学到的 reward。<strong>DPO</strong> <a class="cite-link" href="../../references/index.html#bib-rafailov2023direct" title="Rafailov, Rafael and Sharma, Archit and Mitchell, Eric and Manning, Christopher D. and Ermon, Stefano and Finn, Chelsea (2023). Direct Preference Optimization: Your Language Model Is Secretly a Reward Model">[296]</a> 通过彻底取消 reward 模型来简化这一过程，将偏好直接转化为有监督 loss。两种方法都能产出能够遵循指令且尊重安全约束的对齐助手。</p>
+<h4 class="para-heading">范式二：通过可验证奖励增强能力（RLVR）。</h4>
+<p>近期，RL 不仅被用于对齐，也被用于<strong>教授新能力</strong>——尤其是推理、数学和代码生成。此处的 reward 不再来自人类偏好，而来自<strong>可验证的结果</strong>：模型是否给出了正确答案？代码是否通过了所有测试？DeepSeek-R1 <a class="cite-link" href="../../references/index.html#bib-deepseek2025r1" title="DeepSeek-AI, Daya Guo and Yang, Dejian and others (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning">[68]</a> 证明，配合基于规则的 reward（格式正确性 + 答案准确性）的 GRPO 能够在<em>完全不使用人类偏好数据</em>的情况下，训练模型发展出复杂的思维链（Chain-of-Thought，CoT）推理。这一范式——可验证奖励的强化学习（Reinforcement Learning from Verifiable Rewards, RLVR）——如今已成为构建推理模型和 agentic 系统的主流路线。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>共同的底层基础</span></div><div class="callout-body"><p>尽管两类范式的目标不同，但它们共享同一套核心机制：</p>
+<ul>
+<li>一个自回归生成文本的 <strong>policy</strong> $\pi_\theta$（即大语言模型）</li>
+<li>一个 <strong>reward 信号</strong> $r(x, y)$（来自偏好学习或来自验证计算）</li>
+<li>相对于参考 policy 的 <strong>KL 约束</strong>，用于防止退化解</li>
+<li>用于将模型朝更高 reward 方向更新的 <strong>policy gradient 优化</strong>（PPO 或 GRPO）</li>
+</ul>
+<p>本部分的各章将逐一展开每个组件的细节。</p></div></div>
+<h2 id="text-generation-as-mdp">将文本生成建模为 MDP</h2>
+<p>让 RL 得以应用于语言模型的关键洞察，是将自回归生成重述为一个 Markov 决策过程（MDP）：</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>“LLM 即 Agent”的类比</span></div><div class="callout-body"><p>把大语言模型想象成一个 <strong>Agent</strong>，正在一个 token 接一个 token 地撰写回答。在每一步，它查看到目前为止写下的全部内容（<em>state</em>）、选择下一个词（<em>action</em>），页面随之增长一个 token（<em>transition</em>）。当回答完成时，一位评判者对其打分（<em>reward</em>）。目标是：学到一种持续获得高分的写作策略（<em>policy</em>）。</p></div></div>
+<p>形式化地，文本生成的 MDP 定义如下：</p>
+<ul>
+<li><strong>State</strong> $s_t = (x, y_1, \ldots, y_{t-1})$：Prompt 与到目前为止已生成的所有 token 的拼接。</li>
+<li><strong>Action</strong> $a_t \in \{1, \ldots, |\mathcal{V}|\}$：从词表（32K–128K 选项）中选出下一个 token。</li>
+<li><strong>Transition</strong> $P(s_{t+1}|s_t, a_t)$：确定性的——只需追加所选 token。环境无随机性。</li>
+<li><strong>Reward</strong> $r$：通常仅在生成结束时给出（稀疏）。对 RLHF 而言是 reward 模型评分；对 RLVR 而言是最终答案的正确性。</li>
+<li><strong>Policy</strong> $\pi_\theta(a_t|s_t)$：大语言模型的下一 token 概率分布——正是 Softmax 输出已经计算出的东西。</li>
+<li><strong>折扣因子</strong> $\gamma = 1.0$：Episode 是有限的（即一条回答），因此无需折扣。</li>
+</ul>
+<p>这种映射之所以强大，是因为大语言模型<em>本身就已经是</em>一个 policy——其 Softmax 输出为每一个 state 定义了 $\pi_\theta(a_t|s_t)$。我们无需另行构建一个 policy 网络；只需调整权重 $\theta$，让模型为能获得更高 reward 的 token 序列赋予更高概率。</p>
+<h2 id="the-rlhf-pipeline">RLHF 流水线</h2>
+<p>经典的 RLHF 流水线 <a class="cite-link" href="../../references/index.html#bib-ouyang2022training" title="Ouyang, Long and Wu, Jeffrey and Jiang, Xu and others (2022). Training Language Models to Follow Instructions with Human Feedback">[270]</a> 包含四个阶段：</p>
+<ol>
+<li><strong>监督微调（SFT）</strong>：在高质量示例上训练 base 模型，得到一个能够遵循指令的 policy $\pi_{\text{SFT}}$。</li>
+<li><strong>Reward 模型训练</strong>：收集人类偏好比较（对同一 prompt 满足 $y_w \succ y_l$），并使用 Bradley-Terry 模型（Bradley-Terry Model）目标训练 reward 模型 $R_\phi(x, y)$。</li>
+<li><strong>RL 优化</strong>：以 reward 模型作为信号，通过 PPO 或 GRPO 优化 policy，并对 $\pi_{\text{SFT}}$ 施加 KL 约束。</li>
+<li><strong>评估与迭代</strong>：评估对齐后的模型，收集新的失败案例，并进行迭代。</li>
+</ol>
+<p>对于 RLVR（推理/agentic 训练），阶段 1–2 被替换：SFT 模型在推理轨迹上训练，reward 模型被替换为验证器（例如检查数学正确性）。阶段 3 不变——使用 PPO 或 GRPO 针对 reward 信号进行优化。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>LLM RL 与经典 RL 的不同之处</span></div><div class="callout-body"><p>大语言模型场景与经典 RL 在若干重要方面有所不同：</p>
+<ul>
+<li><strong>确定性 transition</strong>：所谓“下一个 state”只是先前 token 的拼接——没有随机环境。</li>
+<li><strong>稀疏 reward</strong>：反馈通常仅在生成结束时给出一次（结果 reward），或在关键步骤给出（过程 reward）。</li>
+<li><strong>巨大的 action 空间</strong>：每一步有 32K–128K 个候选 token，但探索通过温度采样隐式完成。</li>
+<li><strong>KL 锚</strong>：LLM RL 被约束保持在 SFT policy 附近，以防止 reward hacking，代价是探索受限。</li>
+<li><strong>无需 value function</strong>：GRPO 完全去掉了 critic 网络，转而采用 reward 的组相对归一化。</li>
+</ul>
+<p>这些差异解释了为何在大语言模型上 PPO 与 GRPO 占据主导，而非 DQN 式方法。</p></div></div>
+<h2 id="what-this-part-covers">本部分路线图</h2>
+<p>后续章节将构建出完整的“面向大语言模型的 RL”工具箱：</p>
+<ol>
+<li><strong>PPO</strong>（第 5 章）——clipped surrogate 目标、用于优势估计的 GAE、critic 网络，以及完整的 RLHF 训练循环。它是 GPT-4 与 Claude 背后的主力。</li>
+<li><strong>DPO</strong>（第 6 章）——通过将偏好转化为对比式有监督 loss，从而完全绕开 RL。比 online RL 更简单，但灵活性较低。</li>
+<li><strong>GRPO</strong>（第 7 章）——DeepSeek 提出的无 critic 算法，使用组级 reward 归一化。它是 DeepSeek-R1 背后的方法，也是推理模型训练的主导选择。</li>
+<li><strong>偏好优化变体</strong>（第 8 章）——Online DPO、KTO、Best-of-N 采样（Rejection Sampling），以及方法选型指南。</li>
+<li><strong>Reward 建模</strong>（第 9 章）——Bradley-Terry 模型、过程 reward 与结果 reward 的对比、面向 RLVR 的基于规则的 reward，以及多目标组合。</li>
+<li><strong>SFT 最佳实践</strong>（第 10 章）——序列打包（Sequence Packing）、对话模板、数据混合，以及 SFT 质量如何决定 RL 的上限。</li>
+<li><strong>系统工程</strong>（第 11 章）——大规模分布式训练：并行策略、生成与训练解耦，以及面向数百块 GPU 的基础设施。</li>
+</ol>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-2/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">Part 2 · 面向大语言模型的强化学习方法</span></a>
+        <a class="pager-btn pager-next" href="../../part-2/ch05/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 5 章 · PPO——近端策略优化</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#two-paradigms-rl-llms" class="toc-item toc-h2" data-target="two-paradigms-rl-llms">大语言模型 RL 的两大范式</a>
+<a href="#text-generation-as-mdp" class="toc-item toc-h2" data-target="text-generation-as-mdp">将文本生成建模为 MDP</a>
+<a href="#the-rlhf-pipeline" class="toc-item toc-h2" data-target="the-rlhf-pipeline">RLHF 流水线</a>
+<a href="#what-this-part-covers" class="toc-item toc-h2" data-target="what-this-part-covers">本部分路线图</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

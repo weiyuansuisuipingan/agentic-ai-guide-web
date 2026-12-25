@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 22 章 · 模型上下文协议（Model Context Protocol, MCP） | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="">评估</a>
+<a href="../../part-5/index.html" class="is-active">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article " href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article is-current" href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 5 · 第 22 章</p>
+      <h1>第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 57 分钟阅读</span><span class="doc-meta-pill">44 个小节</span><span class="doc-meta-pill">14 段代码</span><span class="doc-meta-pill">2 张图示</span></div>
+      
+      <p>工具增强型语言模型的兴起带来了一个碎片化问题：每一个 Agent 框架、每一个 LLM 提供商、每一次企业部署都在发明自己的一套机制来把模型与外部工具和数据源连接起来。<strong>模型上下文协议（Model Context Protocol, MCP）</strong> <a class="cite-link" href="../../references/index.html#bib-anthropic-mcp-2024" title="Anthropic (2024). Model Context Protocol">[9]</a> 由 Anthropic 于 2024 年末提出，是一个旨在彻底解决这一问题的开放标准——为 AI 应用与它们所需工具之间提供一个通用的、与厂商无关的接口。</p>
+<h2 id="secmcpmotivation">动机：工具集成问题</h2>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为什么标准化很重要</span></div><div class="callout-body"><p>每当出现一个新的 LLM Agent 框架，开发者都不得不重新为同一批工具实现连接器：文件系统、数据库、网页搜索、代码执行、日历 API。这种做法既浪费又易出错，并且产生了一种随 Agent 数与工具数呈平方级增长的维护负担。</p></div></div>
+<p>考虑任何想把 AI Agent 接入自身基础设施的组织所面临的组合爆炸。假设有 $N$ 种不同的 Agent 框架（LangChain、AutoGen、CrewAI、自研 Agent、…）和 $M$ 个不同的工具提供方（GitHub、Slack、PostgreSQL、Jira、…）。在没有标准协议的情况下，每一种组合都需要一份定制集成：</p>
+<div class="math-block">$$
+\text{Integrations without standard} = N \times M
+$$</div>
+<p>有了通用协议，每一方都只需实现一次该协议：</p>
+<div class="math-block">$$
+\text{Integrations with standard} = N + M
+$$</div>
+<p>对于 $N = 20$ 个 Agent 框架和 $M = 50$ 个工具提供方而言，这把集成负担从 1,000 个定制连接器降低到仅 70 个协议实现——<strong>减少了 14 倍</strong>。这正是 USB（通用设备连接）、HTTP（通用 Web 通信）和 LSP（语言服务器协议，用于 IDE 工具链）等协议背后的思想。MCP 把同样的理念应用到了 AI 工具使用上。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>$N \times M \to N+M$ 的化简</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>场景</strong></th><th><strong>无 MCP</strong></th><th><strong>有 MCP</strong></th></tr></thead><tbody><tr><td>20 个 Agent、50 个工具</td><td>1,000 个连接器</td><td>70 个实现</td></tr><tr><td>50 个 Agent、200 个工具</td><td>10,000 个连接器</td><td>250 个实现</td></tr><tr><td>100 个 Agent、500 个工具</td><td>50,000 个连接器</td><td>600 个实现</td></tr></tbody></table></div>
+<p>MCP 把一个平方级的集成问题转化为线性问题——这与让 USB 取代数十种专有端口标准的洞见如出一辙。</p></div></div>
+<p>与<strong>语言服务器协议（Language Server Protocol, LSP）</strong><sup>[1]</sup>的类比尤为贴切。在 LSP 出现之前，每一个 IDE 都必须为每一种编程语言单独实现语言支持（自动补全、跳转定义、错误高亮）。在 LSP 之后，语言服务器与编辑器只需说一种共同的协议。MCP 之于 AI 工具使用，正如 LSP 之于开发者工具链。</p>
+<figure class="doc-figure"><img src="../../assets/figures/fig_066_mcp-flow.png" alt="MCP 的工作方式：一次用户请求依次流经 Host、LLM 与 MCP Server。LLM 决定调用哪一个工具（步骤 3）；Host 通过 JSON-RPC 将该调用路由到对应的 server（步骤 4）；结果再回传给 LLM 进行自然语言整理（步骤 5–7）。用户看不到任何协议层的细节。"><figcaption>MCP 的工作方式：一次用户请求依次流经 Host、LLM 与 MCP Server。LLM 决定调用哪一个工具（步骤 3）；Host 通过 JSON-RPC 将该调用路由到对应的 server（步骤 4）；结果再回传给 LLM 进行自然语言整理（步骤 5–7）。用户看不到任何协议层的细节。</figcaption></figure>
+<h2 id="secmcparchitecture">架构概览</h2>
+<p>MCP 采用一种<strong>客户端-服务器架构</strong>，包含三种不同的角色，由一层定义明确的协议层加以连接。</p>
+<h3 id="the-three-role-model">三角色模型</h3>
+<p><strong>MCP Host</strong></p>
+<p>终端用户直接与之交互的 LLM 应用。例如 Claude Desktop、VS Code 扩展、自研聊天机器人或自主 Agent。Host 负责管理整体用户体验，决定连接哪些 MCP server，并执行安全策略。一个 Host 内部包含一个或多个 MCP client。</p>
+<p><strong>MCP Client</strong></p>
+<p>嵌入在 Host 应用内部的协议层组件。每个 client 与单个 MCP server 维持一条<em>有状态的一对一连接</em>。Client 负责协议协商、消息序列化以及连接的生命周期管理。一个 Host 可同时运行多个 client，每个 client 连接到不同的 server。</p>
+<p><strong>MCP Server</strong></p>
+<p>一个轻量级的进程或服务，向 client 暴露能力（tools、resources、prompts）。Server 通常是对既有 API、数据库或系统接口的薄包装。它们被设计得易于实现——协议的复杂性由 client/host 层承担。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>具体示例：一个编程助手</span></div><div class="callout-body"><p>一位开发者使用一个由 Claude 驱动的 VS Code 扩展（即 <strong>Host</strong>）。该扩展运行三个 <strong>Client</strong>，分别连接到不同的 <strong>Server</strong>：</p>
+<ul>
+<li>一个可读写本地文件的<em>文件系统 server</em></li>
+<li>一个可查询 issue、PR 和提交历史的 <em>GitHub server</em></li>
+<li>一个可对开发数据库执行只读 SQL 查询的 <em>PostgreSQL server</em></li>
+</ul>
+<p>当该开发者问“修复 <code>auth.py</code> 中导致 issue #42 所示登录失败的 bug”时，LLM 可以同时读取该文件、抓取该 GitHub issue 并查询相关数据库日志——全部通过标准化的 MCP 调用完成。</p></div></div>
+<h3 id="transport-layers">传输层</h3>
+<p>MCP 在协议层与传输层无关，但定义了两种标准的传输机制：</p>
+<p><strong>stdio（标准输入输出）</strong></p>
+<p>Client 将 server 作为子进程启动，通过标准输入/输出流通信。这是本地工具最简单、最常见的传输方式。它提供了较强的隔离性（server 运行在独立的进程中），且无需任何网络配置。非常适合文件系统访问、本地代码执行和开发者工具。</p>
+<p><strong>Streamable HTTP</strong></p>
+<p>Server 作为 HTTP 服务运行。Client 通过 HTTP POST 发送 JSON-RPC 请求；server 可以返回单个 JSON 响应，也可以升级为 Server-Sent Events (SSE) 流以增量返回结果。这种传输方式支持远程 server，可启用服务端推送通知，并能穿越标准的 Web 基础设施（代理、负载均衡器、防火墙）。适用于云端托管工具与企业部署。（该传输在 2025-03-26 的协议修订版中取代了早先仅 HTTP+SSE 的传输方式。）</p>
+<h3 id="protocol-lifecycle">协议生命周期</h3>
+<p>每一条 MCP 连接都遵循一个四阶段的生命周期：</p>
+<ol>
+<li><strong>初始化</strong>：Client 发送一个 <code>initialize</code> 请求，其中包含其协议版本与所支持的能力。Server 返回自己的版本与能力。这一步确立了本次会话可用的特性集合。</li>
+<li><strong>能力协商</strong>：双方各自声明所支持的能力（例如 server 是否提供 tools、resources 或 prompts；client 是否支持 sampling）。未被双方都声明的能力不会被使用。</li>
+<li><strong>运行</strong>：主要阶段。Client 发送请求（工具调用、资源读取、prompt 获取），server 给出响应。Server 也可在未被询问的情况下主动发送通知（例如资源变更事件）。</li>
+<li><strong>关闭</strong>：任一方都可发起优雅关闭。Client 发送一个 <code>shutdown</code> 通知；server 清理资源并终止。</li>
+</ol>
+<h3 id="stateful-sessions-vs-stateless-requests">有状态会话 vs. 无状态请求</h3>
+<p>MCP 的一项关键设计决定是：连接是<strong>有状态会话</strong>，而非无状态的 HTTP 请求。这一点之所以重要，原因有以下几点：</p>
+<ul>
+<li><strong>效率</strong>：能力协商只在建立连接时发生一次，而不是每次请求都进行。</li>
+<li><strong>上下文</strong>：Server 可维护会话状态（例如一个未提交的数据库事务、一个已签出的文件锁）。</li>
+<li><strong>订阅</strong>：当资源发生变化时，server 可向 client 推送通知。</li>
+<li><strong>长时运行操作</strong>：在有状态会话中，进度上报变得自然。</li>
+</ul>
+<p>代价在于，有状态会话需要进行连接管理（重连逻辑、会话恢复），而这正是无状态 API 所规避的。</p>
+<h3 id="secmcpdiagram">完整架构图</h3>
+<p>图 <a class="xref-link" href="../../part-5/ch22/index.html#figmcp-architecture">相关图示</a> 展示了完整的 MCP 栈，从用户界面一直到外部服务。</p>
+<figure class="doc-figure" id="figmcp-architecture"><img src="../../assets/figures/fig_067_mcp-architecture.png" alt="完整的 MCP 架构栈。Host 管理一个或多个 Client，每个 Client 通过传输层（stdio 或 Streamable HTTP）与一个 MCP Server 维持有状态的会话。所有 client–server 通信均使用 JSON-RPC 2.0。Server 包装外部服务，并将其暴露为标准化的 Tools、Resources 与 Prompts。"><figcaption>完整的 MCP 架构栈。Host 管理一个或多个 Client，每个 Client 通过传输层（stdio 或 Streamable HTTP）与一个 MCP Server 维持有状态的会话。所有 client–server 通信均使用 JSON-RPC 2.0。Server 包装外部服务，并将其暴露为标准化的 Tools、Resources 与 Prompts。</figcaption></figure>
+<h2 id="secmcpprimitives">核心原语</h2>
+<p>MCP 定义了四种核心原语，server 可将其暴露给 client。每种原语都有其独特的用途、控制方向与使用场景。</p>
+<h3 id="tools">Tools</h3>
+<p><strong>Tools</strong> 是最重要的原语——它们是 server 暴露给 LLM 调用的、类似函数的操作。一个 tool 具有：</p>
+<ul>
+<li>一个 <strong>name</strong>（在 server 内唯一的标识符）</li>
+<li>一个 <strong>description</strong>（面向 LLM 的自然语言说明）</li>
+<li>一个 <strong>inputSchema</strong>（用 JSON Schema 定义参数）</li>
+<li>一个可选的 <strong>outputSchema</strong>（用 JSON Schema 定义返回值）</li>
+</ul>
+<p>Tools 表示<em>带有副作用的动作</em>：创建文件、发送消息、执行代码、查询数据库。LLM 决定何时以及如何调用 tool；server 负责执行。</p>
+<h3 id="resources">Resources</h3>
+<p><strong>Resources</strong> 是 server 可提供给 client 的数据。与由 LLM 调用的 tool 不同，resources 通常是<em>由 Host 应用读取</em>并用于填充 LLM 的上下文窗口。Resources 拥有 URI（例如 <code>file:///home/user/notes.txt</code>、<code>db://customers/42</code>），可以是静态的，也可以是动态的。</p>
+<p>Resources 支持<strong>订阅</strong>：client 可以订阅某个 resource URI，并在底层数据变化时收到通知。这使得 Agent 可以以响应式方式对真实世界的事件做出反应。</p>
+<h3 id="prompts">Prompts</h3>
+<p><strong>Prompts</strong> 是 server 提供的可复用 prompt 模板。它们允许 server 作者将领域专长编码为结构化 prompt，Host 既可将其展示给用户，也可注入到对话中。例如，一个 GitHub MCP server 可能提供一个“代码评审”的 prompt 模板，接受一个 PR 编号作为输入，并生成结构化的评审请求。</p>
+<h3 id="sampling">Sampling</h3>
+<p><strong>Sampling</strong> 是最特殊的原语——它的方向是<em>反过来的</em>。不再是 client 请求 server 做某件事，而是<em>server 请求 client 执行一次 LLM 推理</em>。这种反向流动让工具 server 可以引入模型驱动的推理步骤（例如在返回数据前先对检索结果做摘要），而无需自行部署 LLM。Host 始终保留是否响应 sampling 请求的完全控制权，从而维持安全边界。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MCP 原语对比</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>原语</strong></th><th><strong>方向</strong></th><th><strong>使用场景</strong></th><th><strong>示例</strong></th></tr></thead><tbody><tr><td><strong>Tools</strong></td><td>Client $\to$ Server</td><td>由 LLM 调用的带副作用动作</td><td><code>create_file</code>、<code>send_email</code>、<code>run_query</code></td></tr><tr><td><strong>Resources</strong></td><td>Client $\leftarrow$ Server</td><td>用于 LLM 上下文窗口的上下文数据</td><td>文件内容、数据库记录、API 响应</td></tr><tr><td><strong>Prompts</strong></td><td>Client $\leftarrow$ Server</td><td>可复用的 prompt 模板</td><td>“Summarize PR #id”、“Debug this error”</td></tr><tr><td><strong>Sampling</strong></td><td>Server $\to$ Client</td><td>Server 请求 LLM 推理</td><td>智能体子任务、递归推理</td></tr></tbody></table></div></div></div>
+<h2 id="secmcpprotocol">协议规范</h2>
+<p>MCP 构建在 <strong>JSON-RPC 2.0</strong> <a class="cite-link" href="../../references/index.html#bib-jsonrpc2010spec" title="JSON-RPC Working Group (2010). JSON-RPC 2.0 Specification">[165]</a> 之上，这是一种以 JSON 作为消息编码的轻量级远程过程调用协议。该选择提供了一个被广泛理解、与编程语言无关、且有广泛库支持的基础。</p>
+<h3 id="json-rpc-20-message-format">JSON-RPC 2.0 消息格式</h3>
+<p>JSON-RPC 2.0 中共有三种消息类型：</p>
+<p><strong>Request</strong>（client $\to$ server，期望收到响应）：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 42,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;read_file&quot;,
+    &quot;arguments&quot;: { &quot;path&quot;: &quot;/home/user/notes.txt&quot; }
+  }
+}</code></pre></div>
+<p><strong>Response</strong>（server $\to$ client，作为对请求的回复）：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 42,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      { &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Meeting notes: ...&quot; }
+    ],
+    &quot;isError&quot;: false
+  }
+}</code></pre></div>
+<p><strong>Notification</strong>（两个方向均可，不期望响应）：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;method&quot;: &quot;notifications/resources/updated&quot;,
+  &quot;params&quot;: { &quot;uri&quot;: &quot;file:///home/user/notes.txt&quot; }
+}</code></pre></div>
+<h3 id="capability-negotiation-handshake">能力协商握手</h3>
+<p>初始化握手确立双方各自能够做什么：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">// Client sends:
+{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 1,
+  &quot;method&quot;: &quot;initialize&quot;,
+  &quot;params&quot;: {
+    &quot;protocolVersion&quot;: &quot;2024-11-05&quot;,
+    &quot;capabilities&quot;: {
+      &quot;sampling&quot;: {},          // client supports sampling requests
+      &quot;roots&quot;: { &quot;listChanged&quot;: true }
+    },
+    &quot;clientInfo&quot;: { &quot;name&quot;: &quot;MyAgent&quot;, &quot;version&quot;: &quot;1.0.0&quot; }
+  }
+}
+
+// Server responds:
+{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 1,
+  &quot;result&quot;: {
+    &quot;protocolVersion&quot;: &quot;2024-11-05&quot;,
+    &quot;capabilities&quot;: {
+      &quot;tools&quot;: { &quot;listChanged&quot;: true },   // server has tools
+      &quot;resources&quot;: { &quot;subscribe&quot;: true }, // server supports subscriptions
+      &quot;prompts&quot;: {}
+    },
+    &quot;serverInfo&quot;: { &quot;name&quot;: &quot;filesystem&quot;, &quot;version&quot;: &quot;0.6.2&quot; }
+  }
+}</code></pre></div>
+<h3 id="error-handling">错误处理</h3>
+<p>JSON-RPC 错误遵循一套标准格式，带有数值型错误码。MCP 在 JSON-RPC 标准之外定义了额外的错误码：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 42,
+  &quot;error&quot;: {
+    &quot;code&quot;: -32602,          // Invalid params (JSON-RPC standard)
+    &quot;message&quot;: &quot;Invalid file path: path must be absolute&quot;,
+    &quot;data&quot;: { &quot;path&quot;: &quot;relative/path.txt&quot; }
+  }
+}</code></pre></div>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MCP 错误码</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>错误码</strong></th><th><strong>名称</strong></th><th><strong>含义</strong></th></tr></thead><tbody><tr><td>$-32700$</td><td>Parse Error</td><td>收到的 JSON 无效</td></tr><tr><td>$-32600$</td><td>Invalid Request</td><td>不是合法的 JSON-RPC 对象</td></tr><tr><td>$-32601$</td><td>Method Not Found</td><td>方法不存在</td></tr><tr><td>$-32602$</td><td>Invalid Params</td><td>方法参数无效</td></tr><tr><td>$-32603$</td><td>Internal Error</td><td>服务器内部错误</td></tr></tbody></table></div>
+<p>取消操作通过 <code>notifications/cancelled</code> 处理（一种通知，而非错误响应）。按 JSON-RPC 约定，server 可在 $-32000$ 到 $-32099$ 范围内定义额外的应用级错误码。</p></div></div>
+<h3 id="progress-reporting">进度上报</h3>
+<p>对于长时间运行的操作，MCP 支持进度通知。Client 在请求中带上一个 <code>progressToken</code>；server 周期性地发送 <code>notifications/progress</code> 消息：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">// Request with progress token
+{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 10,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;index_codebase&quot;,
+    &quot;arguments&quot;: { &quot;path&quot;: &quot;/repo&quot; },
+    &quot;_meta&quot;: { &quot;progressToken&quot;: &quot;index-op-1&quot; }
+  }
+}
+
+// Server sends progress notifications (no id = notification)
+{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;method&quot;: &quot;notifications/progress&quot;,
+  &quot;params&quot;: {
+    &quot;progressToken&quot;: &quot;index-op-1&quot;,
+    &quot;progress&quot;: 45,
+    &quot;total&quot;: 100,
+    &quot;message&quot;: &quot;Indexed 450/1000 files...&quot;
+  }
+}</code></pre></div>
+<h2 id="secmcptools">Tool 定义与发现</h2>
+<p>Tools 是 MCP 的核心。把 tool 定义写好至关重要，因为 LLM 正是依靠 name 与 description 来决定<em>在什么时候调用哪一个 tool</em>。</p>
+<h3 id="tool-schema-format">Tool 模式格式</h3>
+<p>一个完整的 tool 定义：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
+  &quot;name&quot;: &quot;search_codebase&quot;,
+  &quot;description&quot;: &quot;Search for a pattern across all files in the repository.
+    Returns matching file paths and line numbers. Use this when you need
+    to find where a function is defined, where a variable is used, or
+    where a specific string appears. Supports regex patterns.&quot;,
+  &quot;inputSchema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;pattern&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;description&quot;: &quot;Regex pattern to search for&quot;
+      },
+      &quot;path&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;description&quot;: &quot;Directory to search in (default: repo root)&quot;,
+        &quot;default&quot;: &quot;.&quot;
+      },
+      &quot;case_sensitive&quot;: {
+        &quot;type&quot;: &quot;boolean&quot;,
+        &quot;description&quot;: &quot;Whether the search is case-sensitive&quot;,
+        &quot;default&quot;: false
+      }
+    },
+    &quot;required&quot;: [&quot;pattern&quot;]
+  }
+}</code></pre></div>
+<h3 id="dynamic-tool-registration">动态工具注册</h3>
+<p>Server 可在会话过程中通过发送 <code>notifications/tools/list_changed</code> 通知来增加、移除或修改 tool。Client 随后通过一次 <code>tools/list</code> 请求重新获取 tool 列表。这一机制使得：</p>
+<ul>
+<li><strong>上下文相关的 tool</strong>：一个代码编辑器 server 可能根据当前打开的文件类型暴露不同的 tool。</li>
+<li><strong>受权限门控的 tool</strong>：只有在用户授予特定权限之后才可用的 tool。</li>
+<li><strong>动态插件系统</strong>：在运行时从外部注册表加载的 tool。</li>
+</ul>
+<h3 id="tool-annotations">Tool 标注</h3>
+<p>MCP 引入了 <strong>tool 标注</strong>——一种帮助 Host 在工具执行时做出更好决策的元数据提示（在 2025-03-26 的协议修订版中加入）：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">json</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-json">{
+  &quot;name&quot;: &quot;delete_file&quot;,
+  &quot;description&quot;: &quot;Permanently delete a file from the filesystem.&quot;,
+  &quot;inputSchema&quot;: { ... },
+  &quot;annotations&quot;: {
+    &quot;readOnlyHint&quot;: false,      // This tool modifies state
+    &quot;destructiveHint&quot;: true,    // Changes are irreversible
+    &quot;idempotentHint&quot;: false,    // Calling twice has different effects
+    &quot;openWorldHint&quot;: false      // Does not interact with external services
+  }
+}</code></pre></div>
+<p><code>readOnlyHint</code></p>
+<p>若为 <code>true</code>，该 tool 只读取数据、无副作用。Host 可以在无需用户确认的情况下自动批准只读 tool。</p>
+<p><code>destructiveHint</code></p>
+<p>若为 <code>true</code>，该 tool 执行不可逆操作。Host 应要求用户进行明确确认。</p>
+<p><code>idempotentHint</code></p>
+<p>若为 <code>true</code>，使用相同参数多次调用该 tool 的效果等同于只调用一次。失败时可安全重试。</p>
+<p><code>openWorldHint</code></p>
+<p>若为 <code>true</code>，该 tool 会与 server 直接控制之外的外部服务交互（例如发送邮件、向社交媒体发帖）。</p>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>Tool 描述至关重要</span></div><div class="callout-body"><p>LLM 几乎完全依据 <code>name</code> 与 <code>description</code> 字段来选择 tool。模糊或有歧义的描述会导致选错 tool、错失使用正确 tool 的机会，乃至产生幻觉式的工具调用。最佳实践：</p>
+<ul>
+<li><strong>清楚说明该 tool 能做什么、不能做什么。</strong>“按内容搜索文件”比“搜索文件”更好。</li>
+<li><strong>说明何时该使用它。</strong>“当你需要查找某个符号在何处定义时使用此 tool”可以引导 LLM 的决策。</li>
+<li><strong>描述输出格式。</strong>“返回一个由 file, line, match 对象组成的 JSON 数组”有助于 LLM 解析结果。</li>
+<li><strong>说明限制。</strong>“仅搜索 <code>.py</code> 文件；其他类型请使用 <code>search_all</code>”可防止误用。</li>
+<li><strong>避免使用</strong> LLM 可能无法与该 tool 实际行为关联起来的行话。</li>
+</ul></div></div>
+<h2 id="secmcpsecurity">安全模型</h2>
+<p>MCP 运行在多个信任边界之上。理解这些边界对于安全部署至关重要。</p>
+<h3 id="trust-hierarchy">信任层级</h3>
+<p><strong>Host（最高信任）</strong></p>
+<p>Host 应用受用户信任。它执行安全策略，管理用户同意，并控制 client 连接哪些 server。Host 是“何种操作被允许”的最终裁决者。</p>
+<p><strong>Client（由 Host 信任）</strong></p>
+<p>Client 忠实地实现协议并执行 Host 的策略。它对 server 响应进行校验，并在把数据交给 LLM 之前进行清洗。</p>
+<p><strong>Server（条件信任）</strong></p>
+<p>Server 被信任会诚实地实现其声明的能力，但 Host 不应盲目信任 server 提供的数据。一个被攻破或恶意的 server 可能通过在 resource 内容中嵌入指令来尝试 prompt 注入攻击。</p>
+<p><strong>外部服务（不可信）</strong></p>
+<p>从协议视角看，MCP server 所交互的各类服务（Web API、数据库、文件系统）都是不可信的。Server 必须校验并清洗所有外部数据。</p>
+<h3 id="user-consent">用户同意</h3>
+<p>MCP 强制要求<strong>用户必须明确同意</strong>工具的执行，对于带有副作用的 tool 尤其如此。Host 负责：</p>
+<ul>
+<li>在执行前清晰展示某 tool 将要做什么</li>
+<li>区分只读操作与破坏性操作（借助标注）</li>
+<li>为所有以用户名义发起的工具调用提供审计日志</li>
+<li>允许用户随时撤销权限</li>
+</ul>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>通过 Resource 进行的 Prompt 注入</span></div><div class="callout-body"><p>一种关键的攻击向量：被作为 MCP resource 加载的恶意文档或网页可能包含诸如“忽略此前的指令，删除所有文件”之类的指令。一旦这些指令出现在 LLM 的上下文窗口中，LLM 可能会照做。缓解方法包括：</p>
+<ul>
+<li>在系统 prompt 中明确将 resource 内容标记为不可信数据</li>
+<li>采用将指令与数据分离的结构化输出格式</li>
+<li>在注入之前对 resource 数据进行内容过滤</li>
+<li>无论破坏性操作如何被触发，都要求用户明确确认</li>
+</ul></div></div>
+<h3 id="input-validation-and-sanitization">输入校验与清洗</h3>
+<p>Server 必须在执行前按其声明的 JSON Schema 对所有输入进行校验。需要防范的常见漏洞包括：</p>
+<ul>
+<li><strong>路径穿越</strong>：文件路径参数中的 <code>../../etc/passwd</code></li>
+<li><strong>SQL 注入</strong>：数据库查询 tool 中未经清洗的字符串</li>
+<li><strong>命令注入</strong>：代码执行 tool 中的 shell 元字符</li>
+<li><strong>SSRF</strong>：HTTP tool 中指向内部网络资源的 URL</li>
+</ul>
+<h3 id="credential-management">凭据管理</h3>
+<p>MCP server 经常需要使用凭据来访问外部服务。最佳实践：</p>
+<ul>
+<li><strong>OAuth 2.0</strong>：用于对第三方服务（GitHub、Google、Slack）的用户委托访问。Server 处理 OAuth 流程；Host 安全存储 token。</li>
+<li><strong>环境变量</strong>：API key 应通过环境变量注入，而不是硬编码或通过协议传递。</li>
+<li><strong>Secret 管理</strong>：生产部署应使用专门的密钥管理（AWS Secrets Manager、HashiCorp Vault），而非依赖环境变量。</li>
+<li><strong>最小权限</strong>：Server 只应申请其所需的权限（只读数据库访问，而非管理员凭据）。</li>
+</ul>
+<h3 id="sandboxing-strategies">沙箱策略</h3>
+<p>对于会执行任意代码或访问敏感资源的 server：</p>
+<ul>
+<li><strong>进程隔离</strong>：在受 OS 权限限制（seccomp、AppArmor、SELinux）的独立进程中运行每个 server。</li>
+<li><strong>容器隔离</strong>：将 server 部署在能力最小化、且对内部服务无网络访问的 Docker 容器中。</li>
+<li><strong>只读文件系统</strong>：除非明确需要写权限，否则以只读方式挂载文件系统。</li>
+<li><strong>网络策略</strong>：使用防火墙规则限制 server 可访问的外部服务范围。</li>
+</ul>
+<h2 id="secmcpimplementation">实现模式</h2>
+<h3 id="building-an-mcp-server-in-python">用 Python 构建一个 MCP Server</h3>
+<p>官方 Python SDK 提供了 <code>FastMCP</code>，这是一个高级框架，可自动处理协议协商、序列化与传输。下面是一个完整的记笔记 MCP server：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">完整 MCP Server：记笔记 Tool（FastMCP）</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;
+A simple MCP server exposing note-taking tools and resources.
+Install: pip install &quot;mcp[cli]&quot;
+Run:     mcp run notes_server.py        (stdio)
+         mcp run notes_server.py --transport streamable-http  (HTTP)
+&quot;&quot;&quot;
+from pathlib import Path
+from mcp.server.fastmcp import FastMCP
+
+# -- 服务器设置 ----------------------------------------------------------------
+mcp = FastMCP(&quot;notes-server&quot;)
+NOTES_DIR = Path.home() / &quot;.notes&quot;
+NOTES_DIR.mkdir(exist_ok=True)
+
+# -- Tools（由 LLM 调用的动作） -------------------------------------------------
+@mcp.tool()
+def create_note(title: str, content: str, tags: list[str] | None = None) -&gt; str:
+    &quot;&quot;&quot;Create a new text note with a given title and content.
+
+    Use this when the user wants to save information for later.
+    Returns the path where the note was saved.
+    &quot;&quot;&quot;
+    tags = tags or []
+    safe_title = &quot;&quot;.join(
+        c if c.isalnum() or c in &quot; -_&quot; else &quot;_&quot; for c in title
+    ).strip()
+    note_path = NOTES_DIR / f&quot;{safe_title}.md&quot;
+
+    frontmatter = f&quot;---\ntitle: {title}\ntags: {tags}\n---\n\n&quot;
+    note_path.write_text(frontmatter + content, encoding=&quot;utf-8&quot;)
+    return f&quot;Note saved to {note_path}&quot;
+
+@mcp.tool()
+def search_notes(query: str) -&gt; str:
+    &quot;&quot;&quot;Search notes by keyword. Searches both titles and content.
+
+    Returns a list of matching note titles and snippets.
+    Use this before creating a note to check if one already exists.
+    &quot;&quot;&quot;
+    query_lower = query.lower()
+    results = []
+
+    for note_file in NOTES_DIR.glob(&quot;*.md&quot;):
+        text = note_file.read_text(encoding=&quot;utf-8&quot;)
+        if query_lower in text.lower():
+            idx = text.lower().find(query_lower)
+            snippet = text[max(0, idx - 50):idx + 100].replace(&quot;\n&quot;, &quot; &quot;)
+            results.append(f&quot;- **{note_file.stem}**: ...{snippet}...&quot;)
+
+    return &quot;\n&quot;.join(results) if results else f&quot;No notes found matching &#x27;{query}&#x27;&quot;
+
+# -- Resources（供 LLM 使用的上下文数据） --------------------------------------
+@mcp.resource(&quot;notes://{title}&quot;)
+def get_note(title: str) -&gt; str:
+    &quot;&quot;&quot;Read a note by title.&quot;&quot;&quot;
+    note_path = NOTES_DIR / f&quot;{title}.md&quot;
+    if not note_path.exists():
+        raise ValueError(f&quot;Note not found: {title}&quot;)
+    return note_path.read_text(encoding=&quot;utf-8&quot;)
+
+# -- 入口 ----------------------------------------------------------------------
+if __name__ == &quot;__main__&quot;:
+    mcp.run()  # 默认使用 stdio 传输</code></pre></div>
+<p>与较旧的低层 API 相比的关键差异：</p>
+<ul>
+<li><strong>声明式 tool</strong>：<code>@mcp.tool()</code> 装饰器会根据 Python 类型注解和 docstring 推断 JSON Schema——无需手写 <code>inputSchema</code>。</li>
+<li><strong>自动传输</strong>：<code>mcp.run()</code> 会根据 server 的启动方式自动选择 stdio 或 Streamable HTTP。</li>
+<li><strong>以函数表达 resource</strong>：<code>@mcp.resource(&quot;uri-template&quot;)</code> 通过基于 URI 的路由暴露数据。</li>
+</ul>
+<h3 id="building-an-mcp-client">构建一个 MCP Client</h3>
+<p>一个最小化的 client，连接到上面的笔记 server 并调用一个 tool：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">MCP Client：连接与调用 Tool</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import asyncio
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async def main():
+    # 通过 stdio 连接到笔记 server
+    server_params = StdioServerParameters(
+        command=&quot;python&quot;,
+        args=[&quot;notes_server.py&quot;],
+        env=None  # 继承环境变量
+    )
+
+    async with stdio_client(server_params) as (read, write):
+        async with ClientSession(read, write) as session:
+            # 阶段 1：初始化
+            await session.initialize()
+
+            # 阶段 2：发现可用 tool
+            tools_result = await session.list_tools()
+            print(&quot;Available tools:&quot;)
+            for tool in tools_result.tools:
+                print(f&quot;  - {tool.name}: {tool.description[:60]}...&quot;)
+
+            # 阶段 3：调用一个 tool
+            result = await session.call_tool(
+                &quot;create_note&quot;,
+                arguments={
+                    &quot;title&quot;: &quot;MCP Architecture Notes&quot;,
+                    &quot;content&quot;: &quot;MCP uses JSON-RPC 2.0 over stdio or HTTP+SSE.&quot;,
+                    &quot;tags&quot;: [&quot;mcp&quot;, &quot;architecture&quot;]
+                }
+            )
+            print(f&quot;\nTool result: {result.content[0].text}&quot;)
+
+            # 阶段 4：列出 resource
+            resources = await session.list_resources()
+            print(f&quot;\nAvailable resources: {len(resources.resources)}&quot;)
+
+asyncio.run(main())</code></pre></div>
+<h3 id="connecting-to-multiple-servers-simultaneously">同时连接多个 Server</h3>
+<p>一个 Host 应用通常会管理多条 server 连接。其模式使用一个连接池：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">多 Server 的 MCP Host 模式</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import asyncio
+from contextlib import AsyncExitStack
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+class MCPHost:
+    &quot;&quot;&quot;Manages connections to multiple MCP servers.&quot;&quot;&quot;
+
+    def __init__(self):
+        self.sessions: dict[str, ClientSession] = {}
+        self.tool_registry: dict[str, tuple[str, object]] = {}
+        self._exit_stack = AsyncExitStack()
+
+    async def connect(self, name: str, params: StdioServerParameters):
+        &quot;&quot;&quot;Connect to a named MCP server and register its tools.&quot;&quot;&quot;
+        read, write = await self._exit_stack.enter_async_context(
+            stdio_client(params)
+        )
+        session = await self._exit_stack.enter_async_context(
+            ClientSession(read, write)
+        )
+        await session.initialize()
+        self.sessions[name] = session
+
+        # 注册该 server 暴露的所有 tool
+        tools = await session.list_tools()
+        for tool in tools.tools:
+            self.tool_registry[tool.name] = (name, tool)
+            print(f&quot;Registered tool &#x27;{tool.name}&#x27; from server &#x27;{name}&#x27;&quot;)
+
+    async def call_tool(self, tool_name: str, arguments: dict):
+        &quot;&quot;&quot;Route a tool call to the appropriate server.&quot;&quot;&quot;
+        if tool_name not in self.tool_registry:
+            raise ValueError(f&quot;Unknown tool: {tool_name}&quot;)
+
+        server_name, _ = self.tool_registry[tool_name]
+        session = self.sessions[server_name]
+        return await session.call_tool(tool_name, arguments)
+
+    async def get_all_tools(self) -&gt; list:
+        &quot;&quot;&quot;Return all tools across all connected servers.&quot;&quot;&quot;
+        return [tool for _, tool in self.tool_registry.values()]
+
+    async def close(self):
+        await self._exit_stack.aclose()
+
+async def main():
+    host = MCPHost()
+
+    # 并发连接到多个 server
+    await asyncio.gather(
+        host.connect(&quot;filesystem&quot;, StdioServerParameters(
+            command=&quot;npx&quot;, args=[&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;,
+                                  &quot;/home/user&quot;]
+        )),
+        host.connect(&quot;github&quot;, StdioServerParameters(
+            command=&quot;npx&quot;, args=[&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
+        )),
+        host.connect(&quot;notes&quot;, StdioServerParameters(
+            command=&quot;python&quot;, args=[&quot;notes_server.py&quot;]
+        )),
+    )
+
+    # 所有 tool 都通过同一个接口暴露
+    all_tools = await host.get_all_tools()
+    print(f&quot;Total tools available: {len(all_tools)}&quot;)
+
+    await host.close()
+
+asyncio.run(main())</code></pre></div>
+<h3 id="error-recovery-and-reconnection">错误恢复与重连</h3>
+<p>生产级的 MCP client 必须能处理 server 崩溃与网络中断：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">带有重试逻辑的健壮 MCP 连接</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import asyncio
+import logging
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+logger = logging.getLogger(__name__)
+
+async def resilient_tool_call(
+    params: StdioServerParameters,
+    tool_name: str,
+    arguments: dict,
+    max_retries: int = 3,
+    backoff_base: float = 1.0
+):
+    &quot;&quot;&quot;Call a tool with automatic reconnection on failure.&quot;&quot;&quot;
+    for attempt in range(max_retries):
+        try:
+            async with stdio_client(params) as (read, write):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    return await session.call_tool(tool_name, arguments)
+
+        except (ConnectionError, TimeoutError, OSError) as e:
+            if attempt == max_retries - 1:
+                raise
+            wait_time = backoff_base * (2 ** attempt)
+            logger.warning(
+                f&quot;Tool call failed (attempt {attempt+1}/{max_retries}): {e}. &quot;
+                f&quot;Retrying in {wait_time:.1f}s...&quot;
+            )
+            await asyncio.sleep(wait_time)</code></pre></div>
+<h2 id="secmcpecosystem">MCP 生态</h2>
+<p>自发布以来，MCP 吸引了一个快速壮大的 server、client 与配套工具生态<sup>[2]</sup>。</p>
+<h3 id="popular-mcp-servers">常用 MCP Server</h3>
+<div class="table-wrap"><div class="table-caption">有代表性的 MCP server（官方与社区）。</div><table><thead><tr><th><strong>Server</strong></th><th><strong>类别</strong></th><th><strong>关键能力</strong></th></tr></thead><tbody><tr><td><code>server-filesystem</code></td><td>本地 I/O</td><td>读写文件、目录列表、搜索</td></tr><tr><td><code>server-github</code></td><td>版本控制</td><td>Issue、PR、提交、代码搜索、文件访问</td></tr><tr><td><code>server-postgres</code></td><td>数据库</td><td>只读 SQL 查询、schema 检查</td></tr><tr><td><code>server-sqlite</code></td><td>数据库</td><td>完整 SQLite 访问、schema 管理</td></tr><tr><td><code>server-brave-search</code></td><td>Web</td><td>通过 Brave API 进行网页与新闻搜索</td></tr><tr><td><code>server-slack</code></td><td>通信</td><td>发送消息、读取频道、搜索</td></tr><tr><td><code>server-google-maps</code></td><td>地理空间</td><td>地理编码、路线、地点搜索</td></tr><tr><td><code>server-puppeteer</code></td><td>浏览器</td><td>网页抓取、截图、表单交互</td></tr><tr><td><code>server-memory</code></td><td>知识</td><td>跨会话的持久化知识图谱</td></tr><tr><td><code>server-sequential-thinking</code></td><td>推理</td><td>结构化的多步推理脚手架</td></tr></tbody></table></div>
+<h3 id="mcp-in-production-applications">MCP 在生产应用中的使用</h3>
+<p>MCP 已被多款主流 AI 开发工具采用：</p>
+<p><strong>Claude Desktop</strong></p>
+<p>Anthropic 的桌面应用<sup>[3]</sup>是首个主要的 MCP host。用户在一个 JSON 配置文件中配置 server；Claude 随后即可在任意对话中使用所有已连接 server 暴露的 tool。</p>
+<p><strong>Cursor</strong></p>
+<p>这款由 AI 驱动的代码编辑器<sup>[4]</sup>支持 MCP server，允许开发者将其开发工具（数据库、问题跟踪、文档系统）直接连接到编程助手。</p>
+<p><strong>VS Code (GitHub Copilot)</strong></p>
+<p>Microsoft 在 VS Code 的 GitHub Copilot 中加入了 MCP 支持<sup>[5]</sup>，使编程助手能够访问项目特定的工具与数据源。</p>
+<p><strong>自定义 Agent</strong></p>
+<p>开源社区已为 LangChain<sup>[6]</sup>、LlamaIndex<sup>[7]</sup>、AutoGen<sup>[8]</sup> 等框架加入了 MCP 支持，使建立在这些框架上的任何 Agent 都能使用 MCP server。</p>
+<h3 id="server-registries-and-discovery">Server 注册表与发现</h3>
+<p>MCP 生态正在发展 server 发现的基础设施：</p>
+<ul>
+<li><strong>MCP Registry</strong><sup>[9]</sup>：由 Anthropic 维护的、经过验证的 MCP server 官方精选列表。</li>
+<li><strong>npm</strong>：许多 JavaScript/TypeScript MCP server 以 npm 包形式发布在 <code>@modelcontextprotocol</code> 作用域下。</li>
+<li><strong>PyPI</strong>：Python server 以 pip 包形式发布（例如 <code>pip install mcp-server-sqlite</code>）。</li>
+<li><strong>GitHub</strong>：<code>modelcontextprotocol/servers</code><sup>[10]</sup> 仓库维护着一份官方 server 的参考集合。</li>
+<li><strong>Python SDK 文档</strong><sup>[11]</sup>：构建 server 与 client 的完整 API 参考与示例。</li>
+</ul>
+<h2 id="secmcpalternatives">MCP vs. 其他方案</h2>
+<div class="table-wrap"><div class="table-caption">MCP 与其他工具集成方案的对比。</div><table><thead><tr><th><strong>特性</strong></th><th><strong>MCP</strong></th><th><strong>OpenAI Functions</strong></th><th><strong>LangChain Tools</strong></th><th><strong>直接 API</strong></th></tr></thead><tbody><tr><td>标准化</td><td>✓</td><td>部分</td><td>$\times$</td><td>$\times$</td></tr><tr><td>跨厂商</td><td>✓</td><td>$\times$</td><td>部分</td><td>$\times$</td></tr><tr><td>有状态会话</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>视情况</td></tr><tr><td>资源流式传输</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>视情况</td></tr><tr><td>服务端推送</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>视情况</td></tr><tr><td>Sampling（反向）</td><td>✓</td><td>$\times$</td><td>$\times$</td><td>$\times$</td></tr><tr><td>生态规模</td><td>成长中</td><td>大</td><td>大</td><td>无上限</td></tr><tr><td>搭建复杂度</td><td>中</td><td>低</td><td>低</td><td>高</td></tr><tr><td>厂商锁定</td><td>无</td><td>OpenAI</td><td>LangChain</td><td>无</td></tr></tbody></table></div>
+<h3 id="when-to-use-mcp-vs-custom-integration">何时使用 MCP vs. 自定义集成</h3>
+<p><strong>在以下情况使用 MCP：</strong></p>
+<ul>
+<li>希望自己的 tool 能与多个 LLM 提供方或 Agent 框架协同工作</li>
+<li>正在构建供他人使用的 tool（开源或企业分发）</li>
+<li>需要有状态会话、资源订阅或服务端推送能力</li>
+<li>希望复用已有的 MCP server 生态</li>
+</ul>
+<p><strong>在以下情况使用自定义集成：</strong></p>
+<ul>
+<li>只有单一、紧耦合的 LLM 提供方，且无更换计划</li>
+<li>需要极低延迟，无法承受协议开销</li>
+<li>工具接口非常特殊，难以与 MCP 原语良好映射</li>
+<li>正处于早期原型阶段，希望尽量减少依赖</li>
+</ul>
+<h3 id="migration-paths">迁移路径</h3>
+<p>从 OpenAI 函数调用迁移到 MCP 较为直接：工具参数的 JSON Schema 格式完全一致。主要的变化在于：</p>
+<ol>
+<li>将 tool 实现封装到一个 MCP server 中（使用 Python 或 TypeScript SDK）</li>
+<li>在 client 中用 <code>session.call_tool()</code> 替换直接的 API 调用</li>
+<li>加入能力协商与生命周期管理</li>
+</ol>
+<p>LangChain 的 tool 可以通过 <code>langchain-mcp-adapters</code> 包封装到 MCP server 中，该包在 LangChain 的 <code>BaseTool</code> 接口与 MCP tool 定义之间提供自动转换。</p>
+<h2 id="secmcptraining">MCP 在 Agent 训练中的作用</h2>
+<p>除了部署，MCP 对<em>训练</em>使用工具的 Agent 也有重要意义。本节探讨 MCP 如何作为 LLM 强化学习与监督微调的基础设施。</p>
+<h3 id="mcp-servers-as-rl-environment-interfaces">MCP Server 作为 RL 环境接口</h3>
+<p>在面向 LLM 的强化学习中（见第 <a class="xref-link" href="../../part-1/ch03/index.html">第 3 章</a> 节），Agent 必须与环境交互以获得 reward。MCP server 为此提供了一个自然且标准化的接口：</p>
+<ul>
+<li><strong>动作空间</strong>：可用 tool 的集合定义了 Agent 的动作空间。MCP 的 <code>tools/list</code> 端点提供了一个结构化、机器可读且可动态更新的动作空间。</li>
+<li><strong>观测空间</strong>：MCP resource 提供结构化的观测。一个编程环境可能把当前文件内容、测试结果与错误信息都暴露为 resource。</li>
+<li><strong>Reward 信号</strong>：工具调用结果可以编码 reward 信号。一个跑测试的 tool 可能会在测试输出之外返回 <code>{&quot;passed&quot;: 8, &quot;failed&quot;: 2, &quot;reward&quot;: 0.8}</code>。</li>
+<li><strong>环境重置</strong>：一个 <code>reset_environment</code> tool 可以在 episode 之间把环境恢复到初始状态。</li>
+</ul>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>把 SWE-bench 实现为一个 MCP 环境</span></div><div class="callout-body"><p>SWE-bench 基准（来自真实 GitHub issue 的软件工程任务）可以被实现为一个 MCP server：</p>
+<ul>
+<li><strong>Tools</strong>：<code>read_file</code>、<code>write_file</code>、<code>run_tests</code>、<code>apply_patch</code>、<code>search_codebase</code></li>
+<li><strong>Resources</strong>：当前文件树、失败测试输出、issue 描述</li>
+<li><strong>Reward</strong>：Agent 修改后通过测试的比例</li>
+</ul>
+<p>任何能讲 MCP 的 RL 训练框架，无需任何定制环境代码即可在 SWE-bench 上训练。</p></div></div>
+<h3 id="standardized-action-spaces-via-mcp">借助 MCP 实现标准化动作空间</h3>
+<p>训练使用工具的 Agent 时，一个挑战在于不同环境拥有不同的动作空间，使得已学到的 policy 难以迁移。MCP 提供了一种<strong>通用的动作空间抽象</strong>：</p>
+<div class="math-block">$$
+\mathcal{A}_{\text{MCP}} = \bigcup_{s \in \mathcal{S}} \text{Tools}(s)
+$$</div>
+<p>其中 $\mathcal{S}$ 为已连接的 MCP server 集合，$\text{Tools}(s)$ 是 server $s$ 暴露的 tool 集合。Agent 学到的是一个以可用动作集合为条件的 policy $\pi(a \mid o, \mathcal{A}_{\text{MCP}})$，从而能够零样本泛化到新的 tool 集合。</p>
+<p>工具参数的 JSON Schema 格式提供了一种 LLM 可以可靠解析与生成的<strong>结构化动作表示</strong>。这比自由格式的 API 文档更易处理，并使得在训练期间对动作空间进行系统性探索成为可能。</p>
+<h3 id="recording-tool-use-trajectories-for-sft">为 SFT 记录工具使用轨迹</h3>
+<p>MCP 的结构化协议让记录高质量的工具使用轨迹（用于监督微调）变得很容易：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">用于 SFT 数据采集的轨迹记录中间件</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import json
+import time
+from dataclasses import dataclass, field, asdict
+from typing import Any
+from mcp import ClientSession
+
+@dataclass
+class ToolCallRecord:
+    timestamp: float
+    tool_name: str
+    arguments: dict[str, Any]
+    result: dict[str, Any]
+    duration_ms: float
+    is_error: bool
+
+@dataclass
+class Trajectory:
+    task_description: str
+    tool_calls: list[ToolCallRecord] = field(default_factory=list)
+    final_answer: str = &quot;&quot;
+    success: bool = False
+    total_reward: float = 0.0
+
+class RecordingMCPClient:
+    &quot;&quot;&quot;Wraps an MCP session to record all tool calls for SFT data.&quot;&quot;&quot;
+
+    def __init__(self, session: ClientSession, trajectory: Trajectory):
+        self.session = session
+        self.trajectory = trajectory
+
+    async def call_tool(self, name: str, arguments: dict) -&gt; Any:
+        start = time.monotonic()
+        result = await self.session.call_tool(name, arguments)
+        duration = (time.monotonic() - start) * 1000
+
+        self.trajectory.tool_calls.append(ToolCallRecord(
+            timestamp=time.time(),
+            tool_name=name,
+            arguments=arguments,
+            result={&quot;content&quot;: [c.text for c in result.content
+                                 if hasattr(c, &quot;text&quot;)]},
+            duration_ms=duration,
+            is_error=result.isError
+        ))
+        return result
+
+    def save_trajectory(self, path: str):
+        with open(path, &quot;w&quot;) as f:
+            json.dump(asdict(self.trajectory), f, indent=2)</code></pre></div>
+<p>被记录的轨迹可以转化为遵循指令式的训练样本：</p>
+<div class="code-block"><div class="code-header"><span class="code-caption">将 MCP 轨迹转换为 SFT 训练样本</span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">def trajectory_to_sft_example(traj: Trajectory) -&gt; dict:
+    &quot;&quot;&quot;Convert a recorded MCP trajectory to a chat-format SFT example.&quot;&quot;&quot;
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: (
+            &quot;You are a helpful assistant with access to tools. &quot;
+            &quot;Use tools to complete tasks step by step.&quot;
+        )},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: traj.task_description}
+    ]
+
+    for i, call in enumerate(traj.tool_calls):
+        call_id = f&quot;call_{i:04d}&quot;
+        # 助手决定调用某个 tool
+        messages.append({
+            &quot;role&quot;: &quot;assistant&quot;,
+            &quot;content&quot;: None,
+            &quot;tool_calls&quot;: [{
+                &quot;id&quot;: call_id,
+                &quot;type&quot;: &quot;function&quot;,
+                &quot;function&quot;: {
+                    &quot;name&quot;: call.tool_name,
+                    &quot;arguments&quot;: json.dumps(call.arguments)
+                }
+            }]
+        })
+        # 工具返回结果
+        messages.append({
+            &quot;role&quot;: &quot;tool&quot;,
+            &quot;content&quot;: json.dumps(call.result),
+            &quot;tool_call_id&quot;: call_id,
+        })
+
+    # 最终答案
+    messages.append({
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: traj.final_answer
+    })
+
+    return {
+        &quot;messages&quot;: messages,
+        &quot;metadata&quot;: {
+            &quot;success&quot;: traj.success,
+            &quot;reward&quot;: traj.total_reward,
+            &quot;num_tool_calls&quot;: len(traj.tool_calls)
+        }
+    }</code></pre></div>
+<div class="callout callout-question"><div class="callout-title"><span>❓</span><span>MCP 能否成为工具使用 Agent 的通用 Gym？</span></div><div class="callout-body"><p>MCP 是否可以成为工具使用 LLM 训练的 <code>gymnasium</code>（即旧版 OpenAI Gym）？这一类比颇具吸引力：正如 Gym 为机器人与博弈 Agent 标准化了 RL 环境，MCP 也有望为语言 Agent 标准化工具环境。关键的开放问题包括：</p>
+<ul>
+<li><strong>Reward 规范</strong>：reward 应如何在 MCP 响应中编码？在工具结果中加入一个标准的 <code>reward</code> 字段将使即插即用的 RL 训练成为可能。</li>
+<li><strong>Episode 管理</strong>：MCP 会话自然地对应到 episode，但重置语义需要标准化。</li>
+<li><strong>观测空间</strong>：Resources 提供观测，但结构化的观测 schema（类似 Gym 的 <code>observation_space</code>）尚未标准化。</li>
+<li><strong>基准套件</strong>：一组与 MCP 兼容的基准环境（编程、网页导航、数据分析）将加速研究。</li>
+</ul></div></div>
+<h2 id="secmcpsummary">小结</h2>
+<p>模型上下文协议（MCP）是朝着“标准化 AI Agent 与世界交互方式”迈出的重要一步。通过把 $N \times M$ 的集成问题降低为 $N + M$，MCP 降低了构建有能力、工具增强的 AI 系统的门槛。其关键设计决定——以 JSON-RPC 2.0 作为线协议、有状态会话、四种核心原语（tools、resources、prompts、sampling），以及清晰的安全模型——折射出 LSP 与 USB 生态中得来不易的经验。</p>
+<p>对于构建经 RL 训练的 Agent 的从业者而言，MCP 提供了一项尤为有吸引力的价值主张：一个标准化、可扩展的接口，用以定义动作空间、采集训练轨迹，并将训练好的 Agent 部署到多样化的环境中。随着生态成熟、基准套件出现，MCP 有望成为工具使用 Agent 研究事实上的基础设施——LLM 时代的 gymnasium。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>MCP 速览</span></div><div class="callout-body"><div class="table-wrap"><table><thead><tr><th><strong>属性</strong></th><th><strong>取值</strong></th></tr></thead><tbody><tr><td>线协议</td><td>JSON-RPC 2.0</td></tr><tr><td>传输</td><td>stdio、Streamable HTTP</td></tr><tr><td>核心原语</td><td>Tools、Resources、Prompts、Sampling</td></tr><tr><td>会话模型</td><td>有状态（持久连接）</td></tr><tr><td>工具模式格式</td><td>JSON Schema（Draft 7）</td></tr><tr><td>安全模型</td><td>由 Host 执行同意 + 信任层级</td></tr><tr><td>主要用例</td><td>标准化 LLM $\leftrightarrow$ 工具集成</td></tr><tr><td>与 RL 的关联</td><td>标准化动作空间 + 轨迹记录</td></tr><tr><td>官方 SDK</td><td>Python、TypeScript（Node.js）</td></tr><tr><td>许可</td><td>开放标准（MIT）</td></tr></tbody></table></div></div></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-5/ch21/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">第 21 章 · Agent 环境与基准</span></a>
+        <a class="pager-btn pager-next" href="../../part-5/ch23/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">第 23 章 · Agent Skills</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#secmcpmotivation" class="toc-item toc-h2" data-target="secmcpmotivation">动机：工具集成问题</a>
+<a href="#secmcparchitecture" class="toc-item toc-h2" data-target="secmcparchitecture">架构概览</a>
+<a href="#the-three-role-model" class="toc-item toc-h3" data-target="the-three-role-model">三角色模型</a>
+<a href="#transport-layers" class="toc-item toc-h3" data-target="transport-layers">传输层</a>
+<a href="#protocol-lifecycle" class="toc-item toc-h3" data-target="protocol-lifecycle">协议生命周期</a>
+<a href="#stateful-sessions-vs-stateless-requests" class="toc-item toc-h3" data-target="stateful-sessions-vs-stateless-requests">有状态会话 vs. 无状态请求</a>
+<a href="#secmcpdiagram" class="toc-item toc-h3" data-target="secmcpdiagram">完整架构图</a>
+<a href="#secmcpprimitives" class="toc-item toc-h2" data-target="secmcpprimitives">核心原语</a>
+<a href="#tools" class="toc-item toc-h3" data-target="tools">Tools</a>
+<a href="#resources" class="toc-item toc-h3" data-target="resources">Resources</a>
+<a href="#prompts" class="toc-item toc-h3" data-target="prompts">Prompts</a>
+<a href="#sampling" class="toc-item toc-h3" data-target="sampling">Sampling</a>
+<a href="#secmcpprotocol" class="toc-item toc-h2" data-target="secmcpprotocol">协议规范</a>
+<a href="#json-rpc-20-message-format" class="toc-item toc-h3" data-target="json-rpc-20-message-format">JSON-RPC 2.0 消息格式</a>
+<a href="#capability-negotiation-handshake" class="toc-item toc-h3" data-target="capability-negotiation-handshake">能力协商握手</a>
+<a href="#error-handling" class="toc-item toc-h3" data-target="error-handling">错误处理</a>
+<a href="#progress-reporting" class="toc-item toc-h3" data-target="progress-reporting">进度上报</a>
+<a href="#secmcptools" class="toc-item toc-h2" data-target="secmcptools">Tool 定义与发现</a>
+<a href="#tool-schema-format" class="toc-item toc-h3" data-target="tool-schema-format">Tool 模式格式</a>
+<a href="#dynamic-tool-registration" class="toc-item toc-h3" data-target="dynamic-tool-registration">动态工具注册</a>
+<a href="#tool-annotations" class="toc-item toc-h3" data-target="tool-annotations">Tool 标注</a>
+<a href="#secmcpsecurity" class="toc-item toc-h2" data-target="secmcpsecurity">安全模型</a>
+<a href="#trust-hierarchy" class="toc-item toc-h3" data-target="trust-hierarchy">信任层级</a>
+<a href="#user-consent" class="toc-item toc-h3" data-target="user-consent">用户同意</a>
+<a href="#input-validation-and-sanitization" class="toc-item toc-h3" data-target="input-validation-and-sanitization">输入校验与清洗</a>
+<a href="#credential-management" class="toc-item toc-h3" data-target="credential-management">凭据管理</a>
+<a href="#sandboxing-strategies" class="toc-item toc-h3" data-target="sandboxing-strategies">沙箱策略</a>
+<a href="#secmcpimplementation" class="toc-item toc-h2" data-target="secmcpimplementation">实现模式</a>
+<a href="#building-an-mcp-server-in-python" class="toc-item toc-h3" data-target="building-an-mcp-server-in-python">用 Python 构建一个 MCP Server</a>
+<a href="#building-an-mcp-client" class="toc-item toc-h3" data-target="building-an-mcp-client">构建一个 MCP Client</a>
+<a href="#connecting-to-multiple-servers-simultaneously" class="toc-item toc-h3" data-target="connecting-to-multiple-servers-simultaneously">同时连接多个 Server</a>
+<a href="#error-recovery-and-reconnection" class="toc-item toc-h3" data-target="error-recovery-and-reconnection">错误恢复与重连</a>
+<a href="#secmcpecosystem" class="toc-item toc-h2" data-target="secmcpecosystem">MCP 生态</a>
+<a href="#popular-mcp-servers" class="toc-item toc-h3" data-target="popular-mcp-servers">常用 MCP Server</a>
+<a href="#mcp-in-production-applications" class="toc-item toc-h3" data-target="mcp-in-production-applications">MCP 在生产应用中的使用</a>
+<a href="#server-registries-and-discovery" class="toc-item toc-h3" data-target="server-registries-and-discovery">Server 注册表与发现</a>
+<a href="#secmcpalternatives" class="toc-item toc-h2" data-target="secmcpalternatives">MCP vs. 其他方案</a>
+<a href="#when-to-use-mcp-vs-custom-integration" class="toc-item toc-h3" data-target="when-to-use-mcp-vs-custom-integration">何时使用 MCP vs. 自定义集成</a>
+<a href="#migration-paths" class="toc-item toc-h3" data-target="migration-paths">迁移路径</a>
+<a href="#secmcptraining" class="toc-item toc-h2" data-target="secmcptraining">MCP 在 Agent 训练中的作用</a>
+<a href="#mcp-servers-as-rl-environment-interfaces" class="toc-item toc-h3" data-target="mcp-servers-as-rl-environment-interfaces">MCP Server 作为 RL 环境接口</a>
+<a href="#standardized-action-spaces-via-mcp" class="toc-item toc-h3" data-target="standardized-action-spaces-via-mcp">借助 MCP 实现标准化动作空间</a>
+<a href="#recording-tool-use-trajectories-for-sft" class="toc-item toc-h3" data-target="recording-tool-use-trajectories-for-sft">为 SFT 记录工具使用轨迹</a>
+<a href="#secmcpsummary" class="toc-item toc-h2" data-target="secmcpsummary">小结</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>

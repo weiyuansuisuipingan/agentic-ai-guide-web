@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 14 章 · LLM 评估 | 智能体 AI 漫游指南</title>
+  <meta name="description" content="《智能体 AI 漫游指南：从基础到系统》中文在线阅读版 —— 覆盖 Transformer、GPU 系统、RL 对齐、推理模型、RAG、MCP、A2A 与多智能体架构。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="../../assets/css/docs.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('agentic_guide_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body data-root="../../">
+<div class="reading-progress" id="reading-progress"></div>
+<div class="site-shell">
+  <header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="打开目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/images/logo.svg" alt="Agentic AI Guide logo" class="brand-logo">
+        <span class="brand-text">Agentic AI 指南</span>
+      </a>
+    </div>
+    <nav class="doc-nav" aria-label="全书板块"><a href="../../index.html" class="">首页</a>
+<a href="../../frontmatter/index.html" class="">导读</a>
+<a href="../../part-1/index.html" class="">基础</a>
+<a href="../../part-2/index.html" class="">RL 方法</a>
+<a href="../../part-3/index.html" class="">推理</a>
+<a href="../../part-4/index.html" class="is-active">评估</a>
+<a href="../../part-5/index.html" class="">智能体 AI</a>
+<a href="../../part-6/index.html" class="">自测参考</a>
+<a href="../../references/index.html" class="">文献</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" type="button" data-open-search aria-label="站内搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <a class="github-star-btn" href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener" aria-label="在 GitHub 点 Star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>Star</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+  <main class="doc-main">
+    <aside class="doc-sidebar" aria-label="全书目录">
+  <p class="sidebar-label">LEARNING MAP</p>
+  <div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../frontmatter/index.html">卷首导读</a></div><div class="nav-articles"><a class="nav-article " href="../../frontmatter/disclaimer/index.html">免责声明</a>
+<a class="nav-article " href="../../frontmatter/about-author/index.html">关于作者</a>
+<a class="nav-article " href="../../frontmatter/preface/index.html">前言</a>
+<a class="nav-article " href="../../frontmatter/introduction/index.html">引言</a>
+<a class="nav-article " href="../../frontmatter/glossary/index.html">缩略语表</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-1/index.html">Part 1 · 基础</a></div><div class="nav-articles"><a class="nav-article " href="../../part-1/ch01/index.html">第 1 章 · LLM 架构与优化方法</a>
+<a class="nav-article " href="../../part-1/ch02/index.html">第 2 章 · 面向 LLM 的系统基础</a>
+<a class="nav-article " href="../../part-1/ch03/index.html">第 3 章 · 强化学习导论</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-2/index.html">Part 2 · 面向大语言模型的强化学习方法</a></div><div class="nav-articles"><a class="nav-article " href="../../part-2/ch04/index.html">第 4 章 · 大语言模型的强化学习基础</a>
+<a class="nav-article " href="../../part-2/ch05/index.html">第 5 章 · PPO——近端策略优化</a>
+<a class="nav-article " href="../../part-2/ch06/index.html">第 6 章 · DPO——直接偏好优化</a>
+<a class="nav-article " href="../../part-2/ch07/index.html">第 7 章 · GRPO —— 组相对策略优化</a>
+<a class="nav-article " href="../../part-2/ch08/index.html">第 8 章 · 偏好优化变体</a>
+<a class="nav-article " href="../../part-2/ch09/index.html">第 9 章 · 奖励模型训练</a>
+<a class="nav-article " href="../../part-2/ch10/index.html">第 10 章 · SFT 最佳实践与技巧</a>
+<a class="nav-article " href="../../part-2/ch11/index.html">第 11 章 · 大规模系统架构与基础设施</a>
+<a class="nav-article " href="../../part-2/ch12/index.html">第 12 章 · LLM 智能体训练</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-3/index.html">Part 3 · 推理</a></div><div class="nav-articles"><a class="nav-article " href="../../part-3/ch13/index.html">第 13 章 · 面向大型推理模型的强化学习</a></div></div><div class="nav-module is-open is-current-part"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-4/index.html">Part 4 · 评估</a></div><div class="nav-articles"><a class="nav-article is-current" href="../../part-4/ch14/index.html">第 14 章 · LLM 评估</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-5/index.html">Part 5 · 智能体 AI（Agentic AI）</a></div><div class="nav-articles"><a class="nav-article " href="../../part-5/ch15/index.html">第 15 章 · 智能体 AI 简介</a>
+<a class="nav-article " href="../../part-5/ch16/index.html">第 16 章 · 检索增强生成（RAG）</a>
+<a class="nav-article " href="../../part-5/ch17/index.html">第 17 章 · 智能体记忆系统</a>
+<a class="nav-article " href="../../part-5/ch18/index.html">第 18 章 · Agent Harness —— 上下文管理与编排</a>
+<a class="nav-article " href="../../part-5/ch19/index.html">第 19 章 · 循环工程（Loop Engineering）</a>
+<a class="nav-article " href="../../part-5/ch20/index.html">第 20 章 · Agent 设计模式</a>
+<a class="nav-article " href="../../part-5/ch21/index.html">第 21 章 · Agent 环境与基准</a>
+<a class="nav-article " href="../../part-5/ch22/index.html">第 22 章 · 模型上下文协议（Model Context Protocol, MCP）</a>
+<a class="nav-article " href="../../part-5/ch23/index.html">第 23 章 · Agent Skills</a>
+<a class="nav-article " href="../../part-5/ch24/index.html">第 24 章 · 智能体到智能体通信（Agent-to-Agent, A2A）</a>
+<a class="nav-article " href="../../part-5/ch25/index.html">第 25 章 · 多智能体系统（Multi-Agent Systems）</a>
+<a class="nav-article " href="../../part-5/ch26/index.html">第 26 章 · Agent 开发框架</a>
+<a class="nav-article " href="../../part-5/ch27/index.html">第 27 章 · Agentic UI 框架</a></div></div><div class="nav-module"><div class="nav-module-head"><button class="nav-toggle-btn" type="button" aria-label="展开或折叠"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button><a class="nav-module-link" href="../../part-6/index.html">Part 6 · 自测与参考</a></div><div class="nav-articles"><a class="nav-article " href="../../part-6/ch28/index.html">第 28 章 · 测验题与详细解答</a>
+<a class="nav-article " href="../../part-6/ch29/index.html">第 29 章 · 速查手册</a>
+<a class="nav-article " href="../../part-6/ch30/index.html">第 30 章 · 总结与未来方向</a></div></div><div class="nav-module"><div class="nav-module-head"><span style="width:24px;flex-shrink:0"></span><a class="nav-module-link" href="../../references/index.html">参考文献（459）</a></div></div>
+</aside>
+    <article class="doc-article">
+      <p class="doc-eyebrow">Part 4 · 第 14 章</p>
+      <h1>第 14 章 · LLM 评估</h1>
+      <div class="doc-meta-bar"><span class="doc-meta-pill">约 46 分钟阅读</span><span class="doc-meta-pill">47 个小节</span><span class="doc-meta-pill">4 段代码</span></div>
+      
+      <p>评估是任何严谨机器学习流水线的支柱，但它或许是大语言模型开发中最被低估的组成部分。与经典的监督学习不同——在那里，一个带有真实标签的留出测试集就能提供干净的信号——评估 LLM 需要应对开放式生成、主观质量判断、多步推理链，以及无处不在的基准污染风险。本节系统性地梳理评估领域的全景：从评估类型的分类法、人工标注的机制，到排序指标的数学原理、LLM-as-Judge 的实操要点，再到那些悄无声息地腐蚀评估流水线的陷阱。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>为何 LLM 评估如此困难</span></div><div class="callout-body"><p><strong>三个根本性挑战</strong>使 LLM 评估有别于经典 ML 评估：</p>
+<ol>
+<li><strong>输出空间无界。</strong>语言模型可以生成任意字符串；很少存在唯一正确答案。</li>
+<li><strong>质量是多维的。</strong>有用性、事实性、安全性、连贯性与风格是相互独立的维度，彼此之间可能存在权衡。</li>
+<li><strong>评估本身就是一个语言任务。</strong>判断回答是否优良需要理解能力，这意味着评估本身会暴露在与生成相同的失败模式之下。</li>
+</ol></div></div>
+<h2 id="subseceval-scheme">评估方案设计</h2>
+<p>在收集任何一个数据点之前，从业者必须先决定要测量<em>什么</em>以及<em>如何</em>测量。一套有原则的分类法能避免一个常见错误：仅凭便利性而非与部署目标的对齐性来选择指标。</p>
+<h3 id="taxonomy-of-evaluation-types">评估类型分类法</h3>
+<h4 class="para-heading">内在评估与外在评估（Intrinsic vs. Extrinsic）。</h4>
+<p><em>内在</em>（Intrinsic）评估孤立地度量模型输出的性质，不参照下游应用。留出语料上的困惑度、相对参考译文的 BLEU 分数、编码基准上的 pass@$k$，都属于内在评估。<em>外在</em>（Extrinsic）评估则度量模型对真实任务或系统的影响：将 LLM 接入客服流水线后，工单升级率是否下降？编码助手是否提升了开发者的开发速度？</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>内在—外在差距</span></div><div class="callout-body"><p>内在指标廉价且可复现，但往往与真实世界的效用相关性很弱。困惑度更低的模型未必更有用。外在指标昂贵且缓慢，但能直接度量我们真正关心的东西。一套成熟的评估策略会用内在指标做快速迭代，用外在指标做最终验证。</p></div></div>
+<h4 class="para-heading">自动评估与人工评估（Automatic vs. Human）。</h4>
+<p><em>自动</em>评估使用确定性函数（BLEU、精确匹配）或学习得到的模型（BERTScore、LLM-as-Judge），无需人工参与即可对输出打分。<em>人工</em>评估则由标注者对模型输出进行打分或排序。表 <a class="xref-link" href="../../part-4/ch14/index.html">相关表格</a>总结了二者的权衡。</p>
+<div class="table-wrap"><div class="table-caption">评估方法分类法及其关键权衡。</div><table><thead><tr><th><strong>类型</strong></th><th><strong>成本</strong></th><th><strong>速度</strong></th><th><strong>可复现性</strong></th><th><strong>效度</strong></th></tr></thead><tbody><tr><td>自动（基于规则）</td><td>极低</td><td>极快</td><td>完美</td><td>低–中</td></tr><tr><td>自动（基于模型）</td><td>低</td><td>快</td><td>高</td><td>中–高</td></tr><tr><td>众包人工</td><td>中</td><td>数天</td><td>中</td><td>中</td></tr><tr><td>专家人工</td><td>高</td><td>数周</td><td>低–中</td><td>高</td></tr><tr><td>外在 / A/B 测试</td><td>极高</td><td>数月</td><td>低</td><td>极高</td></tr></tbody></table></div>
+<h4 class="para-heading">基于参考与无参考评估（Reference-Based vs. Reference-Free）。</h4>
+<p>基于参考的指标（BLEU、ROUGE、BERTScore）将模型输出与一个或多个金标准参考进行比较。无参考指标（困惑度、LLM-as-Judge、人类偏好）则无需参考即可评估质量。当输出空间过大、无法穷尽收集参考时（例如开放式对话），无参考方法是必不可少的。</p>
+<h3 id="when-to-use-what">何时使用何种方法</h3>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>对话助手的评估策略</span></div><div class="callout-body"><p><strong>开发阶段：</strong>使用自动指标（困惑度、摘要子任务上的 ROUGE、工具调用上的 pass@$k$）进行快速迭代。每晚在标准评测套件（MMLU、HellaSwag、HumanEval）上运行基准测试。</p>
+<p><strong>发布前阶段：</strong>开展人类偏好研究，将新模型与上一个检查点对比。在多样化的 Prompt 集合上使用 LLM-as-Judge 进行可扩展的成对比较。</p>
+<p><strong>发布后阶段：</strong>监控外在指标（用户满意度分数、任务完成率），并留意生产 Prompt 中的分布漂移。</p></div></div>
+<p>一个实用的决策框架：</p>
+<ul>
+<li>若任务有明确正确答案（数学、代码、事实型问答）：使用精确匹配或基于执行的指标。</li>
+<li>若任务是开放式的但存在参考输出：使用基于参考的指标作为下界，并辅以 LLM-as-Judge。</li>
+<li>若任务是主观的（有用性、语气、创造性）：使用人工评估或经过良好校准的 LLM 评判者。</li>
+<li>若任务涉及多步 Agent 行为：使用任务成功率与轨迹效率（见第 <a class="xref-link" href="../../part-4/ch14/index.html#subsecagentic-metrics">Agent 任务的指标</a>节）。</li>
+</ul>
+<h2 id="subsecdata-collection">评估数据采集</h2>
+<p>高质量的评估数据是可信基准的基础。本节涵盖人工标注流水线的设计、标注质量的统计度量，以及在众包与专家标注之间如何取舍。</p>
+<h3 id="human-annotation-pipelines">人工标注流水线</h3>
+<p>一条健壮的标注流水线包含五个阶段：</p>
+<ol>
+<li><strong>任务定义。</strong>精确说明标注任务：评分对象是什么、采用何种量表、依据哪些标准。此阶段的歧义会传导为带噪标签。</li>
+<li><strong>规范编写。</strong>撰写标注规范，并配以覆盖边界情形的详细示例。在全面部署前先用小规模试点组反复打磨。</li>
+<li><strong>标注者招募与培训。</strong>选择具备相应背景知识的标注者。组织一次校准会议，让标注者标注相同样本并讨论分歧。</li>
+<li><strong>质量控制。</strong>在标注队列中嵌入带已知标签的金标样本。对在金标样本上准确率低于阈值的标注者进行标记。</li>
+<li><strong>聚合。</strong>使用多数投票、平均，或概率模型（如 Dawid–Skene）来合并每条样本的多次标注。</li>
+</ol>
+<h3 id="inter-annotator-agreement">标注者间一致性</h3>
+<p>原始一致率（所有标注者达成一致的样本比例）是一个不充分的度量，因为它没有考虑偶然一致。两个标准的偶然性修正度量是 Cohen's $\kappa$ <a class="cite-link" href="../../references/index.html#bib-cohen1960coefficient" title="Cohen, Jacob (1960). A Coefficient of Agreement for Nominal Scales">[59]</a>（两位标注者）和 Fleiss' $\kappa$ <a class="cite-link" href="../../references/index.html#bib-fleiss1971measuring" title="Fleiss, Joseph L (1971). Measuring Nominal Scale Agreement Among Many Raters">[87]</a>（多位标注者）。</p>
+<h4 class="para-heading">Cohen's Kappa。</h4>
+<p>给定两位标注者将 $N$ 个样本标注为 $k$ 个类别，令 $p_o$ 为观察到的一致率，$p_e$ 为独立性假设下的期望一致率：</p>
+<div class="math-block" id="eqcohens-kappa">$$
+\kappa = \frac{p_o - p_e}{1 - p_e}
+$$</div>
+<p>其中</p>
+<div class="math-block">$$
+p_o = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}[\text{annotator 1 agrees with annotator 2 on item } i]
+$$</div>
+<p>以及</p>
+<div class="math-block">$$
+p_e = \sum_{c=1}^{k} p_{1c} \cdot p_{2c}
+$$</div>
+<p>其中 $p_{jc}$ 是标注者 $j$ 将样本判为类别 $c$ 的比例。Cohen's $\kappa$ 的取值从 $-1$（完全不一致）经 $0$（偶然一致）到 $1$（完全一致）。一般认为 $0.6$ 以上可以接受；$0.8$ 以上为强一致。</p>
+<h4 class="para-heading">Fleiss' Kappa。</h4>
+<p>对于 $n$ 位标注者将 $N$ 个样本标注为 $k$ 个类别，令 $n_{ij}$ 为将样本 $i$ 标注为类别 $j$ 的标注者人数。定义：</p>
+<div class="math-block">$$
+\bar{P}_i = \frac{1}{n(n-1)} \sum_{j=1}^{k} n_{ij}(n_{ij} - 1), \qquad \bar{P} = \frac{1}{N}\sum_{i=1}^{N}\bar{P}_i
+$$</div>
+<div class="math-block">$$
+\bar{P}_j^e = \frac{1}{Nn}\sum_{i=1}^{N} n_{ij}, \qquad P_e = \sum_{j=1}^{k} \left(\bar{P}_j^e\right)^2
+$$</div>
+<div class="math-block">$$
+\kappa_F = \frac{\bar{P} - P_e}{1 - P_e}
+$$</div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>Kappa 的局限</span></div><div class="callout-body"><p>Kappa 对类别分布敏感：当某一类别占据主导时，即使原始一致率很高，kappa 仍可能很低（即<em>kappa 悖论</em>）。对于序数量表，加权 kappa（按分歧的距离比例进行惩罚）更为合适。在 LLM 评估中，评分通常采用 1–5 的 Likert 量表，应始终报告加权 kappa。</p></div></div>
+<h3 id="annotation-guideline-design">标注规范设计</h3>
+<p>有效的标注规范通常具备以下若干特征：</p>
+<ul>
+<li><strong>可操作化的标准。</strong>用具体、可观察的行为替换“有用”这类模糊词汇：例如“回答直接处理了用户的问题，并提供了完成所述任务所需的全部信息”。</li>
+<li><strong>详细示例。</strong>每个评分等级至少提供两个示例，包括边界情形。</li>
+<li><strong>决策树。</strong>对于复杂任务，用流程图引导标注者完成一系列二元决策，可降低认知负担并提升一致性。</li>
+<li><strong>明确的范围。</strong>说明标注者<em>不</em>应考虑哪些因素（例如“不要因风格偏好而扣分；只关注事实准确性”）。</li>
+</ul>
+<h3 id="crowdsourcing-vs-expert-annotation">众包标注与专家标注</h3>
+<div class="table-wrap"><div class="table-caption">LLM 评估中众包标注与专家标注的对比。</div><table><thead><tr><th><strong>维度</strong></th><th><strong>众包</strong></th><th><strong>专家标注</strong></th></tr></thead><tbody><tr><td>单条样本成本</td><td>低（<span class="lit-dollar">$</span>0.01–<span class="lit-dollar">$</span>0.10）</td><td>高（<span class="lit-dollar">$</span>1–<span class="lit-dollar">$</span>50）</td></tr><tr><td>吞吐量</td><td>极高</td><td>低</td></tr><tr><td>领域知识</td><td>低</td><td>高</td></tr><tr><td>一致性</td><td>不稳定</td><td>高</td></tr><tr><td>适用任务</td><td>简单偏好、流畅度</td><td>技术准确性、安全性</td></tr><tr><td>平台</td><td>MTurk、Prolific、Scale AI</td><td>领域专家、内部团队</td></tr><tr><td>质量控制</td><td>金标样本、注意力检查</td><td>校准会议、同行复核</td></tr></tbody></table></div>
+<p>对于安全关键型评估（例如检测有害输出、评估医疗建议），专家标注是不可妥协的。对于大规模偏好采集（例如构建 Reward 模型训练集），配以严格质量控制的众包往往是唯一可行的选择。</p>
+<h2 id="subsecsynthetic-data">评估用合成数据生成</h2>
+<p>人工标注昂贵且缓慢。合成数据生成利用 LLM 自身大规模生产评估数据。本节涵盖其主要范式。</p>
+<h3 id="llm-as-judge-for-calibration">用于校准的 LLM-as-Judge</h3>
+<p>当用 LLM 生成评估标签时，校准至关重要：评判者的分数必须与人类判断对齐。令 $h_i \in [0,1]$ 为样本 $i$ 的人类偏好分数，$\hat{h}_i$ 为评判者预测分数。校准误差由期望校准误差（Expected Calibration Error, ECE） <a class="cite-link" href="../../references/index.html#bib-guo2017calibration" title="Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q. (2017). On Calibration of Modern Neural Networks">[117]</a> 度量：</p>
+<div class="math-block">$$
+\text{ECE} = \sum_{b=1}^{B} \frac{|B_b|}{n} \left| \text{acc}(B_b) - \text{conf}(B_b) \right|
+$$</div>
+<p>其中 $B_b$ 是第 $b$ 个置信度区间，$\text{acc}(B_b)$ 是该区间内评判者与人类一致的样本比例，$\text{conf}(B_b)$ 是该区间内评判者的平均置信度。</p>
+<p>一个良好校准的评判者满足：对所有 $p \in [0,1]$，$\mathbb{E}[\hat{h}_i \mid \hat{h}_i = p] = p$。校准可通过温度缩放改善：把评判者的原始 logit $z$ 替换为 $z/T$，其中 $T$ 在留出的校准集上通过最小化负对数似然来调优。</p>
+<h3 id="self-instruct">Self-Instruct</h3>
+<p>Self-Instruct <a class="cite-link" href="../../references/index.html#bib-wang2022selfinstruct" title="Wang, Yizhong and Kordi, Yeganeh and Mishra, Swaroop and others (2022). Self-Instruct: Aligning Language Models with Self-Generated Instructions">[361]</a> 从一个由人工撰写的种子任务集合自举出指令跟随数据。算法如下：</p>
+<ol>
+<li>维护一个任务池，初始化为 $175$ 个种子任务。</li>
+<li>从任务池中采样 $8$ 个任务，将其作为少样本示例，提示 LLM 生成新任务。</li>
+<li>过滤生成的任务：移除近似重复项（与任何已有任务的 ROUGE-L 相似度 $&gt; 0.7$），区分分类与非分类任务，并生成输入–输出实例。</li>
+<li>将接受的任务加入任务池。</li>
+<li>重复直到达到目标任务池规模。</li>
+</ol>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>Self-Instruct Prompt 模板</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">system_prompt = &quot;&quot;&quot;
+Come up with a series of tasks:
+Task 1: {seed_task_1_instruction}
+Task 2: {seed_task_2_instruction}
+...
+Task 8: {seed_task_8_instruction}
+Task 9:&quot;&quot;&quot;</code></pre></div>
+<p>模型补全该 Prompt，生成新的任务指令。随后由另一个 Prompt 为该新任务生成输入–输出对。</p></div></div>
+<h3 id="evol-instruct">Evol-Instruct</h3>
+<p>Evol-Instruct <a class="cite-link" href="../../references/index.html#bib-xu2023wizardlm" title="Xu, Can and Sun, Qingfeng and Zheng, Kai and others (2023). WizardLM: Empowering Large Language Models to Follow Complex Instructions">[385]</a> 通过迭代地将指令改写得更复杂或更多样，来演化一个种子指令集。应用两类演化算子：</p>
+<ul>
+<li><strong>深度演化（In-depth evolution）：</strong>增加约束、提升推理步骤数、将抽象具体化、加深对领域知识的要求。</li>
+<li><strong>广度演化（In-breadth evolution）：</strong>在相关但不同的主题上生成新指令，提升主题多样性。</li>
+</ul>
+<p>若指令通过淘汰过滤器，则被接受：演化后的指令不能是简单复制、不能包含 "I'm sorry" 或类似的拒绝表述，且长度不能短于原指令。</p>
+<h3 id="constitutional-ai-data-generation">Constitutional AI 数据生成</h3>
+<p>Constitutional AI（CAI） <a class="cite-link" href="../../references/index.html#bib-bai2022constitutional" title="Bai, Yuntao and Jones, Andy and Ndousse, Kamal and others (2022). Constitutional AI: Harmlessness from AI Feedback">[15]</a> 通过让模型依据一组原则（即“宪法”）对自身输出进行批评与修订，从而生成偏好数据。流水线如下：</p>
+<ol>
+<li><strong>监督学习阶段：</strong>采样一个有害 Prompt，生成初始回答，然后提示模型依据某条宪法原则对回答进行批评并修订。将修订后的回答作为监督微调（SFT）的目标。</li>
+<li><strong>RL 阶段：</strong>生成回答对（原始 vs. 修订），用模型标注哪一个更符合宪法，并在这些标签上训练偏好模型。将偏好模型作为 RLHF 的 Reward 信号。</li>
+</ol>
+<p>这种方法无需让人工标注有害内容即可生成偏好数据，减少了标注者暴露于令人不适素材的风险。</p>
+<h3 id="distillation-for-evaluation-data">评估数据的蒸馏</h3>
+<p>一个强大的教师模型（例如 GPT-4）可以生成高质量的评估数据，用于训练较小的评判模型。蒸馏流水线如下：</p>
+<ol>
+<li>收集多样化的 Prompt 与模型回答集合。</li>
+<li>使用教师模型生成详尽的判断（分数 + 理由）。</li>
+<li>在（Prompt、回答、判断）三元组上微调一个较小的模型。</li>
+<li>在留出的人工标注上验证学生评判者。</li>
+</ol>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>蒸馏带来的偏置</span></div><div class="callout-body"><p>从单一教师蒸馏得到的学生评判者会继承教师的偏置，包括冗长偏置（偏好更长的回答）、自我增强偏置（如果教师同时也是被评估的模型），以及位置偏置。始终要在独立的人工标注上验证蒸馏所得的评判者。</p></div></div>
+<h3 id="arena-style-pairwise-generation">Arena 风格的成对生成</h3>
+<p>Chatbot Arena <a class="cite-link" href="../../references/index.html#bib-zheng2023judging" title="Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and others (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena">[419]</a> 通过一个众包对战平台来生成评估数据：用户提交 Prompt 并在两个匿名化的模型回答之间投票选择偏好。这能产生一个大规模、自然多样的成对偏好数据集。关键设计选择包括：</p>
+<ul>
+<li><strong>匿名化：</strong>隐藏模型身份，防止品牌偏置。</li>
+<li><strong>用户提交的 Prompt：</strong>保证 Prompt 的多样性以及与真实世界的相关性。</li>
+<li><strong>平局处理：</strong>用户可声明平局，或表明两个回答都很差。</li>
+<li><strong>去重：</strong>过滤近似重复的 Prompt，防止常见查询被过度代表。</li>
+</ul>
+<h2 id="subsecranking-metrics">排序任务的指标</h2>
+<p>当目标是按质量对模型进行排序时，成对比较数据比绝对分数更为可靠。本节推导 LLM 评估中常用的主要排序系统。</p>
+<h3 id="elo-rating-system">ELO 评分系统</h3>
+<p>ELO 系统 <a class="cite-link" href="../../references/index.html#bib-elo1978rating" title="Elo, Arpad E (1978). The Rating of Chess Players, Past and Present">[80]</a> 最初为国际象棋而设计，它为每位选手（模型）赋予一个标量评分 $R$，使得选手 $A$ 对阵选手 $B$ 的期望得分为：</p>
+<div class="math-block">$$
+E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}
+$$</div>
+<h4 class="para-heading">推导。</h4>
+<p>ELO 模型假设：每位选手在某一局比赛中的表现是一个以其评分为中心的 Logistic 分布所抽取的随机变量。$A$ 击败 $B$ 的概率为：</p>
+<div class="math-block">$$
+P(A \succ B) = \sigma\!\left(\frac{R_A - R_B}{s}\right) = \frac{1}{1 + e^{-(R_A - R_B)/s}}
+$$</div>
+<p>其中 $s = 400/\ln(10) \approx 173.7$ 是一个尺度参数，其选择使得 400 分的差距对应于 $10:1$ 的胜率比。每场比赛后，给定结果 $S_A \in \{0, 0.5, 1\}$（负、平、胜），评分更新如下：</p>
+<div class="math-block">$$
+R_A \leftarrow R_A + K(S_A - E_A), \qquad R_B \leftarrow R_B + K(S_B - E_B)
+$$</div>
+<p>其中 $K$ 是控制学习率的 $K$-因子。在 Chatbot Arena 中使用 $K = 4$。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>ELO 的直觉</span></div><div class="callout-body"><p>ELO 本质上是在 Logistic 模型下，对观察结果的对数似然进行随机梯度下降式更新。每场比赛提供一个带噪的 Gradient 信号；$K$-因子控制步长。$K$ 越大，适应越快但噪声越大；$K$ 越小则越稳定，但反映真实实力变化的速度越慢。</p></div></div>
+<h4 class="para-heading">ELO 的 Bootstrap 置信区间。</h4>
+<p>由于 ELO 评分依赖于比赛被处理的顺序，置信区间通过 Bootstrap 重采样计算：对对战日志有放回地重采样 $B = 1000$ 次，对每次重采样都从头重新计算 ELO 评分，并以第 2.5 与第 97.5 百分位作为 95% 置信区间。</p>
+<h3 id="bradleyterry-model">Bradley–Terry 模型</h3>
+<p>Bradley–Terry（BT）模型 <a class="cite-link" href="../../references/index.html#bib-bradley1952rank" title="Bradley, Ralph Allan and Terry, Milton E. (1952). Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons">[30]</a> 是 ELO 的一种最大似然替代方案。给定 $n$ 个模型，其实力参数为 $\beta_1, \ldots, \beta_n &gt; 0$，模型 $i$ 击败模型 $j$ 的概率为：</p>
+<div class="math-block">$$
+P(i \succ j) = \frac{\beta_i}{\beta_i + \beta_j}
+$$</div>
+<p>给定一组成对结果 $\{(i_k, j_k, y_k)\}_{k=1}^{M}$，其中若 $i_k$ 击败 $j_k$ 则 $y_k = 1$，否则 $y_k = 0$，对数似然为：</p>
+<div class="math-block">$$
+\ell(\boldsymbol{\beta}) = \sum_{k=1}^{M} \left[ y_k \log \frac{\beta_{i_k}}{\beta_{i_k} + \beta_{j_k}} + (1-y_k) \log \frac{\beta_{j_k}}{\beta_{i_k} + \beta_{j_k}} \right]
+$$</div>
+<p>极大似然估计 $\hat{\boldsymbol{\beta}}$ 可通过迭代缩放或梯度上升求得。BT 模型仅在相差一个乘法常数的意义下可辨识；常用的归一化是 $\sum_i \log \beta_i = 0$。在对数空间中令 $\theta_i = \log \beta_i$ 得：</p>
+<div class="math-block">$$
+P(i \succ j) = \sigma(\theta_i - \theta_j)
+$$</div>
+<p>这等价于一个带条目特定截距的 Logistic 回归。在能拿到完整对战历史时，BT 模型优于 ELO，因为它同时利用了所有数据，而不是顺序处理比赛。</p>
+<h3 id="trueskill">TrueSkill</h3>
+<p>TrueSkill <a class="cite-link" href="../../references/index.html#bib-herbrich2006trueskill" title="Herbrich, Ralf and Minka, Tom and Graepel, Thore (2006). TrueSkill™: A Bayesian Skill Rating System">[131]</a> 是一种贝叶斯式的实力评分系统，将每位选手的实力建模为高斯随机变量 $s_i \sim \mathcal{N}(\mu_i, \sigma_i^2)$。选手 $i$ 在某一局中的表现为 $p_i = s_i + \epsilon_i$，其中 $\epsilon_i \sim \mathcal{N}(0, \beta^2)$ 为比赛特定的噪声。当 $p_i &gt; p_j$ 时，选手 $i$ 击败选手 $j$。</p>
+<p>观察到 $i \succ j$ 后的后验更新通过期望传播（Expectation Propagation, EP）计算。胜方的关键更新方程为：</p>
+<div class="math-block">$$
+\mu_i \leftarrow \mu_i + \frac{\sigma_i^2}{c} \cdot v\!\left(\frac{\mu_i - \mu_j}{c}\right)
+$$</div>
+<div class="math-block">$$
+\sigma_i^2 \leftarrow \sigma_i^2 \left[1 - \frac{\sigma_i^2}{c^2} \cdot w\!\left(\frac{\mu_i - \mu_j}{c}\right)\right]
+$$</div>
+<p>其中 $c = \sqrt{2\beta^2 + \sigma_i^2 + \sigma_j^2}$，$v(t) = \phi(t)/\Phi(t)$，$w(t) = v(t)(v(t) + t)$ 为截断高斯修正因子（$\phi$ 与 $\Phi$ 分别是标准正态的 PDF 与 CDF）。TrueSkill 的不确定性估计 $\sigma_i$ 在识别需要更多评估数据的模型时尤其有用。</p>
+<h3 id="win-rate-with-confidence-intervals">带置信区间的胜率</h3>
+<p>最简单的排序指标是胜率：模型 $A$ 在成对比较中胜出的比例。给定 $n$ 次比较，其中 $w$ 次胜出，胜率为 $\hat{p} = w/n$。在 $p = 0$ 与 $p = 1$ 附近，Wilson 分数置信区间 <a class="cite-link" href="../../references/index.html#bib-wilson1927probable" title="Wilson, Edwin B (1927). Probable Inference, the Law of Succession, and Statistical Inference">[369]</a> 的覆盖性能优于朴素的 Wald 区间，因此更被推荐：</p>
+<div class="math-block">$$
+\text{CI} = \frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}
+$$</div>
+<p>其中 95% 区间对应 $z = 1.96$。对于多方比较，胜率应针对一个固定的基线模型来计算，以确保可比性。</p>
+<h3 id="chatbot-arena-methodology">Chatbot Arena 方法论</h3>
+<p>Chatbot Arena <a class="cite-link" href="../../references/index.html#bib-zheng2023judging" title="Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and others (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena">[419]</a> 将上述要素组合为一个生产规模的评估系统：</p>
+<ol>
+<li>用户提交 Prompt，并获得两个匿名化模型的回答。</li>
+<li>用户对偏好的回答进行投票（或声明平局）。</li>
+<li>投票通过 BT 模型聚合以生成排行榜。</li>
+<li>对每个模型的分数报告 Bootstrap 置信区间。</li>
+<li>置信区间重叠的模型在统计上被视为无法区分。</li>
+</ol>
+<p>截至 2024 年，Chatbot Arena 已累计收集超过一百万条人类偏好投票，是目前公开可得的最大规模 LLM 偏好数据集。</p>
+<h2 id="subsecgeneration-metrics">生成任务的指标</h2>
+<p>生成指标量化了在具备参考答案或明确正确性标准的任务上模型输出的质量。</p>
+<h3 id="bleu">BLEU</h3>
+<p>BLEU（Bilingual Evaluation Understudy） <a class="cite-link" href="../../references/index.html#bib-papineni2002bleu" title="Papineni, Kishore and Roukos, Salim and Ward, Todd and Zhu, Wei-Jing (2002). BLEU: A Method for Automatic Evaluation of Machine Translation">[272]</a> 度量假设译文 $h$ 与一个或多个参考 $\mathcal{R}$ 之间的 $n$-gram 精度：</p>
+<div class="math-block">$$
+\text{BLEU} = \text{BP} \cdot \exp\!\left(\sum_{n=1}^{N} w_n \log p_n\right)
+$$</div>
+<p>其中 $p_n$ 是修正后的 $n$-gram 精度，$w_n = 1/N$ 为均匀权重，BP 为简短惩罚（brevity penalty）：</p>
+<div class="math-block">$$
+\text{BP} = \begin{cases} 1 &amp; \text{if } |h| &gt; |r| \\ e^{1 - |r|/|h|} &amp; \text{if } |h| \leq |r| \end{cases}
+$$</div>
+<p>其中 $|r|$ 为长度最接近的参考的长度。修正后的 $n$-gram 精度将每个 $n$-gram 的计数截断到其在任一参考中的最大出现次数：</p>
+<div class="math-block">$$
+p_n = \frac{\sum_{\text{ngram} \in h} \min\!\left(\text{count}(\text{ngram}, h),\, \max_{r \in \mathcal{R}} \text{count}(\text{ngram}, r)\right)}{\sum_{\text{ngram} \in h} \text{count}(\text{ngram}, h)}
+$$</div>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>BLEU 的局限</span></div><div class="callout-body"><p>BLEU 是为带多个参考的机器翻译而设计的。对于只有单一参考的开放式生成，即使输出质量很高，BLEU 分数也常常接近零。BLEU 无法捕捉语义相似性，会惩罚合理的复述，并且对分词敏感。仅在存在多个多样化参考且任务输出多样性较低时再使用 BLEU。</p></div></div>
+<h3 id="rouge">ROUGE</h3>
+<p>ROUGE（Recall-Oriented Understudy for Gisting Evaluation） <a class="cite-link" href="../../references/index.html#bib-lin2004rouge" title="Lin, Chin-Yew (2004). ROUGE: A Package for Automatic Evaluation of Summaries">[209]</a> 是一类面向召回的指标，专为摘要任务设计：</p>
+<div class="math-block">$$
+\begin{aligned}
+\text{ROUGE-N} &amp;= \frac{\sum_{r \in \mathcal{R}} \sum_{\text{ngram} \in r} \min(\text{count}(\text{ngram}, h), \text{count}(\text{ngram}, r))}{\sum_{r \in \mathcal{R}} \sum_{\text{ngram} \in r} \text{count}(\text{ngram}, r)} \\[6pt]
+    \text{ROUGE-L} &amp;= \frac{\text{LCS}(h, r)}{|r|}
+\end{aligned}
+$$</div>
+<p>其中 LCS 表示最长公共子序列（Longest Common Subsequence）。ROUGE-1 与 ROUGE-2 度量 unigram 与 bigram 的召回；ROUGE-L 则捕捉句子级结构。F-measure 变体在精度与召回之间取得平衡：</p>
+<div class="math-block">$$
+\text{ROUGE-N}_F = \frac{(1+\beta^2) \cdot P \cdot R}{\beta^2 P + R}
+$$</div>
+<p>当 $\beta = 1$ 时为等权。</p>
+<h3 id="bertscore">BERTScore</h3>
+<p>BERTScore <a class="cite-link" href="../../references/index.html#bib-zhang2020bertscore" title="Zhang, Tianyi and Kishore, Varsha and Wu, Felix and Weinberger, Kilian Q. and Artzi, Yoav (2020). BERTScore: Evaluating Text Generation with BERT">[413]</a> 使用预训练 BERT 模型的上下文 Embedding 来计算 Token 级相似度。给定假设 Token $\hat{\mathbf{x}} = \langle \hat{x}_1, \ldots, \hat{x}_m \rangle$ 与参考 Token $\mathbf{x} = \langle x_1, \ldots, x_n \rangle$，及其 Embedding $\hat{\mathbf{e}}_i$ 与 $\mathbf{e}_j$：</p>
+<div class="math-block">$$
+\begin{aligned}
+R_{\text{BERT}} &amp;= \frac{1}{|x|} \sum_{x_j \in \mathbf{x}} \max_{\hat{x}_i \in \hat{\mathbf{x}}} \frac{\hat{\mathbf{e}}_i^\top \mathbf{e}_j}{\|\hat{\mathbf{e}}_i\| \|\mathbf{e}_j\|} \\[4pt]
+    P_{\text{BERT}} &amp;= \frac{1}{|\hat{x}|} \sum_{\hat{x}_i \in \hat{\mathbf{x}}} \max_{x_j \in \mathbf{x}} \frac{\hat{\mathbf{e}}_i^\top \mathbf{e}_j}{\|\hat{\mathbf{e}}_i\| \|\mathbf{e}_j\|} \\[4pt]
+    F_{\text{BERT}} &amp;= 2 \cdot \frac{P_{\text{BERT}} \cdot R_{\text{BERT}}}{P_{\text{BERT}} + R_{\text{BERT}}}
+\end{aligned}
+$$</div>
+<p>BERTScore 与人类判断的相关性优于 BLEU 与 ROUGE，尤其在处理复述以及语义等价但词面不同的输出时。使用逆文档频率（IDF）进行重要性加权可进一步提升相关性：</p>
+<div class="math-block">$$
+R_{\text{BERT}}^{\text{idf}} = \frac{\sum_{x_j \in \mathbf{x}} \text{idf}(x_j) \max_{\hat{x}_i} \cos(\hat{\mathbf{e}}_i, \mathbf{e}_j)}{\sum_{x_j \in \mathbf{x}} \text{idf}(x_j)}
+$$</div>
+<h3 id="meteor">METEOR</h3>
+<p>METEOR <a class="cite-link" href="../../references/index.html#bib-banerjee2005meteor" title="Banerjee, Satanjeev and Lavie, Alon (2005). METEOR: An Automatic Metric for MT Evaluation with Improved Correlation with Human Judgments">[18]</a> 通过在 unigram 匹配上计算 F-score，并配合词干化与同义词匹配模块，解决了 BLEU 对召回的盲视：</p>
+<div class="math-block">$$
+\text{METEOR} = F_{\text{mean}} \cdot (1 - \text{Pen})
+$$</div>
+<p>其中 $F_{\text{mean}} = \frac{10PR}{R + 9P}$（召回加权的调和平均），碎片化惩罚 $\text{Pen} = 0.5 \cdot (c/u_m)^3$ 对非连续匹配进行惩罚（$c$ 为块数，$u_m$ 为匹配的 unigram 数）。</p>
+<h3 id="perplexity">困惑度（Perplexity）</h3>
+<p>困惑度（Perplexity）衡量语言模型对留出文本序列 $w_1, w_2, \ldots, w_T$ 的预测能力：</p>
+<div class="math-block">$$
+\text{PPL}(w_{1:T}) = \exp\!\left(-\frac{1}{T}\sum_{t=1}^{T} \log P_\theta(w_t \mid w_{1:t-1})\right)
+$$</div>
+<p>困惑度越低，预测性能越好。困惑度适合在相同分词与测试集上比较模型，但在词表或分词器不同的模型间不能直接比较。在评估中，困惑度最实用的用途是作为一种合理性检查（sanity check）以及用于检测分布漂移。</p>
+<h3 id="passk-for-code">代码任务的 Pass@k</h3>
+<p>对于代码生成，功能正确性通过在测试用例上执行生成的代码来衡量。pass@$k$ 指标 <a class="cite-link" href="../../references/index.html#bib-chen2021evaluating" title="Chen, Mark and Tworek, Jerry and Jun, Heewoo and others (2021). Evaluating Large Language Models Trained on Code">[48]</a> 估计在 $k$ 个生成样本中至少有一个通过全部测试的概率：</p>
+<div class="math-block">$$
+\text{pass@}k = \mathbb{E}_{\text{problems}}\!\left[1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}\right]
+$$</div>
+<p>其中 $n$ 是每个问题生成的样本总数，$c$ 是其中通过测试的样本数。该无偏估计量避免了朴素估计量（精确采样 $k$ 个解并检查是否通过）的高方差问题。在实践中通常生成 $n = 200$ 个样本，并报告 pass@1、pass@10、pass@100。</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>Pass@k 计算</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">import numpy as np
+from scipy.special import comb
+
+def pass_at_k(n: int, c: int, k: int) -&gt; float:
+    &quot;&quot;&quot;pass@k 的无偏估计量。
+
+    Args:
+        n: 每个问题生成的样本总数
+        c: 通过全部测试的样本数
+        k: 考虑的样本数
+    &quot;&quot;&quot;
+    if n - c &lt; k:
+        return 1.0
+    return 1.0 - comb(n - c, k, exact=True) / comb(n, k, exact=True)
+
+# 示例：200 个样本，15 个通过，计算 pass@1、pass@10、pass@100
+for k in [1, 10, 100]:
+    score = pass_at_k(n=200, c=15, k=k)
+    print(f&quot;pass@{k}: {score:.4f}&quot;)
+# pass@1:   0.0750
+# pass@10:  0.5391
+# pass@100: 0.9999</code></pre></div></div></div>
+<h3 id="exact-match-and-f1">精确匹配与 F1</h3>
+<p>对于抽取式问答（例如 SQuAD），有两个标准指标：</p>
+<ul>
+<li><strong>精确匹配（Exact Match, EM）：</strong>二元指示量，判断归一化（小写化、去除冠词与标点）后的预测答案字符串是否与任一金标答案完全相同。</li>
+<li><p><strong>Token 级 F1：</strong>将预测与金标答案视为 Token 的多重集，并计算 F1 分数：</p>
+<div class="math-block">$$
+F1 = \frac{2 \cdot |\text{pred} \cap \text{gold}|}{|\text{pred}| + |\text{gold}|}
+$$</div></li>
+</ul>
+<p>对于多答案设置，报告对所有金标答案取最大值后的 F1。</p>
+<div class="table-wrap"><div class="table-caption">生成指标汇总：适用性与关键性质。</div><table><thead><tr><th><strong>指标</strong></th><th><strong>任务</strong></th><th><strong>是否无参考？</strong></th><th><strong>与人类判断的相关性</strong></th></tr></thead><tbody><tr><td>BLEU</td><td>翻译</td><td>否</td><td>低–中</td></tr><tr><td>ROUGE</td><td>摘要</td><td>否</td><td>中</td></tr><tr><td>BERTScore</td><td>通用 NLG</td><td>否</td><td>高</td></tr><tr><td>METEOR</td><td>翻译</td><td>否</td><td>中–高</td></tr><tr><td>Perplexity</td><td>语言模型质量</td><td>是</td><td>低</td></tr><tr><td>Pass@k</td><td>代码生成</td><td>否（依赖测试）</td><td>极高</td></tr><tr><td>Exact Match</td><td>抽取式问答</td><td>否</td><td>极高</td></tr><tr><td>Token F1</td><td>抽取式问答</td><td>否</td><td>高</td></tr></tbody></table></div>
+<h2 id="subsecagentic-metrics">Agent 任务的指标</h2>
+<p>Agent 化的 LLM 在环境中运作、执行动作序列，并须完成多步任务。标准生成指标在此并不充分；Agent 评估需要能够刻画任务完成度、效率以及中间步骤质量的指标。</p>
+<h3 id="task-success-rate">任务成功率</h3>
+<p>Agent 任务的主要指标是任务成功率（Task Success Rate, TSR）：Agent 达成指定目标状态的任务比例：</p>
+<div class="math-block">$$
+\text{TSR} = \frac{1}{|\mathcal{T}|} \sum_{\tau \in \mathcal{T}} \mathbf{1}[\text{goal}(\tau) \text{ achieved}]
+$$</div>
+<p>目标的达成通常由一个确定性的 Oracle 来验证（例如检查数据库状态、文件系统状态或测试用例执行结果）。对于允许部分得分的任务，可以定义分级成功度量：</p>
+<div class="math-block">$$
+\text{TSR}_{\text{graded}} = \frac{1}{|\mathcal{T}|} \sum_{\tau \in \mathcal{T}} \text{score}(\tau) \in [0, 1]
+$$</div>
+<h3 id="trajectory-efficiency">轨迹效率</h3>
+<p>一个成功的 Agent 应以尽可能少的非必要动作完成任务。轨迹效率衡量最优轨迹长度与 Agent 实际轨迹长度之比：</p>
+<div class="math-block">$$
+\eta = \frac{L^*}{L_{\text{agent}}}
+$$</div>
+<p>其中 $L^*$ 是最短成功轨迹的长度（由 Oracle 或人类专家计算得出），$L_{\text{agent}}$ 是 Agent 所执行的动作数。$\eta \in (0, 1]$，$\eta = 1$ 表示最优效率。对于失败的轨迹，$\eta = 0$。</p>
+<p>一个互补指标是<em>冗余率</em>（redundancy rate）：Agent 动作中不出现在任何最优轨迹里的比例。</p>
+<h3 id="tool-use-accuracy">工具调用准确性</h3>
+<p>对于调用外部工具（API、代码解释器、搜索引擎）的 Agent，工具调用（Tool Calling）准确性衡量调用的正确性：</p>
+<div class="math-block">$$
+\text{TUA} = \frac{\text{\# correct tool calls}}{\text{\# total tool calls}}
+$$</div>
+<p>一次工具调用被视为正确当且仅当：（a）选择了正确的工具，（b）参数有效，（c）该调用发生在轨迹中合适的时机。当工具选择正确但参数错误时，可酌情给予部分得分。</p>
+<h3 id="multi-step-reasoning-accuracy">多步推理准确性</h3>
+<p>对于需要推理链的任务（例如多跳问答、数学解题），步骤级准确性衡量正确推理步骤所占的比例：</p>
+<div class="math-block">$$
+\text{SRA} = \frac{1}{|\mathcal{T}|} \sum_{\tau \in \mathcal{T}} \frac{1}{|S_\tau|} \sum_{s \in S_\tau} \mathbf{1}[s \text{ is correct}]
+$$</div>
+<p>其中 $S_\tau$ 是轨迹 $\tau$ 中的推理步骤集合。步骤的正确性可由过程奖励模型（Process Reward Model, PRM）或人工标注来验证。</p>
+<h3 id="swe-bench-methodology">SWE-bench 方法论</h3>
+<p>SWE-bench <a class="cite-link" href="../../references/index.html#bib-jimenez2024swebench" title="Jimenez, Carlos E. and Yang, John and Wettig, Alexander and others (2024). SWE-bench: Can Language Models Resolve Real-World GitHub Issues?">[160]</a> 在真实软件工程任务上评估 LLM：给定一个 GitHub issue 描述与仓库代码库，模型必须生成解决该 issue 的 patch。评估流程如下：</p>
+<ol>
+<li>将 issue 描述与相关代码上下文提供给模型。</li>
+<li>模型生成一个 patch（统一 diff 格式）。</li>
+<li>将 patch 应用到仓库。</li>
+<li>执行仓库的测试套件；若全部测试通过，则任务成功。</li>
+</ol>
+<p>主要指标为 <strong>% Resolved</strong>：生成的 patch 能通过全部测试的 issue 所占比例。SWE-bench Verified 是一个经过人工标注者验证为可解且无歧义的 500 题精选子集。SWE-bench Lite 则是一个 300 题的子集，专为更快的评估而设计。</p>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>SWE-bench 关键数据（截至 2024 年）</span></div><div class="callout-body"><ul>
+<li><strong>完整基准：</strong>来自 12 个热门 Python 仓库的 2,294 个任务。</li>
+<li><strong>最佳开源 Agent：</strong>约 43% 解决率（SWE-bench Verified）。</li>
+<li><strong>人类表现：</strong>约 87% 解决率（每个任务 15 分钟）。</li>
+<li><strong>评估成本：</strong>基于 API 的模型每个任务约 <span class="lit-dollar">$</span>0.25。</li>
+</ul></div></div>
+<h3 id="webarena-methodology">WebArena 方法论</h3>
+<p>WebArena <a class="cite-link" href="../../references/index.html#bib-zhou2024webarena" title="Zhou, Shuyan and Xu, Frank F. and Zhu, Hao and others (2024). WebArena: A Realistic Web Environment for Building Autonomous Agents">[424]</a> 在沙箱浏览器环境中以贴近真实的网页导航任务评估 Agent。该基准包含跨五个 Web 应用（电商、社交论坛、协作开发、内容管理与地图）的 812 个任务。评估方式如下：</p>
+<ul>
+<li><strong>功能性评估：</strong>通过检查应用状态来验证任务结果（例如“商品是否已加入购物车？”“帖子是否已创建？”）。</li>
+<li><strong>基于 URL 的评估：</strong>对于导航任务，将最终 URL 与期望 URL 进行比较。</li>
+<li><strong>基于程序的评估：</strong>由自定义评估脚本检查复杂条件（例如“价格是否小于 <span class="lit-dollar">$</span>50？”）。</li>
+</ul>
+<p>主要指标是任务成功率。人类表现约为 78%；当前最先进的 Agent 约为 35–45%。</p>
+<div class="table-wrap"><div class="table-caption">Agent 评估基准对比。</div><table><thead><tr><th><strong>基准</strong></th><th><strong>领域</strong></th><th><strong>任务数</strong></th><th><strong>评估方式</strong></th><th><strong>SOTA（%）</strong></th></tr></thead><tbody><tr><td>SWE-bench</td><td>软件工程</td><td>2,294</td><td>测试执行</td><td>$\sim$43</td></tr><tr><td>SWE-bench Lite</td><td>软件工程</td><td>300</td><td>测试执行</td><td>$\sim$50</td></tr><tr><td>WebArena</td><td>网页导航</td><td>812</td><td>状态/URL/程序</td><td>$\sim$40</td></tr><tr><td>ALFWorld <a class="cite-link" href="../../references/index.html#bib-shridhar2021alfworld" title="Shridhar, Mohit and Yuan, Xingdi and Côté, Marc-Alexandre and Bisk, Yonatan and Trischler, Adam and Hausknecht, Matthew (2021). ALFWorld: Aligning Text and Embodied Environments for Interactive Learning">[323]</a></td><td>家居任务</td><td>3,553</td><td>仿真器状态</td><td>$\sim$90</td></tr><tr><td>AgentBench <a class="cite-link" href="../../references/index.html#bib-liu2023agentbench" title="Liu, Xiao and Yu, Hao and Zhang, Hanchen and others (2023). AgentBench: Evaluating LLMs as Agents">[221]</a></td><td>多领域</td><td>1,091</td><td>任务特定</td><td>$\sim$45</td></tr></tbody></table></div>
+<h2 id="subsecllm-as-judge">LLM-as-Judge</h2>
+<p>LLM-as-Judge <a class="cite-link" href="../../references/index.html#bib-zheng2023judging" title="Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and others (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena">[419]</a> 使用一个能力强的 LLM 来评估其他（或同一个）LLM 的输出。该方法无需人工标注就能扩展到大规模评估集合，并能为其判断提供详尽的理由。</p>
+<h3 id="setup-and-prompt-templates">设置与 Prompt 模板</h3>
+<p>向评判者提供一个 Prompt、一个或多个模型回答，以及一份评估细则。常见的三种格式：</p>
+<h4 class="para-heading">点评式评分（Pointwise scoring）。</h4>
+<p>评判者对单个回答给出绝对分数：</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>Pointwise Judge Prompt</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">POINTWISE_PROMPT = &quot;&quot;&quot;
+You are an expert evaluator. Rate the following response on a scale
+of 1-10 for helpfulness, accuracy, and clarity.
+
+[Question]
+{question}
+
+[Response]
+{response}
+
+Provide your evaluation in the following format:
+Reasoning: &lt;step-by-step analysis&gt;
+Score: &lt;integer from 1 to 10&gt;
+&quot;&quot;&quot;</code></pre></div></div></div>
+<h4 class="para-heading">成对比较（Pairwise comparison）。</h4>
+<p>评判者比较两个回答并选出更优者：</p>
+<div class="callout callout-example"><div class="callout-title"><span>🧪</span><span>Pairwise Judge Prompt</span></div><div class="callout-body"><div class="code-block"><div class="code-header"><span class="code-caption"></span><div class="code-actions"><span class="code-lang">python</span><button class="code-copy-btn" type="button">复制</button></div></div><pre><code class="language-python">PAIRWISE_PROMPT = &quot;&quot;&quot;
+You are an expert evaluator. Compare the two responses below and
+determine which is better. Consider helpfulness, accuracy, and
+depth of explanation.
+
+[Question]
+{question}
+
+[Response A]
+{response_a}
+
+[Response B]
+{response_b}
+
+Output exactly one of: [[A]], [[B]], or [[C]] (tie).
+Reasoning: &lt;your analysis&gt;
+Verdict: &lt;[[A]], [[B]], or [[C]]&gt;
+&quot;&quot;&quot;</code></pre></div></div></div>
+<h4 class="para-heading">参考引导式评分（Reference-guided scoring）。</h4>
+<p>向评判者提供参考答案，并据此对回答进行打分。这对评判者本身可能缺乏可靠知识的事实型任务尤其有用。</p>
+<h3 id="position-bias-mitigation">位置偏置的缓解</h3>
+<p>LLM 评判者会表现出<em>位置偏置</em>（position bias）：系统性地偏好出现在特定位置（首位或末位）的回答。此偏置可能高达 10–15 个百分点。缓解策略：</p>
+<ol>
+<li><strong>交换增强：</strong>对每一对回答都以两种顺序（A vs. B 与 B vs. A）进行评判。判断一致则采纳；判断不一致则记为平局。</li>
+<li><strong>校准式 Prompt：</strong>显式指令评判者：“你的评估不应受到回答呈现顺序的影响。”</li>
+<li><strong>评判者集成：</strong>使用多个评判者并配以不同的位置顺序，再聚合其裁决。</li>
+<li><strong>强制思维链：</strong>要求评判者在给出裁决前先产出详尽理由，以降低对表层位置线索的依赖。</li>
+</ol>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>冗长偏置</span></div><div class="callout-body"><p>LLM 评判者同样表现出冗长偏置：更长的回答会被系统性地偏好，即便额外内容是无关或重复的。缓解方式：指示评判者对不必要的长度进行惩罚，并关注信息的质量而非数量。或者，在评判前将回答截断到固定长度。</p></div></div>
+<h3 id="multi-judge-panels">多评判者面板</h3>
+<p>单一评判者可能带有系统性偏置。来自不同模型家族的评判者面板能提供更稳健的评估。给定 $J$ 位评判者，其裁决为 $v_1, \ldots, v_J \in \{A, B, \text{tie}\}$，面板裁决由多数投票决定。面板一致率为：</p>
+<div class="math-block">$$
+\text{Agreement} = \frac{1}{\binom{J}{2}} \sum_{i &lt; j} \mathbf{1}[v_i = v_j]
+$$</div>
+<p>对于三人评判者面板，一致裁决（三人全部同意）视为高置信度；2–1 分裂视为中置信度；三方平局视为低置信度。</p>
+<h3 id="agreement-metrics-for-llm-judges">LLM 评判者的一致性指标</h3>
+<p>为验证 LLM 评判者，将其裁决与留出集上的人工标注进行比较。关键指标：</p>
+<ul>
+<li><strong>一致率：</strong>评判者与人类标注一致的样本比例。</li>
+<li><strong>Cohen's $\kappa$：</strong>经偶然性修正的一致率（公式 <a class="xref-link" href="../../part-4/ch14/index.html#eqcohens-kappa">公式</a>）。</li>
+<li><strong>Spearman's $\rho$：</strong>评判者分数与人类分数之间的秩相关，适用于序数评分。</li>
+<li><strong>Kendall's $\tau$：</strong>另一种秩相关，对平局更具鲁棒性。</li>
+</ul>
+<p>若评判者在一份具有代表性的样本上与人类标注者达到 $\kappa &gt; 0.6$ 且一致率 $&gt; 80\%$，则视为可靠。</p>
+<h3 id="g-eval-framework">G-Eval 框架</h3>
+<p>G-Eval <a class="cite-link" href="../../references/index.html#bib-liu2023geval" title="Liu, Yang and Iter, Dan and Xu, Yichong and Wang, Shuohang and Xu, Ruochen and Zhu, Chenguang (2023). G-Eval: NLG Evaluation Using GPT-4 with Better Human Alignment">[223]</a> 是一个面向 LLM 评估的结构化框架，使用思维链（Chain-of-Thought，CoT）提示与 Token 概率加权来产出更可靠的分数。框架如下：</p>
+<ol>
+<li><strong>生成评估步骤：</strong>提示 LLM 为评估任务生成详尽的评分细则（例如“列出你评估一篇摘要连贯性时所采取的步骤”）。</li>
+<li><p><strong>以概率加权方式打分：</strong>对每个分值 $s \in \{1, 2, 3, 4, 5\}$，从评判模型获取对数概率 $\log P_\theta(s \mid \text{prompt, steps, response})$。最终分数为以概率加权的平均：</p>
+<div class="math-block">$$
+\text{G-Eval score} = \sum_{s=1}^{5} s \cdot \frac{e^{\log P_\theta(s)}}{\sum_{s&#x27;=1}^{5} e^{\log P_\theta(s&#x27;)}}
+$$</div></li>
+<li><strong>归一化：</strong>将分数除以最大分值，映射到 $[0, 1]$。</li>
+</ol>
+<p>G-Eval 与人类判断的相关性高于直接提示，尤其在连贯性与一致性这类细腻维度上，因为概率加权捕捉了评判者的不确定性，而非强制其作离散选择。</p>
+<div class="callout callout-intuition"><div class="callout-title"><span>💡</span><span>为何 G-Eval 有效</span></div><div class="callout-body"><p>标准提示要求评判者输出单个 Token（例如"4"），这丢弃了模型的不确定性。G-Eval 读取所有分值 Token 上的概率分布，实质上是在评判者的信念下计算期望分数。这类似于使用后验分布的均值而非众数。</p></div></div>
+<h2 id="subseceval-pitfalls">评估陷阱</h2>
+<p>即便是精心设计的评估流水线也可能给出误导性的结果。本节梳理最常见的失效模式。</p>
+<h3 id="benchmark-contamination">基准污染</h3>
+<p>当评估数据出现在模型的训练集中时（直接以原文出现，或间接以复述/语义相似形式出现），就发生了基准污染（benchmark contamination）。被污染的模型会取得虚高的分数，无法反映其真实的泛化能力。</p>
+<h4 class="para-heading">检测方法：</h4>
+<ul>
+<li><strong>$n$-gram 重叠：</strong>计算与训练语料具有高 $n$-gram 重叠（例如 ROUGE-L $&gt; 0.8$）的评估样本比例。</li>
+<li><strong>成员推断（Membership Inference）：</strong>使用成员推断攻击来估计每个评估样本曾出现在训练集中的概率。</li>
+<li><strong>金丝雀串（Canary strings）：</strong>在评估样本中嵌入独特的随机生成字符串，并检查模型是否能将其补全。</li>
+<li><strong>时间留出：</strong>使用模型训练截止日期之后产生的评估数据。</li>
+</ul>
+<h4 class="para-heading">缓解：</h4>
+<ul>
+<li>维护一个永不公开发布的私有测试集。</li>
+<li>定期用新样本刷新基准。</li>
+<li>报告训练数据截止日期以及去污染流程。</li>
+</ul>
+<h3 id="overfitting-to-benchmarks">对基准的过拟合</h3>
+<p>即使没有直接污染，模型也可能通过反复评估与超参调优而被隐式地为特定基准而优化。这是一种<em>自适应过拟合</em>（adaptive overfitting）：基准向模型开发决策泄漏了信息。</p>
+<div class="callout callout-warning"><div class="callout-title"><span>⚠️</span><span>基准的生命周期</span></div><div class="callout-body"><p>基准的效用会随着研究社区对其的优化而随时间退化。MMLU <a class="cite-link" href="../../references/index.html#bib-hendrycks2021measuring" title="Hendrycks, Dan and Burns, Collin and Basart, Steven and others (2021). Measuring Massive Multitask Language Understanding">[130]</a> 曾是对世界知识的挑战性测试，如今模型在其上已接近人类水平，但这些模型在新的知识任务上仍会失败。新基准应被视为临时的信号源，而非永久的金标准。</p></div></div>
+<h3 id="goodharts-law-in-evaluation">评估中的 Goodhart 定律</h3>
+<p>Goodhart 定律指出：<em>“当一个度量成为目标时，它就不再是好的度量。”</em> <a class="cite-link" href="../../references/index.html#bib-goodhart1984problems" title="Goodhart, Charles A. E (1984). Problems of Monetary Management: The U.K. Experience">[106]</a> 在 LLM 评估中，这有多种体现：</p>
+<ul>
+<li><strong>Reward 欺骗（Reward hacking）：</strong>用基于人类反馈的强化学习（Reinforcement Learning from Human Feedback, RLHF）训练的模型可能学会利用 Reward 模型，而非真正提升质量。模型可能学会输出冗长、听起来自信但实际上事实错误的回答，这类回答在 Reward 模型上得分却很高。</li>
+<li><strong>指标博弈：</strong>为最大化 BLEU 或 ROUGE 而微调的模型，可能产出在这些指标上得分良好但对人类用处不大的输出。</li>
+<li><strong>评判者博弈：</strong>用 LLM-as-Judge 反馈训练的模型可能学到评判者的偏置（例如冗长偏置），而非真正提升质量。</li>
+</ul>
+<div class="callout callout-key"><div class="callout-title"><span>🔑</span><span>抵御 Goodhart 定律的策略</span></div><div class="callout-body"><ol>
+<li><strong>指标多样化：</strong>使用来自不同家族的多个指标；一个能博弈某个指标的模型，未必能同时博弈所有指标。</li>
+<li><strong>留出评估：</strong>保留一些不参与训练或模型选择的评估指标。</li>
+<li><strong>人工抽查：</strong>定期采样模型输出供人工审阅，独立于自动化指标之外。</li>
+<li><strong>对抗性评估：</strong>主动探测自动化指标会漏掉的失效模式。</li>
+<li><strong>外在验证：</strong>定期用外在结果来验证内在指标。</li>
+</ol></div></div>
+<h3 id="additional-pitfalls">其他陷阱</h3>
+<h4 class="para-heading">Prompt 敏感性。</h4>
+<p>LLM 的性能可能因评估 Prompt 的微小改动而剧烈变化（例如加入"Think step by step"或更改回答格式）。务必报告所使用的确切 Prompt，并考虑在多种 Prompt 变体上进行评估。</p>
+<h4 class="para-heading">聚合伪影。</h4>
+<p>在难度水平与分数分布各异的任务上对分数取平均，可能产生误导性的聚合指标。一个在简单任务上表现优异但在困难任务上失败的模型，可能与一个表现均衡的模型获得相同的平均分。</p>
+<h4 class="para-heading">人工评估中的选择偏差。</h4>
+<p>人类评估者并不是终端用户的随机样本。众包平台上的标注者与目标用户群体可能在偏好、文化背景与领域知识上存在差异。</p>
+<h4 class="para-heading">评估—部署失配。</h4>
+<p>评估 Prompt 往往比真实用户查询更短、更干净、形式也更规整。在基准 Prompt 上表现良好的模型，在生产环境中遇到嘈杂、含糊的多轮对话（Multi-Turn）时可能显著退化。</p>
+<div class="callout callout-question"><div class="callout-title"><span>❓</span><span>评估设计的关键问题</span></div><div class="callout-body"><p>在部署评估流水线之前，请自问：</p>
+<ol>
+<li>评估指标是否与部署目标对齐？</li>
+<li>评估数据是否代表目标分布？</li>
+<li>是否已评估污染与过拟合风险？</li>
+<li>是否对所有指标都报告了置信区间？</li>
+<li>评估是否可复现（固定随机种子、Prompt 版本化、公开测试集）？</li>
+<li>评估是否已与人类判断或外在结果进行过验证？</li>
+</ol></div></div>
+      <div class="article-feedback">
+        <span>本页内容有帮助吗？</span>
+        <button class="feedback-btn" id="btn-like" type="button">👍 有帮助</button>
+        <button class="feedback-btn" id="btn-dislike" type="button">👎 待改进</button>
+        <span>|</span>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh/issues/new" target="_blank" rel="noopener">译文勘误反馈 ↗</a>
+      </div>
+      <nav class="doc-pager" aria-label="章节导航">
+        <a class="pager-btn pager-prev" href="../../part-4/index.html"><span class="pager-label">← 上一篇</span><span class="pager-title">Part 4 · 评估</span></a>
+        <a class="pager-btn pager-next" href="../../part-5/index.html"><span class="pager-label">下一篇 →</span><span class="pager-title">Part 5 · 智能体 AI（Agentic AI）</span></a>
+      </nav>
+    </article>
+    <aside class="doc-toc" aria-label="本页目录">
+  <p class="toc-label">本页目录</p>
+  <div id="toc-list"><a href="#subseceval-scheme" class="toc-item toc-h2" data-target="subseceval-scheme">评估方案设计</a>
+<a href="#taxonomy-of-evaluation-types" class="toc-item toc-h3" data-target="taxonomy-of-evaluation-types">评估类型分类法</a>
+<a href="#when-to-use-what" class="toc-item toc-h3" data-target="when-to-use-what">何时使用何种方法</a>
+<a href="#subsecdata-collection" class="toc-item toc-h2" data-target="subsecdata-collection">评估数据采集</a>
+<a href="#human-annotation-pipelines" class="toc-item toc-h3" data-target="human-annotation-pipelines">人工标注流水线</a>
+<a href="#inter-annotator-agreement" class="toc-item toc-h3" data-target="inter-annotator-agreement">标注者间一致性</a>
+<a href="#annotation-guideline-design" class="toc-item toc-h3" data-target="annotation-guideline-design">标注规范设计</a>
+<a href="#crowdsourcing-vs-expert-annotation" class="toc-item toc-h3" data-target="crowdsourcing-vs-expert-annotation">众包标注与专家标注</a>
+<a href="#subsecsynthetic-data" class="toc-item toc-h2" data-target="subsecsynthetic-data">评估用合成数据生成</a>
+<a href="#llm-as-judge-for-calibration" class="toc-item toc-h3" data-target="llm-as-judge-for-calibration">用于校准的 LLM-as-Judge</a>
+<a href="#self-instruct" class="toc-item toc-h3" data-target="self-instruct">Self-Instruct</a>
+<a href="#evol-instruct" class="toc-item toc-h3" data-target="evol-instruct">Evol-Instruct</a>
+<a href="#constitutional-ai-data-generation" class="toc-item toc-h3" data-target="constitutional-ai-data-generation">Constitutional AI 数据生成</a>
+<a href="#distillation-for-evaluation-data" class="toc-item toc-h3" data-target="distillation-for-evaluation-data">评估数据的蒸馏</a>
+<a href="#arena-style-pairwise-generation" class="toc-item toc-h3" data-target="arena-style-pairwise-generation">Arena 风格的成对生成</a>
+<a href="#subsecranking-metrics" class="toc-item toc-h2" data-target="subsecranking-metrics">排序任务的指标</a>
+<a href="#elo-rating-system" class="toc-item toc-h3" data-target="elo-rating-system">ELO 评分系统</a>
+<a href="#bradleyterry-model" class="toc-item toc-h3" data-target="bradleyterry-model">Bradley–Terry 模型</a>
+<a href="#trueskill" class="toc-item toc-h3" data-target="trueskill">TrueSkill</a>
+<a href="#win-rate-with-confidence-intervals" class="toc-item toc-h3" data-target="win-rate-with-confidence-intervals">带置信区间的胜率</a>
+<a href="#chatbot-arena-methodology" class="toc-item toc-h3" data-target="chatbot-arena-methodology">Chatbot Arena 方法论</a>
+<a href="#subsecgeneration-metrics" class="toc-item toc-h2" data-target="subsecgeneration-metrics">生成任务的指标</a>
+<a href="#bleu" class="toc-item toc-h3" data-target="bleu">BLEU</a>
+<a href="#rouge" class="toc-item toc-h3" data-target="rouge">ROUGE</a>
+<a href="#bertscore" class="toc-item toc-h3" data-target="bertscore">BERTScore</a>
+<a href="#meteor" class="toc-item toc-h3" data-target="meteor">METEOR</a>
+<a href="#perplexity" class="toc-item toc-h3" data-target="perplexity">困惑度（Perplexity）</a>
+<a href="#passk-for-code" class="toc-item toc-h3" data-target="passk-for-code">代码任务的 Pass@k</a>
+<a href="#exact-match-and-f1" class="toc-item toc-h3" data-target="exact-match-and-f1">精确匹配与 F1</a>
+<a href="#subsecagentic-metrics" class="toc-item toc-h2" data-target="subsecagentic-metrics">Agent 任务的指标</a>
+<a href="#task-success-rate" class="toc-item toc-h3" data-target="task-success-rate">任务成功率</a>
+<a href="#trajectory-efficiency" class="toc-item toc-h3" data-target="trajectory-efficiency">轨迹效率</a>
+<a href="#tool-use-accuracy" class="toc-item toc-h3" data-target="tool-use-accuracy">工具调用准确性</a>
+<a href="#multi-step-reasoning-accuracy" class="toc-item toc-h3" data-target="multi-step-reasoning-accuracy">多步推理准确性</a>
+<a href="#swe-bench-methodology" class="toc-item toc-h3" data-target="swe-bench-methodology">SWE-bench 方法论</a>
+<a href="#webarena-methodology" class="toc-item toc-h3" data-target="webarena-methodology">WebArena 方法论</a>
+<a href="#subsecllm-as-judge" class="toc-item toc-h2" data-target="subsecllm-as-judge">LLM-as-Judge</a>
+<a href="#setup-and-prompt-templates" class="toc-item toc-h3" data-target="setup-and-prompt-templates">设置与 Prompt 模板</a>
+<a href="#position-bias-mitigation" class="toc-item toc-h3" data-target="position-bias-mitigation">位置偏置的缓解</a>
+<a href="#multi-judge-panels" class="toc-item toc-h3" data-target="multi-judge-panels">多评判者面板</a>
+<a href="#agreement-metrics-for-llm-judges" class="toc-item toc-h3" data-target="agreement-metrics-for-llm-judges">LLM 评判者的一致性指标</a>
+<a href="#g-eval-framework" class="toc-item toc-h3" data-target="g-eval-framework">G-Eval 框架</a>
+<a href="#subseceval-pitfalls" class="toc-item toc-h2" data-target="subseceval-pitfalls">评估陷阱</a>
+<a href="#benchmark-contamination" class="toc-item toc-h3" data-target="benchmark-contamination">基准污染</a>
+<a href="#overfitting-to-benchmarks" class="toc-item toc-h3" data-target="overfitting-to-benchmarks">对基准的过拟合</a>
+<a href="#goodharts-law-in-evaluation" class="toc-item toc-h3" data-target="goodharts-law-in-evaluation">评估中的 Goodhart 定律</a>
+<a href="#additional-pitfalls" class="toc-item toc-h3" data-target="additional-pitfalls">其他陷阱</a></div>
+</aside>
+  </main>
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>智能体 AI 漫游指南 · 原著 Haggai Roitman · 中文翻译 Chasing1020 · CC BY-SA 4.0</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="https://github.com/Chasing1020/agentic-ai-guide-zh" target="_blank" rel="noopener">原译本仓库</a>
+        <a href="https://github.com/weiyuansuisuipingan/agentic-ai-guide-web" target="_blank" rel="noopener">网站源码</a>
+      </div>
+    </div>
+  </footer>
+</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="lightbox-overlay" id="lightbox-overlay"><img id="lightbox-img" src="" alt=""></div>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="搜索章节、公式、算法、MCP、GRPO、108 题..." autocomplete="off">
+      <span class="search-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../assets/js/search-index.js"></script>
+<script src="../../assets/js/docs.js"></script>
+</body>
+</html>
